@@ -1,0 +1,16 @@
+.cupButton {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .cupButton span {
+    display: none;
+  }
+  .cupButton {
+    padding: 0;
+  }
+  .stars {
+    padding-inline: 10px;
+  }
+}

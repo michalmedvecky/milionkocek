@@ -1,0 +1,38 @@
+.paper {
+  width: min(100%, 52dvh);
+  aspect-ratio: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  border: 1px solid #cad0ed;
+}
+.paper canvas,
+.paper svg {
+  display: block;
+  cursor: crosshair;
+  touch-action: pinch-zoom;
+}
+.palette {
+  display: flex;
+  gap: 7px;
+  max-width: 100%;
+  overflow: auto;
+  padding: 6px;
+  min-width: 0;
+}
+.palette button {
+  flex: none;
+  padding: 0;
+  box-shadow: 0 2px 0 #17244833;
+}
+.palette b {
+  background: #fffd;
+  border-radius: 50%;
+  width: 24px;
+  line-height: 24px;
+}
+.palette button[aria-pressed="true"] {
+  outline: 3px solid #5530b3;
+  outline-offset: 1px;
+}

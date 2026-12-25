@@ -1,0 +1,120 @@
+import { z } from "zod";
+import type { Run, Game, Options } from "../../core/rules";
+import { useLive } from "../../shared/live";
+import { useMotion, Marble } from "../../shared/stage";
+const schema = z.strictObject({
+  angle: z.number(),
+  y: z.number(),
+  vy: z.number(),
+  floor: z.int(),
+  chain: z.int(),
+});
+export type Helix = z.infer<typeof schema>;
+const tau = Math.PI * 2;
+export const floors = (s: Run) => 10 + Math.round(((s.level - 1) * 30) / 19);
+const gap = (s: Run, i: number) => (s.level * 0.74 + i * 1.41 + Math.sin(i * 3)) % tau;
+function delta(a: number) {
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}
+export function step(s: Run, d: Helix, x: number) {
+  d.angle += x * 0.085;
+  d.vy += 0.19;
+  d.y += d.vy;
+  while (d.y >= 0 && d.vy > 0) {
+    const a = delta(d.angle + gap(s, d.floor));
+    if (Math.abs(a) < [0.85, 0.64, 0.48][s.mode] || d.chain >= 3) {
+      d.chain = d.chain >= 3 ? 0 : d.chain + 1;
+      d.floor++;
+      d.y -= 65;
+      s.score++;
+      if (d.floor >= floors(s)) {
+        s.end = "win";
+        return;
+      }
+    } else {
+      if (Math.abs(delta(a + 2.55)) < 0.47) s.end = "loss";
+      d.chain = 0;
+      d.y = 0;
+      d.vy = -5.4;
+      return;
+    }
+  }
+}
+function Board(o: Options) {
+  const { m, handlers } = useMotion(o.paused),
+    { s, d } = useLive<Helix>(o, (s, d) => step(s, d, m.current.x));
+  return (
+    <>
+      <p>
+        {d.floor} / {floors(s)} · {o.t("Průlet", "Streak")} {d.chain}
+      </p>
+      <svg role="img" aria-label={o.t("Věž", "Tower")} className="stage" viewBox="0 0 300 420" {...handlers}>
+        <rect x="130" width="40" height="420" fill="#fff1cd" stroke="#192b2a" strokeWidth={3} />
+        <path d="M143 0L142 420" stroke="#dfbea0" strokeWidth="3" />
+        {[4, 3, 2, 1, 0].map((j) => {
+          const idx = d.floor + j;
+          if (idx >= floors(s)) return null;
+          const a = d.angle + gap(s, idx);
+          return (
+            <g key={idx} transform={`translate(150 ${108 + j * 65 - d.y}) scale(1 .36)`}>
+              {Array.from({ length: 64 }, (_, i) => {
+                const t = (i * tau) / 64,
+                  rel = delta(t - a);
+                if (Math.abs(rel) < [0.85, 0.64, 0.48][s.mode]) return null;
+                return (
+                  <path
+                    key={i}
+                    d="M0 26V116"
+                    strokeWidth={12}
+                    transform={`rotate(${(-t * 180) / Math.PI})`}
+                    stroke={
+                      Math.abs(delta(rel - 2.55)) < 0.47
+                        ? i % 2
+                          ? "#922917"
+                          : "#e66a4b"
+                        : j % 2
+                          ? "#427e9d"
+                          : j % 4 === 0
+                            ? "#efb73b"
+                            : "#247565"
+                    }
+                  />
+                );
+              })}
+            </g>
+          );
+        })}
+        <path d="M150 154V184" stroke="#192a29" strokeDasharray="3 4" strokeWidth="2" />
+        <circle
+          cx={150}
+          cy={139}
+          r={16}
+          fill="none"
+          stroke={
+            Math.abs(delta(d.angle + gap(s, d.floor))) < [0.85, 0.64, 0.48][s.mode] ? "#247565" : "#192a29"
+          }
+          strokeWidth={4}
+        />
+        <Marble x={150} y={139} />
+      </svg>
+      <small>{o.t("Přesuň mezeru pod kuličku.", "Bring a gap below the marble.")}</small>
+    </>
+  );
+}
+export const spiral: Game = {
+  id: "G36",
+  action: true,
+  levels: 20,
+  cats: [3],
+  title: ["Spirálová věž", "Spiral Tower"],
+  goal: [
+    "Propadni na dno bez dotyku pruhovaného dílu. Po třech průletech prorazíš další patro.",
+    "Reach the bottom without touching stripes. Three drops break the next floor.",
+  ],
+  hint: ["Táhni do stran nebo drž šipky.", "Drag sideways or hold an arrow key."],
+  easy: ["Širší mezery.", "Wider gaps."],
+  hard: ["Užší mezery.", "Narrower gaps."],
+  init: () => ({ angle: 0, y: -55, vy: 0, chain: 0, floor: 0 }),
+  valid: (d) => schema.safeParse(d).success,
+  Board,
+};

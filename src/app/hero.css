@@ -1,0 +1,75 @@
+.hero {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #a6cec5;
+  min-height: clamp(280px, 30vw, 350px);
+  padding: 26px 6%;
+  overflow: hidden;
+  border-radius: 4px 12px 5px 9px;
+}
+.hero > img {
+  position: absolute;
+  width: 47%;
+  right: 3%;
+  bottom: -1%;
+  max-height: 99%;
+  object-fit: contain;
+  object-position: bottom right;
+  z-index: -1;
+}
+h1 {
+  font-size: clamp(2rem, 5.4vw, 4.35rem);
+  font-weight: 860;
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+}
+.hero p {
+  font-size: clamp(1.2rem, 2.1vw, 1.7rem);
+  margin-top: 9px;
+  font-weight: 720;
+}
+.hero button {
+  margin-top: 24px;
+}
+@media (max-width: 850px) {
+  h1 span {
+    display: block;
+  }
+  h1 {
+    font-size: clamp(2.15rem, 8vw, 3.8rem);
+  }
+  .hero {
+    padding-left: 5%;
+    min-height: clamp(232px, 42vw, 310px);
+  }
+  .hero > img {
+    width: 58%;
+    right: 0;
+  }
+}
+@media (max-width: 550px) {
+  .hero {
+    min-height: 0;
+    padding: 19px 0 20px 4.5%;
+  }
+  h1 {
+    font-size: clamp(2rem, 10vw, 3rem);
+  }
+  .hero p {
+    font-size: clamp(0.89rem, 4vw, 1.1rem);
+    margin-top: 6px;
+    letter-spacing: -0.025em;
+  }
+  .hero button.primary {
+    font-size: 1rem;
+    padding: 0 15px;
+    min-height: 48px;
+    margin-top: 16px;
+  }
+  .hero > img {
+    width: 57%;
+    right: -2.5%;
+  }
+}

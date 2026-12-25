@@ -1,0 +1,12 @@
+.ice {
+  height: min(68dvh, 131vw);
+  touch-action: none;
+  border-radius: 20px;
+  box-shadow: 0 0 0 6px #74bdea;
+  background: linear-gradient(145deg, #def8ff, #b9dfff);
+  margin-block: 6px;
+  user-select: none;
+}
+.ice > * {
+  pointer-events: none;
+}

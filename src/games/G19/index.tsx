@@ -1,0 +1,191 @@
+import { Stamp } from "../../shared/ink";
+import { useSwipe } from "../../shared/swipe";
+import { z } from "zod";
+import type { Game, Options, Run } from "../../core/rules";
+import { useLive } from "../../shared/live";
+import { Arrows, ahead, shades, starts, symbols } from "../../shared/arena";
+const pawn = z.strictObject({
+  pos: z.int().min(0).max(767),
+  dir: z.int().min(0).max(3),
+  trail: z.array(z.int().min(0).max(767)).max(768),
+});
+const schema = z.strictObject({
+  frame: z.int().nonnegative(),
+  map: z.array(z.int().min(-1).max(3)).length(768),
+  p: z.array(pawn).min(2).max(4),
+});
+export type Islands = z.infer<typeof schema>;
+export function enclose(map: number[], i: number, trail: number[]) {
+  const walls = new Set([...trail, ...map.flatMap((v, k) => (v === i ? [k] : []))]);
+  const outside = new Set<number>();
+  for (let k = 0; k < 768; k++)
+    if ((k < 32 || k >= 736 || k % 32 === 0 || k % 32 === 31) && !walls.has(k)) outside.add(k);
+  for (const k of outside)
+    for (let dir = 0; dir < 4; dir++) {
+      const j = ahead(k, dir);
+      if (j >= 0 && !walls.has(j)) outside.add(j);
+    }
+  return map.flatMap((v, k) => (!outside.has(k) && v !== i ? [k] : []));
+}
+export function move(s: Run, d: Islands) {
+  for (const [i, p] of d.p.entries()) {
+    if (i >= s.players) {
+      if (p.trail.length && p.trail.length % 5 === 0) p.dir = (p.dir + 1) % 4;
+      else if (!p.trail.length && p.pos === starts[i]) p.dir = i % 2 ? 2 : 0;
+    }
+    if (ahead(p.pos, p.dir) < 0) p.dir = (p.dir + 1) % 4;
+    if (ahead(p.pos, p.dir) < 0) p.dir = (p.dir + 1) % 4;
+    p.pos = ahead(p.pos, p.dir);
+  }
+  const proposals = new Map<number, number>();
+  const cut = d.p.map((p) => d.p.some((q) => p.trail.includes(q.pos)));
+  for (const [i, p] of d.p.entries()) {
+    if (cut[i]) {
+      p.pos = starts[i];
+      p.trail = [];
+      continue;
+    }
+    if (d.map[p.pos] === i && p.trail.length) {
+      for (const k of enclose(d.map, i, p.trail)) proposals.set(k, proposals.has(k) ? -1 : i);
+      p.trail = [];
+    } else if (d.map[p.pos] !== i) p.trail.push(p.pos);
+  }
+  for (const [k, i] of proposals) if (i !== -1 && !starts.includes(k)) d.map[k] = i;
+  const scores = d.p.map((_, i) => d.map.filter((k) => k === i).length);
+  s.score = scores[0];
+  s.steps++;
+  if (d.frame >= 5400) {
+    const best = Math.max(...scores);
+    s.end = scores.filter((v) => v === best).length > 1 ? "draw" : s.score === best ? "win" : "done";
+    s.winner = scores.join(" – ");
+  }
+}
+function Board(o: Options) {
+  const live = useLive<Islands>(o, (s, d) => {
+    if (++d.frame % [15, 12, 9][s.mode] === 0) move(s, d);
+  });
+  const a = live.d;
+  const swipe = useSwipe((dir) => {
+    if (o.run.players === 1)
+      live.act((d) => {
+        d.p[0].dir = dir;
+      });
+  });
+  return (
+    <>
+      <p>
+        {Math.ceil(90 - a.frame / 60)} s ·{" "}
+        {a.p
+          .map((_, i) => `${symbols[i] + Math.round(a.map.filter((v) => v === i).length / 7.68)}%`)
+          .join(" ")}
+      </p>
+      <svg
+        role="img"
+        aria-label={o.t("Ostrovy", "Islands")}
+        className="arena flags"
+        {...swipe}
+        viewBox="0 0 320 240"
+      >
+        {a.map.map(
+          (v, k) =>
+            v >= 0 && (
+              <rect
+                key={k}
+                x={(k % 32) * 10}
+                y={Math.floor(k / 32) * 10}
+                width="10"
+                height="10"
+                fill={shades[v]}
+                opacity=".6"
+              />
+            ),
+        )}
+        {a.p.map((p, i) => (
+          <g key={i} fill={shades[i]}>
+            <Stamp
+              name={`flag${i}`}
+              x={(starts[i] % 32) * 10 + 5}
+              y={Math.floor(starts[i] / 32) * 10 - 7}
+              size={27}
+            />
+            <text
+              x={(starts[i] % 32) * 10 + 5}
+              y={Math.floor(starts[i] / 32) * 10 + 9}
+              fill="white"
+              fontSize="10"
+              textAnchor="middle"
+            >
+              {symbols[i]}
+            </text>
+            {p.trail.map((v) => (
+              <rect
+                key={v}
+                x={(v % 32) * 10 + 2}
+                y={Math.floor(v / 32) * 10 + 2}
+                width="7"
+                height="7"
+                rx="3"
+                stroke="#fff1cd"
+              />
+            ))}
+            <path
+              d="M-8 -8 12 0 -8 8 -4 0Z"
+              stroke="#fff"
+              strokeWidth="1.5"
+              transform={`translate(${(p.pos % 32) * 10 + 5} ${Math.floor(p.pos / 32) * 10 + 5}) rotate(${p.dir * 90})`}
+            />
+          </g>
+        ))}
+      </svg>
+      <Arrows
+        players={o.run.players}
+        t={o.t}
+        turn={(i, n, abs) =>
+          live.act((a) => {
+            const p = a.p[i];
+            p.dir = abs ? n : (p.dir + n + 4) % 4;
+          })
+        }
+      />
+      <small>{o.t("Vrať se na svou barvu a získej plochu.", "Return to your color to claim land.")}</small>
+    </>
+  );
+}
+export const flags: Game = {
+  id: "G19",
+  title: ["Ostrovy vlajek", "Flag Islands"],
+  action: true,
+  cats: [3, 4],
+  max: 4,
+  goal: [
+    "Obkruž území a vrať se domů. Za 90 sekund vyhrává největší ostrov.",
+    "Loop back to your base. The largest island after 90 seconds wins.",
+  ],
+  hint: [
+    "Zatáčej šipkami a přetni soupeřovu stopu dřív, než ji uzavře.",
+    "Turn using arrows. Cross a rival trail before it closes.",
+  ],
+  easy: ["Pomalejší pohyb.", "Slower movement."],
+  hard: ["Rychlejší pohyb.", "Faster movement."],
+  init: (s) => {
+    const p = starts
+      .slice(0, s.players === 1 ? 4 : s.players)
+      .map((pos, i) => ({ pos, dir: i === 0 || i === 3 ? 0 : 2, trail: [] }));
+    return {
+      frame: 0,
+      p,
+      map: Array.from({ length: 768 }, (_, k) =>
+        p.findIndex(
+          (v) =>
+            Math.abs((k % 32) - (v.pos % 32)) <= 1 &&
+            Math.abs(Math.floor(k / 32) - Math.floor(v.pos / 32)) <= 1,
+        ),
+      ),
+    };
+  },
+  valid: (d, s) => {
+    const x = schema.safeParse(d);
+    return x.success && x.data.p.length >= s.players;
+  },
+  Board,
+};

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: milionkocek
+  labels:
+    app.kubernetes.io/name: milionkocek
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: milionkocek
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

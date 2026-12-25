@@ -1,0 +1,9 @@
+.bowl {
+  width: auto;
+  height: min(65dvh, 115vw, 600px);
+  background: linear-gradient(#ddfff5, #95dedf);
+  border: 6px solid #fff;
+  border-radius: 20px 20px 36px 36px;
+  box-shadow: 0 6px 0 #83c7c9;
+  touch-action: none;
+}

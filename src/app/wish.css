@@ -1,0 +1,9 @@
+.wishRow {
+  justify-content: start;
+  padding: 5px;
+  text-align: left;
+}
+.wishRow img {
+  width: 76px;
+  border-radius: 12px;
+}

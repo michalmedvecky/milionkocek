@@ -1,0 +1,25 @@
+.tankmap {
+  width: min(100%, 49dvh);
+  background: #fce0a7;
+  touch-action: none;
+  border-radius: 20px;
+}
+.pads {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  width: min(100%, 560px);
+}
+.pads button {
+  background: white;
+  border: 2px solid currentColor;
+  font-size: 1.3rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  height: min(12dvh, 108px);
+}
+.pads button:only-child {
+  grid-column: span 2;
+  height: 19dvh;
+}

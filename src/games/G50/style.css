@@ -1,0 +1,30 @@
+.flag {
+  width: min(100%, 160px);
+  box-shadow: 0 2px 6px #21123a44;
+  max-height: 120px;
+}
+.quizPrompt {
+  display: grid;
+  place-items: center;
+  min-height: 145px;
+  font-size: 1.75rem;
+  text-align: center;
+}
+.answers {
+  width: min(100%, 490px);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.answers button {
+  min-height: 82px;
+  box-shadow: var(--shadow);
+  padding: 10px;
+}
+.robot {
+  background: #e2dffa;
+}
+.robot button {
+  background: #fff;
+  border: 2px solid #dedefa;
+}

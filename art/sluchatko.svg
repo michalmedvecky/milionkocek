@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="390" viewBox="0 0 510 390">
+<!-- The black tom, the white kitten and a very long phone call. -->
+<g fill="none" stroke="#1b2929" stroke-linecap="round" stroke-linejoin="round">
+<path d="M92 288C11 297 46 226 18 215S-3 238 19 246" stroke-width="14"/>
+<path d="M373 291C466 294 385 124 471 147C510 157 477 207 454 184" stroke-width="25"/>
+<path d="M409 279L427 276M418 249L434 248M417 216L435 215M420 180L440 188M445 159L451 140M470 140L466 158M478 173L494 179" stroke="#f8eaca" stroke-width="5"/>
+<!-- Apartment roofs, along the bottom of the print. -->
+<path fill="#f3b63e" stroke="none" d="M0 360L41 305L93 368L137 318L206 359L270 326L340 357L400 320L510 353V410H0"/>
+<path fill="#fff2ce" stroke="none" d="M-50 386L56 322L122 390L207 352L300 383L408 293L522 357V403H0"/>
+<!-- striped jumper -->
+<path fill="#1b2929" d="M223 390Q207 280 245 206L320 194C384 220 372 315 412 398Z"/>
+<path fill="#f8edcc" d="M222 260Q303 289 363 245L370 268Q320 308 218 283ZM217 308Q300 337 375 296L382 317Q289 361 218 330ZM221 354Q300 380 389 342L396 363Q313 403 222 376Z"/>
+<path fill="#d64429" stroke="none" d="M224 220Q297 257 352 217L361 236Q298 279 216 242Z"/>
+<path fill="#1b2929" d="M364 248Q396 280 436 299L394 335L366 293"/>
+<!-- head -->
+<g transform="rotate(-8 274 154)">
+<path fill="#1b2929" d="M167 146L172 17L241 77Q289 60 327 84L402 22L379 156C420 284 99 259 167 146"/>
+<path d="M187 94L180 56L211 85M355 88L387 48L371 110" fill="#dc5539" stroke="none"/>
+<path stroke="#fff1d2" stroke-width="3" d="M218 179Q165 162 122 163M218 187Q166 181 121 192M222 195Q159 196 132 215M316 171L421 150M319 180L426 177M315 186L418 206"/>
+<g fill="#fff2d6" stroke="none">
+<path d="M209 151Q228 78 271 142Q238 190 209 151"/><path d="M278 141Q313 76 342 140Q321 180 278 141"/>
+<ellipse cx="227" cy="145" rx="8" ry="17" fill="#182826"/><ellipse cx="297" cy="138" rx="8" ry="17" fill="#182826"/>
+<path fill="#ed7452" d="M254 162L282 160L270 175Z"/>
+</g>
+<path stroke="#fff2d6" stroke-width="3" d="M269 175Q276 196 292 178M269 175Q255 197 243 179M232 107L216 110M306 102L327 103"/>
+</g>
+<path fill="#efb52f" stroke="none" d="M248 242L276 258L303 238L309 278L278 264L249 280Z"/>
+<!-- the receiver turns right into his ear -->
+<g transform="translate(-19 3) rotate(-17 185 157)">
+<path stroke="#1b2929" stroke-width="6" d="M179 223C159 267 198 289 208 268C230 227 131 284 159 325S251 300 225 289S174 321 218 365S328 344 298 326S233 370 277 408"/>
+<path fill="#d94028" stroke-width="4" d="M145 66Q182 36 224 66L236 107Q237 121 185 124L177 96Q153 122 173 190L206 169Q232 193 232 219Q190 255 155 231C117 206 110 91 145 66Z"/>
+<path fill="#ef5632" stroke-width="3" d="M180 104Q205 89 235 95L240 114Q209 111 182 128ZM200 170L214 159Q239 177 246 210L230 222Q222 187 200 170Z"/>
+<path stroke-width="3" stroke="#fff1d1" d="M142 88Q126 134 148 179M149 76L159 70"/>
+<path fill="#1b2929" d="M264 286C192 311 116 238 119 170C94 117 123 126 124 127C116 97 136 101 141 112C152 92 166 111 166 119L167 165Q171 231 255 229"/>
+<path stroke="#f6e8c8" stroke-width="2.5" d="M122 126L129 141M141 112L145 135M165 139L168 170"/>
+</g>
+<!-- little cat -->
+<g transform="rotate(10 116 296)">
+<path fill="#fff0cf" stroke-width="4" d="M47 336L32 215L90 246L136 240L175 202L181 306Q167 343 151 343L165 399L51 411L70 344Z"/>
+<path fill="#d84c2c" stroke="none" d="M34 219L82 248L51 263ZM89 247L110 244L106 269ZM140 241L174 208L176 257Q153 264 140 241"/>
+<path stroke-width="3" d="M68 280Q83 257 96 278Q82 304 68 280ZM114 276Q133 253 145 274Q137 297 114 276Z"/>
+<g fill="#1b2929"><ellipse cx="87" cy="278" rx="5" ry="9"/><ellipse cx="136" cy="273" rx="5" ry="9"/><path d="M98 290L115 289L107 301Z"/></g>
+<path stroke-width="3" d="M107 301Q94 314 88 301M107 301Q118 314 124 302M77 298L15 286M75 304L16 303M137 298L191 287M138 305L191 308"/>
+<path fill="#387a77" stroke="none" d="M56 344L151 338L151 353L170 364L171 398L38 409L40 363L54 363Z"/>
+<path d="M70 365L136 364M67 377L138 377M61 390L138 389" stroke="#fff0cf" stroke-dasharray="3 12" stroke-width="5"/>
+</g>
+<!-- pigeon on the air -->
+<path d="M46 81Q49 44 75 54Q104 66 64 92L20 118L30 88L7 80Z" fill="#f9edca" stroke-width="3"/>
+<path fill="#26726b" stroke="none" d="M63 75Q42 105 27 60Q50 56 63 75"/>
+<circle cx="74" cy="65" r="3" fill="#1b2929"/>
+<path d="M87 65L100 71L86 74" fill="#d54829" stroke-width="2"/>
+<path d="M106 100L98 117M115 113L129 105M456 33L445 85M427 52L474 67M438 39L465 80M469 43L433 74" stroke-width="3"/>
+<circle cx="421" cy="113" r="6" fill="#d9462d" stroke="none"/>
+<circle cx="84" cy="155" r="10" fill="#f5b230" stroke="none"/>
+</g></svg>

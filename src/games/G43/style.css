@@ -1,0 +1,35 @@
+.house,
+.cloud {
+  position: relative;
+  width: min(100%, 52dvh);
+  aspect-ratio: 1;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.house {
+  background:
+    linear-gradient(transparent 63%, #d89b6d 63% 65%, #fde7c1 65%),
+    linear-gradient(90deg, #fbd0c4 48%, #cc8657 48% 50%, #b4e5e3 50%);
+  border: 6px solid #aa7348;
+}
+.house button,
+.cloud button {
+  position: absolute;
+  padding: 0;
+  touch-action: none;
+  box-shadow: 0 3px 4px #42263f33;
+}
+.house button[aria-pressed="true"] {
+  outline: 3px solid #5834a6;
+}
+.cloud {
+  background: linear-gradient(#8fd4ff, #cfc3ff);
+}
+.cloud.night {
+  background: linear-gradient(#252251, #716bbb);
+}
+.hat {
+  position: absolute;
+  top: 15%;
+  left: 30%;
+}

@@ -1,0 +1,15 @@
+/* Always respect a player’s reduced-motion choice, including inline game styles. */
+.still * {
+  /* biome-ignore lint/complexity/noImportantStyles: User motion preference takes precedence. */
+  transition: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: Stop component-specific animations too. */
+  animation: none !important;
+}
+@media (hover: hover) {
+  article:hover {
+    transform: translateY(-4px);
+  }
+  button:not(.game):enabled:hover {
+    filter: brightness(0.96);
+  }
+}

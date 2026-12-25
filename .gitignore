@@ -1,0 +1,15 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.DS_Store
+test-results-webkit/
+.iphone/
+milion-kocek-web.zip
+.env
+.env.*
+docs/screens/library-*.png
+docs/screens/tablet-*.png
+docs/screens/home-*.png
+!docs/screens/home-390.png
+!docs/screens/home-1366.png

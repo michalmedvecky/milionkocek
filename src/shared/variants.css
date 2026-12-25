@@ -1,0 +1,77 @@
+.marble span {
+  align-items: center;
+}
+.marble b {
+  border-radius: 50%;
+  aspect-ratio: 1;
+  max-width: 100%;
+}
+.wishes {
+  background: linear-gradient(#176256, #103934);
+}
+.thorn,
+.pot {
+  position: absolute;
+  background: #84371a;
+  color: white;
+  border: 2px solid #ffe6bc;
+  font-size: 1rem;
+  line-height: 1;
+  border-radius: 20%;
+  bottom: 0;
+  left: 0;
+}
+.pot {
+  background: #c85725;
+  left: auto;
+  right: 0;
+}
+.attic {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3%;
+  gap: 3%;
+  width: min(100%, 55dvh);
+  aspect-ratio: 1;
+  border-radius: 24px;
+  background: linear-gradient(#ba7c52, #f0bd85);
+}
+.attic button {
+  position: relative;
+  background: transparent;
+}
+.attic button span {
+  position: absolute;
+  width: 85%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #fff2d6;
+  box-shadow: 0 4px 4px #46241588;
+  border-radius: 24%;
+}
+.attic button svg {
+  width: 72%;
+  height: 72%;
+}
+.toy {
+  display: grid;
+  place-items: center;
+  background: white;
+  border-radius: 8px;
+  width: min(10vw, 44px);
+  aspect-ratio: 1;
+}
+.wood {
+  background: #965332;
+}
+.wood button:nth-child(3n) {
+  border-right: 3px solid #623a17;
+}
+.wood button:nth-child(n + 19):nth-child(-n + 27),
+.wood button:nth-child(n + 46):nth-child(-n + 54) {
+  border-bottom: 3px solid #623a17;
+}
+.wood .tile:not(.c0) {
+  background: repeating-linear-gradient(15deg, #b4652d 0 4px, #c27845 4px 8px);
+}

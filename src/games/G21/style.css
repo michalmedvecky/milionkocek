@@ -1,0 +1,22 @@
+.rope {
+  width: min(100%, 520px);
+  border-radius: 24px;
+  background: #b9eaa8;
+}
+.tug {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 42dvh;
+  width: 100%;
+  gap: 8px;
+}
+.tug button {
+  background: #b3e8ff;
+  font-size: 1.3rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tug button:nth-child(even) {
+  background: #ffc6c6;
+}

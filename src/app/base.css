@@ -1,0 +1,153 @@
+@import "@fontsource-variable/nunito";
+@import "@fontsource-variable/fraunces";
+:root {
+  font:
+    700 16px / 1.35 "Nunito Variable",
+    system-ui,
+    sans-serif;
+  color: #192a29;
+  background: #faf3df;
+  --display: "Fraunces Variable", Georgia, serif;
+  --red: #b63422;
+  --paper: #faf3df;
+  --ink: #192a29;
+  --violet: #155c58;
+  --line: #c9bea6;
+  --shadow: 0 2px 0 #192a292b;
+}
+* {
+  box-sizing: border-box;
+}
+main {
+  width: min(1160px, 100%);
+  margin: auto;
+  padding: max(12px, env(safe-area-inset-top)) max(5%, env(safe-area-inset-right))
+    max(32px, env(safe-area-inset-bottom)) max(5%, env(safe-area-inset-left));
+}
+@media (min-width: 1200px) {
+  main {
+    padding-inline: 24px;
+  }
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: 9px;
+  min-height: 48px;
+  min-width: 48px;
+  outline-offset: 3px;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 770;
+  padding: 0 17px;
+  background: #fffcf0;
+  transition:
+    transform 0.14s,
+    background 0.14s;
+  -webkit-tap-highlight-color: transparent;
+}
+button:active {
+  transform: scale(0.97);
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #a53221;
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+button svg {
+  flex: none;
+  stroke-width: 2.4;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+.brand {
+  letter-spacing: -0.04em;
+  font-family: var(--display);
+  font-weight: 805;
+}
+h2 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+header,
+.row,
+footer,
+nav,
+.choices,
+label,
+.offline,
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  margin-bottom: 20px;
+  min-height: 64px;
+}
+button.primary {
+  color: #fff9e4;
+  background: var(--red);
+  border-radius: 7px 11px 8px 10px;
+  box-shadow: 0 2px var(--ink);
+  font-size: 1.1rem;
+  min-height: 52px;
+  padding: 0 24px;
+}
+.row,
+footer {
+  justify-content: space-between;
+}
+aside {
+  background: #ffdf91;
+  padding: 10px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+body:after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: url("/assets/papir.webp");
+  mix-blend-mode: multiply;
+  opacity: 0.22;
+  z-index: 50;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+header {
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 10px;
+}
+main:has(.session) {
+  padding-top: max(8px, env(safe-area-inset-top));
+}

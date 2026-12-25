@@ -1,0 +1,22 @@
+milión koček
+Milión koček? Jak si račte přát.
+
+Otevřením docs/herna.html získáte přehled všech 58 her s obálkami a ukázkami z hraní.
+
+Tento balíček obsahuje webovou hru ve složce dist, návod pro rodiče, výsledky měření a licenční informace v docs. Aplikace se spouští ze serveru. Otevření souboru index.html přímo z disku k instalaci nestačí.
+
+Místní vyzkoušení na počítači s Pythonem 3
+V rozbalené složce s adresářem dist spusťte v terminálu
+
+python3 -m http.server 4279 --bind 127.0.0.1 --directory dist
+
+Otevřete http://127.0.0.1:4279/ a počkejte na „Připraveno offline“. Tento testovací server slouží jen na počítači, kde byl spuštěn. Zastavíte ho stisknutím Ctrl+C.
+
+Přístup z iPhonu
+Použijte vlastní statický HTTPS server a kořen samostatné domény. Do kořene patří obsah složky dist včetně složek assets a tisk, souborů index.html, manifest.webmanifest a sw.js. Při distribuci přiložte i soubor docs/LICENSES.md. Nepřidávejte analytiku ani automatické úpravy souborů. Nastavte správné MIME typy pro JavaScript, CSS, fonty a manifest. Server by měl vracet následující hlavičky.
+
+Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'
+Referrer-Policy: no-referrer
+Cache-Control: no-cache
+
+Pro přidání na plochu a první zálohu pokračujte podle docs/rodice.md. Veřejný server není součástí tohoto balíčku.

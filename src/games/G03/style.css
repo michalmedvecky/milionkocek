@@ -1,0 +1,41 @@
+.lab {
+  background: linear-gradient(145deg, #32245e, #825dbc);
+  display: flex;
+  flex-wrap: wrap;
+  border-radius: 26px;
+  justify-content: center;
+  padding: 22px 10px;
+  width: min(100%, 520px);
+  gap: 24px 4px;
+}
+.lab button {
+  width: 18%;
+  background: transparent;
+  padding: 0;
+  align-items: end;
+  border-bottom: 5px solid #eead83;
+  border-radius: 4px;
+}
+.lab span {
+  width: 80%;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  border: 3px solid #dedfff;
+  border-radius: 5px 5px 18px 18px;
+  background: #ffffff25;
+  height: min(17dvh, 132px);
+  transition: transform 0.15s;
+}
+.lab b {
+  display: grid;
+  place-items: center;
+  height: 25%;
+  color: white;
+  box-shadow: inset 4px 2px 0 #ffffff35;
+  font-weight: 900;
+}
+.lab button[aria-pressed="true"] span {
+  transform: translateY(-13px);
+  outline: 3px solid #ffdb68;
+}

@@ -1,0 +1,158 @@
+import { Ink, Stamp } from "../../shared/ink";
+import levels from "./levels.json";
+import { useEffect, useRef, useState } from "react";
+import { z } from "zod";
+import type { Game, Options } from "../../core/rules";
+import { Grid } from "../../shared/grid";
+import { init, exchange, adjacent, legal, type Gems } from "./rules";
+function Gem({ n }: { n: number }) {
+  if (!n) return null;
+  return (
+    <svg viewBox="0 0 40 40" className="gem" aria-hidden="true">
+      <Stamp name={`gem${n % 10}`} x={20} y={20} size={41} />
+      {n === 30 ? (
+        <g fill="none" strokeWidth={4}>
+          <path d="M9 23Q20 1 31 23" stroke="#fd4c75" />
+          <path d="M12 26Q20 8 28 26" stroke="#3a62ff" />
+        </g>
+      ) : (
+        n >= 10 && <path stroke="#fff1cd" strokeWidth="5" d={n < 20 ? "M3 20H37" : "M20 3V37"} />
+      )}
+    </svg>
+  );
+}
+function Board({ run, t, paused, reduced, change }: Options) {
+  const d = run.data as Gems,
+    [choice, set] = useState(-1),
+    [frame, paint] = useState<number[]>(),
+    [bad, warn] = useState(false);
+  const pending = useRef<ReturnType<typeof exchange>>(undefined);
+  const [step, advance] = useState(0);
+  useEffect(() => {
+    const q = pending.current;
+    if (paused || !q) return;
+    const timer = setTimeout(
+      () => {
+        if (step >= q.frames.length || reduced) {
+          pending.current = undefined;
+          paint(undefined);
+          change(q.next, Math.min(14, 3 + q.frames.length));
+        } else {
+          paint(q.frames[step]);
+          advance(step + 1);
+        }
+      },
+      reduced ? 0 : 105,
+    );
+    return () => clearTimeout(timer);
+  }, [step, paused, reduced, change, frame]);
+  function pair(a: number, b: number) {
+    if (paused || pending.current) return;
+    set(-1);
+    const q = exchange(run, a, b);
+    if (!q) {
+      warn(true);
+      change(run, -10);
+      return;
+    }
+    warn(false);
+    pending.current = q;
+    paint(d.cells);
+    advance(0);
+  }
+  const [idle, wait] = useState(false);
+  useEffect(() => {
+    wait(false);
+    if (run.mode !== 1 || paused || choice !== -1 || frame) return;
+    const timer = setTimeout(() => wait(true), 14000);
+    return () => clearTimeout(timer);
+  }, [run.mode, paused, choice, frame]);
+  const hint = (run.mode === 0 || idle) && !frame ? legal(d.cells)[0] : [];
+  const names = [
+    t("Duha", "Rainbow"),
+    t("Modrý", "Blue"),
+    t("Růžový", "Pink"),
+    t("Zelený", "Green"),
+    t("Zlatý", "Gold"),
+    t("Fialový", "Purple"),
+  ];
+  return (
+    <>
+      <div className="gemgoal">
+        {d.thorns ? t("Trní a květináče", "Thorns and pots") : <Gem n={d.target} />}
+        {d.need} · {t("Zbývá tahů", "Moves left")} {d.moves}
+      </div>
+      <Grid
+        n={7}
+        style={d.thorns ? "water wishes" : "water"}
+        label={(i) => `${names[d.cells[i] % 10]} ${i + 1}`}
+        swipe={pair}
+        press={(i) => {
+          if (pending.current) return;
+          if (choice >= 0 && adjacent(choice, i)) pair(choice, i);
+          else {
+            warn(false);
+            set(choice === i ? -1 : i);
+          }
+        }}
+        render={(i) => (
+          <span className={choice === i ? "marked" : hint?.includes(i) ? "suggested" : ""}>
+            <Gem n={(frame ?? d.cells)[i]} />
+            {d.thorns?.includes(i) && (
+              <b className="thorn">
+                <Ink name="thorn" />
+              </b>
+            )}
+            {d.pots?.includes(i) && (
+              <b className="pot">
+                <Ink name="pot" />
+              </b>
+            )}
+          </span>
+        )}
+      />
+      <p aria-live="polite">
+        {bad
+          ? t("Zkus jinou dvojici. Tah ti zůstal.", "Try another pair. No move lost.")
+          : t("Spoj tři stejné kameny v řadě.", "Line up three matching gems.")}
+      </p>
+      <small>{t("Čtyři vytvoří paprsek, pět duhu.", "Four make a beam, five make a rainbow.")}</small>
+    </>
+  );
+}
+export const schema = z.strictObject({
+  cells: z
+    .array(
+      z
+        .int()
+        .min(1)
+        .max(30)
+        .refine((n) => n === 30 || (n % 10 >= 1 && n % 10 <= 5)),
+    )
+    .length(49),
+  moves: z.int().min(1).max(30),
+  target: z.int().min(1).max(5),
+  need: z.int().min(1).max(40),
+});
+export const gems: Game = {
+  id: "G02",
+  cats: [2, 6],
+  title: ["Vodopád drahokamů", "Gem Cascade"],
+  levels: 30,
+  goal: [
+    "Posbírej požadovaný počet drahokamů, než ti dojdou tahy.",
+    "Collect the target gems before you run out of moves.",
+  ],
+  hint: [
+    "Přejeď na sousední kámen nebo klepni na dva vedle sebe.",
+    "Swipe to a neighbor or tap two adjacent gems.",
+  ],
+  easy: ["Osm tahů navíc a nápověda.", "Eight extra moves and hints."],
+  hard: ["O čtyři tahy méně.", "Four fewer moves."],
+  init: (s) => {
+    s.seed = levels[s.level - 1].seed;
+    return init(s);
+  },
+  valid: (d) => schema.safeParse(d).success,
+  Board,
+};

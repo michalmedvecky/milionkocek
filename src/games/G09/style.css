@@ -1,0 +1,25 @@
+.cards {
+  aspect-ratio: auto;
+  gap: 6px;
+  box-shadow: none;
+}
+.cards button {
+  background: repeating-linear-gradient(45deg, #7768d8 0 6px, #6a57c9 6px 12px);
+  border: 2px solid white;
+  box-shadow: 0 3px 0 #45368b;
+}
+.cards span {
+  position: absolute;
+  inset: 0;
+  background: #ffe8b8;
+  border-radius: inherit;
+}
+.cards .pair {
+  background: #a1e5c4;
+  opacity: 0.76;
+}
+.cards img {
+  width: 65%;
+  filter: brightness(0) invert(1);
+  opacity: 0.85;
+}

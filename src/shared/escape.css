@@ -1,0 +1,10 @@
+.escape {
+  width: min(100%, 58dvh, 580px);
+  aspect-ratio: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+}
+.escape g[role="button"] {
+  cursor: pointer;
+}

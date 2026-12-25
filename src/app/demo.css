@@ -1,0 +1,90 @@
+.demo {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: #f7c54e;
+  color: var(--violet);
+}
+.hint > svg {
+  animation: none;
+}
+.demo svg {
+  animation: moveHand 1.65s ease-in-out 2;
+  fill: white;
+}
+.demo.up svg {
+  animation-name: upHand;
+}
+.demo.tap svg {
+  animation-name: tapHand;
+}
+.demo.pair svg {
+  animation-name: pairHand;
+}
+@keyframes moveHand {
+  0%,
+  100% {
+    transform: translateX(-11px);
+  }
+  55%,
+  80% {
+    transform: translateX(11px);
+  }
+}
+@keyframes upHand {
+  0%,
+  100% {
+    transform: translateY(12px);
+  }
+  55%,
+  80% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes pairHand {
+  0%,
+  100% {
+    transform: translateX(-12px);
+  }
+  15% {
+    transform: translateX(-12px) scale(0.7);
+  }
+  55%,
+  80% {
+    transform: translateX(12px);
+  }
+  68% {
+    transform: translateX(12px) scale(0.7);
+  }
+}
+@keyframes tapHand {
+  50% {
+    transform: scale(0.7);
+  }
+}
+.demo.hold svg {
+  animation-name: pressHand;
+}
+.demo.joystick svg {
+  animation-name: guideHand;
+}
+@keyframes pressHand {
+  20%,
+  80% {
+    transform: scale(0.8);
+    fill: #f4c968;
+  }
+}
+@keyframes guideHand {
+  25% {
+    transform: translate(8px, -9px);
+  }
+  50% {
+    transform: translate(10px, 6px);
+  }
+  75% {
+    transform: translate(-9px, 7px);
+  }
+}

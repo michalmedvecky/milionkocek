@@ -1,0 +1,91 @@
+dialog {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 14px 10px 12px 9px;
+  color: inherit;
+  padding: 24px;
+  width: min(440px, 94%);
+  max-height: 92dvh;
+  box-shadow: 4px 5px 0 var(--ink);
+  overscroll-behavior: contain;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+dialog > * {
+  flex-shrink: 0;
+}
+dialog::backdrop,
+.countdown {
+  background: #1819397a;
+  backdrop-filter: blur(6px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog button,
+input,
+select {
+  background: #ede3cb;
+  padding: 8px 14px;
+}
+dialog label {
+  font-weight: 800;
+}
+input[type="checkbox"] {
+  min-width: 24px;
+  min-height: 24px;
+  accent-color: var(--violet);
+}
+input:not([type="checkbox"]),
+select {
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+}
+input[type="file"] {
+  font-size: 0.86rem;
+}
+.choices {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.choices button {
+  flex: 1;
+  padding-inline: 8px;
+}
+.poster {
+  border-radius: 8px;
+  width: 100%;
+  height: clamp(90px, 18dvh, 170px);
+  object-fit: contain;
+}
+.hint {
+  text-align: left;
+  font-size: 0.95rem;
+}
+.hint svg {
+  animation: swipe 1s ease-in-out 2;
+}
+.choices button {
+  min-width: fit-content;
+}
+.choices button:has(> svg:only-child) {
+  min-width: 48px;
+}
+@keyframes swipe {
+  50% {
+    transform: translateX(-7px);
+  }
+}
+.touchTest {
+  padding: 24px 12px;
+  border: 2px dashed var(--ink);
+  border-radius: 20px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  text-align: center;
+}

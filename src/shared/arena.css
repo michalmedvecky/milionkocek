@@ -1,0 +1,51 @@
+.forest {
+  height: min(61dvh, 108vw);
+  background: linear-gradient(#8adfee 25%, #72bf65 27%, #459950);
+  border-radius: 24px;
+  touch-action: none;
+}
+.beat {
+  width: min(100%, 65dvh);
+  background: linear-gradient(#8468e2, #ffb7a9 67%);
+  padding: 0;
+  touch-action: none;
+}
+.beat svg {
+  width: 100%;
+}
+.arena {
+  width: min(100%, 84dvh);
+  background: repeating-linear-gradient(90deg, #cef0ae 0 6.25%, #c2e9a1 6.25% 12.5%);
+  border-radius: 8px;
+  touch-action: none;
+  box-shadow: 0 0 0 4px #75b773;
+}
+.flags {
+  background: #b4edfa;
+  box-shadow: 0 0 0 4px #6ac8dd;
+}
+.turns,
+.turns > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.turns > div {
+  background: white;
+  border-radius: 22px;
+  border-bottom: 4px solid currentColor;
+}
+.turns button {
+  touch-action: none;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.port {
+  height: min(64dvh, 97vw);
+  background: radial-gradient(#5b64a3, #292962);
+  touch-action: none;
+  border-radius: 22px;
+}

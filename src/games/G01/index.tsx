@@ -1,0 +1,177 @@
+import { Ink } from "../../shared/ink";
+import { useRef, useState } from "react";
+import { RotateCw } from "lucide-react";
+import type { Game, Options } from "../../core/rules";
+import { Grid } from "../../shared/grid";
+import { type Garden, batch, schema, move, targets, rotate } from "./rules";
+function Tile({ c, wood, ready = false }: { wood: boolean; c: number; ready?: boolean }) {
+  return (
+    <span className={`tile c${c}`} data-ready={ready}>
+      {!!c && <Ink name={(wood ? "wood" : "tile") + c} />}
+    </span>
+  );
+}
+function Board({ run: s, t, change, paused }: Options) {
+  const d = s.data as Garden,
+    [choice, choose] = useState(-1),
+    [ghost, preview] = useState<number[]>([]),
+    [bloom, flower] = useState(new Set<number>());
+  const ready = new Set<number>();
+  if (ghost.length)
+    for (const i of ghost) {
+      for (const delta of [1, 9]) {
+        const row = Array.from({ length: 9 }, (_, j) => (delta === 1 ? i - (i % 9) : i % 9) + j * delta);
+        if (row.every((k) => d.cells[k] || ghost.includes(k))) for (const k of row) ready.add(k);
+      }
+    }
+  const box = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number; moving: boolean; at: number } | null>(null);
+  function place(i: number, k = choice) {
+    if (paused || k < 0) return;
+    const m = move(s, k, i);
+    if (!m) {
+      change(s, -11);
+      return;
+    }
+    flower(m.cleared);
+    setTimeout(() => flower(new Set()), 360);
+    change(m.next, m.cleared.size ? 9 : 2);
+    choose(-1);
+  }
+  return (
+    <>
+      <p>
+        {t("Vyplň řádek nebo sloupec", "Fill a row or column")} · {d.lines}
+      </p>
+      <div ref={box} className="garden">
+        <Grid
+          n={9}
+          style={s.id === "G34" ? "soil wood" : "soil"}
+          label={(i) => `${i + 1} ${d.cells[i] ? t("Obsazeno", "Filled") : t("Volno", "Empty")}`}
+          press={(i) => place(i)}
+          render={(i) =>
+            bloom.has(i) ? (
+              <span className="bloom">
+                <Tile wood={s.id === "G34"} c={3} />
+              </span>
+            ) : ghost.includes(i) ? (
+              <span className="ghost">
+                <Tile wood={s.id === "G34"} c={d.pieces[choice]?.color ?? 1} ready={ready.has(i)} />
+              </span>
+            ) : (
+              <Tile wood={s.id === "G34"} c={d.cells[i]} ready={ready.has(i)} />
+            )
+          }
+        />
+      </div>
+      <div className="pieces">
+        {d.pieces.map((piece, k) => (
+          <button
+            key={k}
+            aria-label={t("Dílek ", "Piece ") + (k + 1)}
+            disabled={!piece}
+            aria-pressed={choice === k}
+            onClick={(e) => {
+              if (!e.detail) choose(k);
+            }}
+            onPointerDown={(e) => {
+              if (drag.current) return;
+              choose(k);
+              e.currentTarget.setPointerCapture(e.pointerId);
+              drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moving: false, at: -1 };
+            }}
+            onPointerMove={(e) => {
+              const p = drag.current;
+              if (!p || !piece || p.id !== e.pointerId || Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6)
+                return;
+              p.moving = true;
+              if (!box.current) return;
+              const rect = box.current.getBoundingClientRect(),
+                size = rect.width / 9;
+              const x = Math.floor((e.clientX - rect.left) / size),
+                y = Math.floor((e.clientY - rect.top - (e.pointerType === "touch" ? size : 0)) / size);
+              const rows = piece.shape.split("/");
+              p.at =
+                x < 0 || x >= 9 || y < -1 || y >= 9
+                  ? -1
+                  : Math.min(x, 9 - rows[0].length) + 9 * Math.min(Math.max(0, y), 9 - rows.length);
+              preview(targets(d.cells, piece.shape, p.at));
+            }}
+            onPointerUp={(e) => {
+              const p = drag.current;
+              if (p?.id !== e.pointerId) return;
+              if (p.moving && p.at >= 0) place(p.at, k);
+              preview([]);
+              drag.current = null;
+            }}
+            onLostPointerCapture={() => {
+              drag.current = null;
+              preview([]);
+            }}
+          >
+            {piece?.shape.split("/").map((row, i) => (
+              <span className="strip" key={i}>
+                {Array.from(row, (c, j) => (
+                  <Tile wood={s.id === "G34"} key={j} c={+c * piece.color} />
+                ))}
+              </span>
+            ))}
+          </button>
+        ))}
+      </div>
+      {s.mode === 0 && s.id === "G34" && (
+        <button
+          disabled={d.swapped}
+          onClick={() => {
+            const v = structuredClone(s);
+            v.data = { ...d, pieces: batch(v), swapped: true };
+            choose(-1);
+            change(v);
+          }}
+        >
+          {t("Vyměnit sadu", "Swap set")}
+        </button>
+      )}
+      {s.mode === 0 && s.id === "G01" && (
+        <button
+          disabled={choice === -1}
+          onClick={() => {
+            const next = structuredClone(s),
+              p = (next.data as Garden).pieces[choice];
+            if (p) {
+              p.shape = rotate(p.shape);
+              change(next);
+            }
+          }}
+        >
+          <RotateCw />
+          {t("Otočit", "Rotate")}
+        </button>
+      )}
+      <small>
+        {t(
+          "Táhni dílek nebo vyber dílek a pak místo pro levý horní roh.",
+          "Choose a piece, then its top left corner.",
+        )}
+      </small>
+    </>
+  );
+}
+export const garden: Game = {
+  id: "G01",
+  title: ["Zahrada tvarů", "Block Garden"],
+  cats: [2, 5],
+  goal: [
+    "Pokládej dílky a nech celé řádky i sloupce rozkvést. Hra končí, když už nic nepasuje.",
+    "Fill rows and columns to make them bloom. Play until nothing fits.",
+  ],
+  hint: [
+    "Přetáhni dílek na záhon nebo klepni na dílek a pak na místo pro jeho levý horní roh.",
+    "Drag a piece or tap it and then its top left position.",
+  ],
+  easy: ["Dílky můžeš otáčet.", "Rotate the pieces."],
+  hard: ["Přibudou nepravidelné pětidílky.", "Includes irregular five-cell pieces."],
+  init: (s) => ({ cells: Array(81).fill(0), pieces: batch(s), lines: 0 }),
+  valid: (d) => schema.safeParse(d).success,
+  Board,
+};

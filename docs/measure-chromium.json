@@ -1,0 +1,23 @@
+{
+  "build": "d86df1c0cd791dea",
+  "system": [
+    "darwin",
+    "27.0.0",
+    "Apple M5"
+  ],
+  "browser": "chromium",
+  "version": "159.0.8154.113",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "openMs": 106,
+  "verifiedMs": 186,
+  "frames": 90,
+  "averageFps": 60,
+  "p95FrameMs": 16.7,
+  "transitions": 20,
+  "activeAudioNodes": 0,
+  "heapBefore": 6888946,
+  "heapAfter": 8463429
+}

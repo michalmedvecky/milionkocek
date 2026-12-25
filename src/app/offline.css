@@ -1,0 +1,15 @@
+footer {
+  margin-top: 32px;
+  font-size: 0.92rem;
+  flex-wrap: wrap;
+}
+.offline {
+  color: var(--ink);
+}
+.offline svg {
+  color: #137b70;
+}
+.continue {
+  margin-top: 16px;
+  box-shadow: var(--shadow);
+}

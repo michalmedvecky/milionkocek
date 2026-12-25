@@ -1,0 +1,22 @@
+{
+  "files": {
+    "includes": [
+      "src/**",
+      "tests/**"
+    ]
+  },
+  "linter": {
+    "rules": {
+      "a11y": {
+        "useButtonType": "off"
+      },
+      "suspicious": {
+        "noArrayIndexKey": "off"
+      }
+    }
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 110
+  }
+}

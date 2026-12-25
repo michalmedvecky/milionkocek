@@ -1,0 +1,173 @@
+import { useRef, useState } from "react";
+import { Undo2 } from "lucide-react";
+import { z } from "zod";
+import { shuffle, type Options, type Game } from "../../core/rules";
+export type Lab = { tubes: number[][]; past: number[][][] };
+export function pour(tubes: number[][], a: number, b: number, cap = 4, one = false) {
+  const from = tubes[a],
+    to = tubes[b],
+    v = from?.at(-1);
+  if (a === b || !v || !to || to.length >= cap || (to.length && to.at(-1) !== v)) return false;
+  do {
+    from.pop();
+    to.push(v);
+  } while (!one && from.at(-1) === v && to.length < cap);
+  return true;
+}
+export function map(level: number, mode: number, cap = 4, one = false) {
+  const s = { seed: 37 * level + mode + 11 },
+    n = 3 + Math.floor((level - 1) / 5);
+  const tubes: number[][] = Array.from({ length: n }, (_, i) => Array(cap).fill(i + 1));
+  tubes.push([], []);
+  const path: number[][] = [];
+  // Undo legal pours, rejecting every split whose inverse would move more layers.
+  for (let k = 0; k < 8 + level + mode * 3; k++) {
+    const candidates: number[][] = [];
+    for (const [a, from] of tubes.entries())
+      for (const [b, to] of tubes.entries()) {
+        if (!from.length || a === b || from.at(-1) === to.at(-1) || to.length === cap) continue;
+        for (let count = 1; count <= Math.min(one ? 1 : from.length, cap - to.length); count++) {
+          if (from.at(-count) !== from.at(-1)) break;
+          if (from.length === count || from.at(-count - 1) === from.at(-1)) candidates.push([a, b, count]);
+        }
+      }
+    if (!candidates.length) break;
+    const [a, b, count] = shuffle(s, candidates).sort(
+      (a, b) => Number(!tubes[a[1]].length) - Number(!tubes[b[1]].length),
+    )[0];
+    tubes[b].push(...tubes[a].splice(-count));
+    path.unshift([b, a]);
+  }
+  if (mode === 0) tubes.push([]);
+  return { tubes, path };
+}
+export const sorted = (tubes: number[][], cap = 4) =>
+  tubes.every((c) => !c.length || (c.length === cap && c.every((v) => v === c[0])));
+const colors = [
+  "",
+  "#245e84",
+  "#b63422",
+  "#196852",
+  "#843fbe",
+  "#da5820",
+  "#314084",
+  "#bd298b",
+  "#796215",
+  "#137988",
+  "#633932",
+];
+function Board({ run, t, change }: Options) {
+  const one = run.id === "G32",
+    cap = one ? 3 + Math.floor((run.level - 1) / 10) : 4;
+  const [a, pick] = useState(-1),
+    d = run.data as Lab;
+  const drag = useRef(false);
+  function tap(b: number, aSource = a) {
+    const a = aSource;
+    if (a < 0 || a === b) {
+      pick(a === b || !d.tubes[b].length ? -1 : b);
+      return;
+    }
+    const next = structuredClone(run),
+      lab = next.data as Lab;
+    if (!pour(lab.tubes, a, b, cap, one)) {
+      pick(d.tubes[b].length ? b : -1);
+      change(run, -8);
+      return;
+    }
+    lab.past = [...d.past.slice(-99), d.tubes];
+    next.steps++;
+    next.score = Math.max(1, 1000 - next.steps);
+    if (sorted(lab.tubes, cap)) next.end = "win";
+    pick(-1);
+    change(next);
+  }
+  return (
+    <>
+      <p>
+        {t("Jedna barva v každé baňce", "One color per flask")} · {run.steps}
+      </p>
+      <div className={one ? "lab marble" : "lab"}>
+        {d.tubes.map((tube, i) => (
+          <button
+            key={i}
+            aria-pressed={a === i}
+            data-target={
+              a >= 0 && a !== i && tube.length < cap && (!tube.length || tube.at(-1) === d.tubes[a].at(-1))
+            }
+            onPointerDown={(e) => {
+              if (!e.isPrimary) return;
+              drag.current = false;
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerUp={(e) => {
+              if (!e.isPrimary) return;
+              const dest = document.elementFromPoint(e.clientX, e.clientY)?.closest(".lab button");
+              const parent = e.currentTarget.parentElement;
+              drag.current = dest !== e.currentTarget;
+              if (parent && dest && dest !== e.currentTarget && d.tubes[i].length) {
+                tap([...parent.children].indexOf(dest), i);
+              }
+            }}
+            onClick={(e) => {
+              if (!drag.current || !e.detail) tap(i);
+              drag.current = false;
+            }}
+            aria-label={`${t("Baňka ", "Flask ") + (i + 1)} · ${tube.join(" ")}`}
+          >
+            <span>
+              {tube.map((v, j) => (
+                <b key={j} style={{ height: `${100 / cap}%`, backgroundColor: colors[v] }}>
+                  {v}
+                </b>
+              ))}
+            </span>
+          </button>
+        ))}
+      </div>
+      <button
+        disabled={!d.past.length}
+        onClick={() => {
+          pick(-1);
+          change({
+            ...run,
+            steps: run.steps - 1,
+            score: run.steps === 1 ? 0 : Math.max(1, 1001 - run.steps),
+            data: { tubes: d.past.at(-1), past: d.past.slice(0, -1) },
+          });
+        }}
+      >
+        <Undo2 />
+        {t("Krok zpět", "Undo")}
+      </button>
+      <small>
+        {one
+          ? t("Přesuň vždy jednu kuličku.", "Move one marble at a time.")
+          : t(
+              "Přelévej na stejnou barvu nebo do prázdné baňky.",
+              "Pour onto a matching color or into an empty flask.",
+            )}
+      </small>
+    </>
+  );
+}
+const tubes = z
+  .array(z.array(z.int().min(1).max(10)).max(4))
+  .min(5)
+  .max(13);
+export const lab: Game = {
+  id: "G03",
+  cats: [2, 5],
+  levels: 40,
+  title: ["Barevná laboratoř", "Color Lab"],
+  goal: [
+    "Roztřiď vrstvy tak, aby každá plná baňka měla jedinou barvu.",
+    "Sort the layers into full flasks of one color.",
+  ],
+  hint: ["Klepni na zdroj a potom na cílovou baňku.", "Tap the source and then the destination."],
+  easy: ["Jedna prázdná baňka navíc.", "One extra empty flask."],
+  hard: ["Více kroků míchání.", "More mixing steps."],
+  init: (s) => ({ tubes: map(s.level, s.mode).tubes, past: [] }),
+  valid: (d) => z.strictObject({ tubes, past: z.array(tubes).max(100) }).safeParse(d).success,
+  Board,
+};

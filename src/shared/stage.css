@@ -1,0 +1,18 @@
+.stage {
+  height: min(68dvh, 113vw);
+  border-radius: 20px;
+  touch-action: none;
+  background: linear-gradient(#bce5ff, #ccbcfe);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.flight {
+  width: min(100%, 48dvh);
+  background: linear-gradient(#24214d, #853b88);
+  padding: 0;
+  touch-action: none;
+  overflow: hidden;
+}
+.flight svg {
+  width: 100%;
+}

@@ -1,0 +1,17 @@
+.numbers {
+  gap: 6px;
+  border-radius: 24px;
+  padding: 10px;
+  background: #e6c1a4;
+}
+.numbers span {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 18%;
+  box-shadow: inset 0 -4px 0 #26142820;
+  font-size: min(7vw, 36px);
+  font-weight: 900;
+}

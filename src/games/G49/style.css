@@ -1,0 +1,41 @@
+.chess {
+  background: #ffdfaa;
+  overflow: hidden;
+}
+.chess button {
+  border-radius: 0;
+  font:
+    normal min(8vw, 5.5dvh) Georgia,
+    serif;
+}
+.chess button:nth-child(16n + 2),
+.chess button:nth-child(16n + 4),
+.chess button:nth-child(16n + 6),
+.chess button:nth-child(16n + 8),
+.chess button:nth-child(16n + 9),
+.chess button:nth-child(16n + 11),
+.chess button:nth-child(16n + 13),
+.chess button:nth-child(16n + 15) {
+  background: #b88a62;
+}
+.chess span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.whitePiece {
+  color: white;
+  text-shadow: 0 1px 3px black;
+  -webkit-text-stroke: 0.7px #322440;
+}
+.chess small {
+  position: absolute;
+  bottom: 0;
+  left: 1px;
+  font: 700 8px sans-serif;
+}
+.moves {
+  max-height: 12dvh;
+  overflow: auto;
+}

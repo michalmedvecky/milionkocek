@@ -1,0 +1,45 @@
+.brand {
+  font-size: clamp(1.4rem, 3vw, 2.15rem);
+  letter-spacing: -0.04em;
+  gap: 9px;
+  margin-right: auto;
+  white-space: nowrap;
+}
+.brand img {
+  width: 1.55em;
+  transform: rotate(-9deg);
+}
+.round,
+.user,
+.stars {
+  border-radius: 100px;
+  background: transparent;
+  padding: 0;
+}
+.user {
+  padding: 4px 12px 4px 6px;
+}
+.user span:nth-child(2) {
+  max-width: 15ch;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.cat {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+}
+.cat img {
+  width: 84%;
+}
+.brand i {
+  font-style: normal;
+  color: var(--red);
+}
+.round:hover,
+.user:hover,
+.stars:hover {
+  background: #f1e7ce;
+}

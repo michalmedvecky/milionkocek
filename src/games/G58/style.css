@@ -1,0 +1,65 @@
+.voyage {
+  background: #75c5ef;
+  overflow: hidden;
+}
+.voyage span {
+  background: #fed694;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: min(7vw, 34px);
+  color: #4a3250;
+}
+.voyage.island1 span {
+  background: #b3df96;
+}
+.voyage.island2 span {
+  background: #c9b9f1;
+}
+.voyage .waterTile {
+  color: #205273;
+}
+.board.voyage .waterTile {
+  background: #75c5ef;
+}
+.voyage .standing {
+  box-shadow: inset 0 0 0 4px #7950c8;
+  border-radius: 20%;
+}
+.voyage button {
+  border-radius: 0;
+}
+.voyage span:not(.waterTile) {
+  box-shadow: inset 0 0 0 1px #fff3;
+}
+.voyage span.standing {
+  outline: 3px solid #6849c7;
+  outline-offset: -3px;
+}
+.voyage span svg {
+  filter: drop-shadow(0 3px 1px #40266226);
+}
+.voyage button:nth-child(3) span,
+.voyage button:nth-child(9) span,
+.voyage button:nth-child(15) span {
+  border-top-left-radius: 50%;
+}
+.voyage button:nth-child(5) span,
+.voyage button:nth-child(13) span,
+.voyage button:nth-child(21) span {
+  border-top-right-radius: 50%;
+}
+.voyage button:nth-child(29) span,
+.voyage button:nth-child(37) span,
+.voyage button:nth-child(45) span {
+  border-bottom-left-radius: 50%;
+}
+.voyage button:nth-child(35) span,
+.voyage button:nth-child(41) span,
+.voyage button:nth-child(47) span {
+  border-bottom-right-radius: 50%;
+}
+.voyage.island0 span:not(.waterTile) {
+  background: radial-gradient(circle, #ffe1a0, #f6c982);
+}

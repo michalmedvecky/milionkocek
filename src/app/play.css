@@ -1,0 +1,679 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: Separate games scope their own controls and playfields. */
+.imprint {
+  display: inline-block;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  background-size: 600% 600%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  vertical-align: middle;
+}
+.session .playfield .soil {
+  background: #a2b252 url(/tisk/garden.webp) center / 100% 100%;
+}
+.session .playfield .soil .tile,
+.session .playfield .pieces .tile {
+  background: transparent;
+  outline: 0;
+  inset: 0;
+}
+.session .playfield .soil .c0 {
+  background: #fff1cd66;
+  border: 1px solid #53643499;
+  inset: 2%;
+}
+.session .playfield .tile[data-ready="true"] {
+  outline: 3px solid #efb73b;
+  z-index: 2;
+}
+.session .board.water {
+  background: var(--night) url(/tisk/falls.webp) center / 100% 100%;
+}
+.session .water button {
+  box-shadow: none;
+  background: none;
+}
+.session .water span.marked {
+  background: #fff7cd66;
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+.session .water .gem {
+  width: 98%;
+}
+.session .playfield .lab {
+  background: var(--rose) url(/tisk/lab.webp) center / 100% 100%;
+}
+.session .playfield .lab button {
+  border-bottom: 4px solid var(--ink);
+  touch-action: none;
+}
+.session .lab button span {
+  background: #fff2cdda;
+  border: 2px solid var(--ink);
+  border-radius: 1px 3px 16px 16px;
+  box-shadow: 0 -4px 0 var(--ink);
+}
+.session .lab:not(.marble) button span {
+  clip-path: polygon(
+    15% 0,
+    85% 0,
+    85% 14%,
+    75% 14%,
+    75% 38%,
+    100% 58%,
+    100% 100%,
+    0 100%,
+    0 58%,
+    25% 38%,
+    25% 14%,
+    15% 14%
+  );
+}
+.session .lab:not(.marble) button {
+  filter: drop-shadow(1px 1px 0 var(--ink)) drop-shadow(-1px -1px 0 var(--ink));
+}
+.session .lab button[aria-pressed="true"] span {
+  transform: translateY(-10px) rotate(5deg);
+}
+.session .lab button[data-target="true"] {
+  border-color: #fff1cd;
+}
+.session .lab button[data-target="true"] span {
+  background: #ffde77;
+}
+.session .numbers {
+  background: var(--sea) url(/tisk/islands.webp) center / 100% 100%;
+}
+.session .numbers span {
+  border: 1px dashed #192a2988;
+}
+.session .numbers [data-filled="true"] {
+  font-size: min(9vw, 8dvh, 42px);
+  border: 0;
+  transform: rotate(-2deg);
+  animation: settle 0.16s ease-out;
+}
+.session .numbers [data-filled="true"]:nth-child(3n) {
+  transform: rotate(3deg);
+}
+@keyframes settle {
+  from {
+    transform: scale(0.88) rotate(6deg);
+  }
+}
+.session .playfield .bowl {
+  background: var(--gold) url(/tisk/bowl.webp) center / 100% 100%;
+  border: 0;
+}
+.session .board.sky {
+  background: var(--night) url(/tisk/stars.webp) center / 100% 100%;
+}
+.session .playfield .ice {
+  background: var(--sea) url(/tisk/ice.webp) center / 100% 100%;
+}
+.session .reaction button {
+  background-image: url(/tisk/signal.webp);
+  background-size: 100% 100%;
+  border: 1px solid var(--ink);
+}
+.session .reaction button span {
+  background: var(--paper);
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+.session .reaction .signal {
+  background: transparent;
+  pointer-events: none;
+}
+.session .reaction .signal:not(:has(svg)) {
+  background: var(--paper);
+}
+.session .reaction .signal svg {
+  width: 100%;
+}
+.session .board.cards button {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.session .cards button:nth-child(odd) .imprint {
+  transform: rotate(-5deg);
+}
+.session .cards button:nth-child(even) .imprint {
+  transform: rotate(4deg);
+}
+.session .cards button span {
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+}
+.session .playfield .tower {
+  background: var(--rose) url(/tisk/roofs.webp) center / 100% 100%;
+}
+.session .playfield .bay {
+  background-image: url(/tisk/estuary.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .workshop {
+  background-image: url(/tisk/bench.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .workshop button {
+  background-image: url(/tisk/oak.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .musicGame {
+  background-image: url(/tisk/score.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .forest {
+  background-image: url(/tisk/mail.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .beat {
+  background-image: url(/tisk/concert.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .arena {
+  background-image: url(/tisk/snake.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .arena.flags {
+  background-image: url(/tisk/surf.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .port {
+  background-image: url(/tisk/cosmos.webp);
+  background-size: 100% 100%;
+}
+
+.session .playfield .bolt {
+  border-radius: 49% 53% 45% 51%;
+  box-shadow:
+    0 2px var(--ink),
+    inset 2px 3px #ffffff50;
+  background-color: #f6e8c7;
+}
+.session .playfield .musicGame button {
+  border-radius: 1px;
+  background: #192b2a1c;
+}
+.session .musicGame button b {
+  width: 100%;
+  height: 14%;
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.session .playfield .musicGame button[data-down="true"] {
+  background: #fbeac44d;
+}
+.session .musicGame button[data-down="true"] b {
+  background: var(--gold);
+}
+.musicGame span svg {
+  position: absolute;
+  height: min(90%, 31px);
+  width: 80%;
+  bottom: 4%;
+}
+.session .playfield .musicGame > i {
+  bottom: 14%;
+  background: var(--ink);
+  box-shadow: 0 -3px var(--paper);
+}
+.session .playfield .musicGame button span {
+  border: 2px solid var(--ink);
+  border-radius: 13px 10px 17px 7px;
+}
+.session[data-game="G16"] .choices button {
+  width: clamp(48px, 19vw, 84px);
+}
+
+.session .playfield .rope {
+  background-image: url(/tisk/rope.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .tug button {
+  background-image: url(/tisk/pull0.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .tug button:nth-child(even) {
+  background-image: url(/tisk/pull1.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .tankmap {
+  background-image: url(/tisk/range.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .arena[data-sport="pitch"] {
+  background-image: url(/tisk/pitch.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .arena[data-sport="ice"] {
+  background-image: url(/tisk/surf.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .notebook {
+  background-image: url(/tisk/paper.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .discs {
+  background-image: url(/tisk/buttons.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .board.sea {
+  background-image: url(/tisk/surf.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .golf {
+  background-image: url(/tisk/fairway.webp);
+  background-size: 100% 100%;
+}
+
+.session[data-game="G25"] .playfield .arena {
+  background-image: url(/tisk/track.webp);
+}
+.session[data-game="G30"] .playfield .tankmap {
+  background-image: url(/tisk/circus.webp);
+}
+.session .playfield .tug button {
+  align-items: flex-end;
+  padding-bottom: 4%;
+  background-position: center;
+  background-size: cover;
+}
+.session .tug button span {
+  padding: 5px 10px;
+  background: var(--paper);
+  border: 2px solid currentColor;
+}
+.session .tug button[data-ready="true"] span {
+  background: var(--gold);
+}
+.session .board.notebook button {
+  border: 1px solid #62544277;
+}
+.counter,
+.fleetHint,
+.board.sea .imprint {
+  position: absolute;
+  inset: 1%;
+}
+.counter[data-ghost="true"],
+.fleetHint {
+  opacity: 0.7;
+  outline: 2px dashed var(--ink);
+  background: var(--gold);
+}
+.fallLine {
+  position: absolute;
+  inset: 0 45%;
+  border-left: 3px dotted #a3722b;
+}
+.session .playfield .pads button {
+  background-image: url(/tisk/paper.webp);
+  background-size: cover;
+}
+
+.session .playfield .water.wishes {
+  background-image: url(/tisk/glade.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .lab.marble {
+  background-image: url(/tisk/marbles.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .attic {
+  background-image: url(/tisk/chest.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .soil.wood {
+  background-image: url(/tisk/oak.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .flight {
+  background-image: url(/tisk/nightfall.webp);
+  background-size: 100% 100%;
+}
+.session[data-game="G35"] .playfield .stage {
+  background-image: url(/tisk/wire.webp);
+  background-size: 100% 100%;
+}
+.session[data-game="G36"] .playfield .stage {
+  background-image: url(/tisk/helix.webp);
+  background-size: 100% 100%;
+}
+.session[data-game="G38"] .playfield .stage {
+  background-image: url(/tisk/canvas.webp);
+  background-size: 100% 100%;
+}
+.session[data-game="G40"] .playfield .stage {
+  background-image: url(/tisk/crown.webp);
+  background-size: 100% 100%;
+}
+
+.session .water.wishes :is(.pot, .thorn) {
+  background: var(--paper);
+  width: 52%;
+  height: 52%;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  display: flex;
+}
+.session .marble b {
+  border: 1.5px solid var(--ink);
+  box-shadow: inset 3px 3px #ffffff57;
+}
+.session .marble b:last-child {
+  outline: 2px solid #fff1cd;
+}
+.session .attic .imprint {
+  width: 91%;
+  height: 91%;
+}
+.session .attic button b {
+  position: absolute;
+  font-size: 0.78rem;
+  line-height: 1.1;
+  right: 2px;
+  bottom: 1px;
+  color: var(--ink);
+}
+.session .toy {
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.session .attic button:active span:last-child {
+  outline: 3px solid var(--gold);
+}
+.session .playfield .sketch {
+  background-image: url(/tisk/paper.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .glass svg {
+  background-image: url(/tisk/window.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .cubes svg {
+  background-image: url(/tisk/sky.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .house {
+  background-image: url(/tisk/house.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .cloud {
+  background-image: url(/tisk/shower.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .cloud.night {
+  background-image: url(/tisk/nightfall.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .toys {
+  background-image: url(/tisk/tools.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .toys[data-kind="4"] {
+  background-image: url(/tisk/surf.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .chess {
+  background-image: url(/tisk/paper.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .quizPrompt {
+  background-image: url(/tisk/quiz.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .robot {
+  background-image: url(/tisk/paper.webp);
+  background-size: 100% 100%;
+}
+.session[data-game="G48"] .playfield .stage {
+  background-image: url(/tisk/tide.webp);
+  background-size: 100% 100%;
+}
+
+.session .sketch canvas {
+  opacity: 0.94;
+}
+.lens {
+  pointer-events: none;
+  position: fixed;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  width: 68px;
+  height: 68px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  background: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 2px 3px #16232350;
+}
+.lens b {
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  border: 1px solid #2222;
+}
+.lens b:nth-child(5) {
+  outline: 2px solid #ce421c;
+  z-index: 1;
+}
+.session .glass g:active polygon,
+.session .cubes path:active {
+  stroke: #d94329;
+  stroke-width: 4;
+}
+.session .house:before {
+  display: none;
+}
+.session .playfield .house button {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  width: 17%;
+  aspect-ratio: 1;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 45%;
+}
+.session .house button[data-active="true"] {
+  background: #ffd13d99;
+}
+.session .house button[aria-pressed="true"] {
+  outline: 2px dashed var(--ink);
+  outline-offset: 0;
+}
+.session .cloud .hat {
+  top: 0;
+  left: 34%;
+  width: 35%;
+  height: 35%;
+  pointer-events: none;
+}
+.session .cloud button {
+  width: clamp(46px, 15%, 60px);
+  height: auto;
+  aspect-ratio: 1;
+  background: none;
+  box-shadow: none;
+}
+.session .playfield .toys .spinner {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.session .playfield .toys :is(.pop, .flip):before {
+  content: "";
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  border: 2px solid #192b2a80;
+  border-left-color: #fff1cd;
+  border-top-color: #fff1cd;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+.session .playfield .toys .flip:before {
+  border-radius: 5px;
+}
+.session .playfield .toys button[aria-pressed="true"]:before {
+  transform: rotate(162deg);
+}
+.session .chess .imprint {
+  width: 90%;
+  height: 90%;
+}
+.session .chess small {
+  color: var(--ink);
+  background: #fff1cdaa;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+.chess .legal {
+  position: absolute;
+  inset: 33%;
+  border-radius: 50%;
+  background: #186155;
+  border: 1px solid var(--paper);
+}
+.chess .legal[data-take="true"] {
+  inset: 3%;
+  border: 3px solid var(--red, #b63422);
+  background: none;
+}
+.session .playfield .quizPrompt {
+  padding: 6px 6% 6px 23%;
+}
+.session .robot .imprint {
+  position: absolute;
+  inset: 0;
+}
+.session .playfield .tankmap[data-ground="spring"] {
+  background-image: url(/tisk/spring.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .tankmap[data-ground="last"] {
+  background-image: url(/tisk/last.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .secretCard[data-reveal="false"] {
+  background-image: url(/tisk/clue.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .secretCard[data-reveal="true"] {
+  background-image: url(/tisk/window.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .orchard {
+  background-image: url(/tisk/grove.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .draft {
+  background-image: url(/tisk/paper.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .voyage.island0 {
+  background-image: url(/tisk/shore0.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .voyage.island1 {
+  background-image: url(/tisk/shore1.webp);
+  background-size: 100% 100%;
+}
+.session .playfield .voyage.island2 {
+  background-image: url(/tisk/shore2.webp);
+  background-size: 100% 100%;
+}
+.session[data-game="G52"] .playfield .tankmap {
+  background-image: url(/tisk/keep.webp);
+  background-size: 100% 100%;
+}
+.session[data-game="G55"] .playfield .stage {
+  background-image: url(/tisk/relay.webp);
+  background-size: 100% 100%;
+}
+
+.session .playfield .secretCard[data-reveal="false"] {
+  justify-content: flex-end;
+  padding: 0 12px 9%;
+  color: var(--ink);
+  box-shadow: none;
+}
+.secretCard span {
+  padding: 7px;
+  background: var(--paper);
+  border: 2px solid currentColor;
+}
+.session .secretCard[data-reveal="true"] svg {
+  width: 26%;
+  height: auto;
+  color: var(--gold);
+}
+.session .orchard .imprint,
+.session .draft .imprint,
+.session .voyage .imprint {
+  position: absolute;
+  inset: 0;
+}
+.seedling {
+  opacity: 0.6;
+  position: absolute;
+  inset: 0;
+  background: #fff1cd;
+}
+.session .voyage span b {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  font-size: 0.81rem;
+  background: var(--pine);
+  color: white;
+  border-radius: 50%;
+  padding: 2px;
+}
+.session .playfield .board.voyage span:not(.standing) {
+  background: transparent;
+}
+.session .playfield .board.voyage .waterTile {
+  background: #427e9d55;
+}
+.session .board.voyage .standing {
+  background-color: #fff1cd;
+}
+.session .playfield .board.voyage .imprint {
+  width: 88%;
+  height: 88%;
+  inset: 6%;
+}
+.session .draft .imprint {
+  z-index: 1;
+}
+.session .draft button:active,
+.session .board.voyage button:active {
+  background: #fff1cd99;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .session .playfield .secretCard[data-reveal="false"] {
+    width: min(36vw, 51dvh);
+    height: 63dvh;
+    font-size: clamp(12px, 3.8dvh, 17px);
+    padding: 0 10px 12px;
+  }
+  .secretCard span {
+    padding: 3px 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .session .playfield .numbers [data-filled="true"] {
+    animation: none;
+  }
+}

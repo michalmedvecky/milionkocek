@@ -1,0 +1,28 @@
+@media (max-width: 410px) {
+  .shelf,
+  .shelf .row {
+    gap: 4px;
+  }
+  .shelf h2 {
+    font-size: clamp(1.05rem, 5vw, 1.3rem);
+  }
+  .shelf .stars {
+    padding: 0 6px;
+    font-size: 0.88rem;
+  }
+  .shelf svg {
+    width: 19px;
+  }
+}
+@media (max-width: 480px) {
+  .shelf h2 {
+    font-size: clamp(1.05rem, 5.4vw, 1.4rem);
+    line-height: 1.04;
+  }
+  .shelf .row {
+    gap: 5px;
+  }
+  .stars {
+    padding: 0 9px;
+  }
+}

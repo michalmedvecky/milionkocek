@@ -1,0 +1,164 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowLeft, ArrowRight } from "lucide-react";
+import { z } from "zod";
+import { random, type Run, type Options, type Game } from "../../core/rules";
+type Data = { cells: number[]; continued: boolean };
+export function merge(line: number[]) {
+  const a = line.filter(Boolean),
+    out: number[] = [];
+  let score = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] === a[i + 1]) {
+      out.push(a[i] * 2);
+      score += a[i] * 2;
+      i++;
+    } else out.push(a[i]);
+  }
+  return { values: out.concat(Array(line.length - out.length).fill(0)), score };
+}
+function add(s: Run, c: number[], first = false) {
+  const free = c.flatMap((v, i) => (v ? [] : [i]));
+  c[free[random(s, free.length)]] = first || random(s, 10) < 9 ? 2 : 4;
+}
+export function slide(s: Run, dir: number) {
+  const next = structuredClone(s),
+    d = next.data as Data,
+    c = d.cells,
+    n = Math.sqrt(c.length);
+  for (let row = 0; row < n; row++) {
+    const indices = Array.from({ length: n }, (_, i) => (dir % 2 ? row + i * n : row * n + i));
+    if (dir >= 2) indices.reverse();
+    const m = merge(indices.map((i) => c[i]));
+    indices.forEach((v, i) => {
+      c[v] = m.values[i];
+    });
+    next.score += m.score;
+  }
+  if (c.every((v, i) => v === (s.data as Data).cells[i])) return s;
+  add(next, c);
+  next.steps++;
+  if (c.every((v, i) => v && v !== c[i + n] && ((i + 1) % n === 0 || v !== c[i + 1]))) next.end = "done";
+  return next;
+}
+function Board({ run, t, change, paused }: Options) {
+  const d = run.data as Data,
+    n = Math.sqrt(d.cells.length),
+    target = run.mode === 2 ? 256 : 2048;
+  const [blocked, mark] = useState(false);
+  const pointer = useRef<number[]>([]);
+  const won = !d.continued && d.cells.includes(target);
+  function go(i: number) {
+    if (!won) {
+      const next = slide(run, i);
+      mark(next === run);
+      if (next !== run) change(next);
+    }
+  }
+  useEffect(() => {
+    if (paused) return;
+    const fn = (e: KeyboardEvent) => {
+      const i = ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"].indexOf(e.key);
+      if (i >= 0) {
+        e.preventDefault();
+        go(i);
+      }
+    };
+    window.addEventListener("keydown", fn);
+    return () => window.removeEventListener("keydown", fn);
+  });
+  return (
+    <>
+      <p>
+        {t("Spoj čísla do", "Merge to")} {target}
+      </p>
+      <div
+        className="board numbers"
+        data-blocked={blocked}
+        onLostPointerCapture={(e) => {
+          if (pointer.current[2] === e.pointerId) pointer.current = [];
+        }}
+        style={{ gridTemplateColumns: `repeat(${n},1fr)` }}
+        onPointerDown={(e) => {
+          if (!e.isPrimary) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          pointer.current = [e.clientX, e.clientY, e.pointerId];
+        }}
+        onPointerUp={(e) => {
+          const [x, y, id] = pointer.current,
+            a = e.clientX - x,
+            b = e.clientY - y;
+          if (id === e.pointerId && Math.hypot(a, b) > 12)
+            go(Math.abs(a) > Math.abs(b) ? (a > 0 ? 2 : 0) : b > 0 ? 3 : 1);
+        }}
+      >
+        {d.cells.map((v, i) => (
+          <span
+            key={`${i}-${v}`}
+            data-filled={!!v}
+            style={{
+              background: v
+                ? ["#ffedbc", "#efb73b", "#ea9a89", "#99c9c1", "#bacc71", "#c7aecf"][(Math.log2(v) - 1) % 6]
+                : "#fff4d433",
+              fontSize: v >= 1024 ? "min(4vw,25px)" : undefined,
+            }}
+          >
+            {v || ""}
+          </span>
+        ))}
+      </div>
+      <div className="choices">
+        {won ? (
+          <>
+            <button onClick={() => change({ ...run, end: "win" })}>{t("Dokončit", "Finish")}</button>
+            <button onClick={() => change({ ...run, data: { ...d, continued: true } })}>
+              {t("Pokračovat", "Continue")}
+            </button>
+          </>
+        ) : (
+          [ArrowLeft, ArrowUp, ArrowRight, ArrowDown].map((Icon, i) => (
+            <button
+              key={i}
+              aria-label={t("Směr ", "Direction ") + ["←", "↑", "→", "↓"][i]}
+              onClick={() => go(i)}
+            >
+              <Icon />
+            </button>
+          ))
+        )}
+      </div>
+    </>
+  );
+}
+export const numbers: Game = {
+  id: "G04",
+  cats: [2, 6],
+  title: ["Číselné ostrovy", "Number Islands"],
+  goal: [
+    "Spojuj stejná čísla do 2048. Každý kámen se za tah spojí jen jednou.",
+    "Merge equal tiles to 2048. Each tile merges only once per move.",
+  ],
+  hint: ["Přejeď přes desku nebo použij šipky.", "Swipe across the board or use arrow keys."],
+  easy: ["Větší plocha 5 × 5.", "Bigger 5 × 5 grid."],
+  hard: ["Na ploše 3 × 3 stačí 256.", "Reach 256 on a 3 × 3 board."],
+  init: (s) => {
+    const cells = Array([25, 16, 9][s.mode]).fill(0);
+    add(s, cells, true);
+    add(s, cells, true);
+    return { cells, continued: false };
+  },
+  valid: (d, s) =>
+    z
+      .strictObject({
+        continued: z.boolean(),
+        cells: z
+          .array(
+            z
+              .int()
+              .nonnegative()
+              .refine((n) => !n || Number.isInteger(Math.log2(n))),
+          )
+          .length([25, 16, 9][s.mode]),
+      })
+      .safeParse(d).success,
+  Board,
+};

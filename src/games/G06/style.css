@@ -1,0 +1,12 @@
+.sky {
+  background: radial-gradient(circle at 30% 20%, #41357f, #171942);
+  overflow: hidden;
+}
+.sky button {
+  border: 1px solid #ffffff24;
+  border-radius: 0;
+}
+.sky svg {
+  width: 100%;
+  overflow: visible;
+}

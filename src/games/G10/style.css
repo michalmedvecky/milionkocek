@@ -1,0 +1,10 @@
+.tower {
+  width: min(100%, 56dvh);
+  background: linear-gradient(#9794f1, #ffbfd2 52%, #fff5cd);
+  padding: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.tower svg {
+  width: 100%;
+}

@@ -1,0 +1,127 @@
+.shelf {
+  margin: 22px 0 6px;
+}
+.stars {
+  padding: 0 8px;
+  font-size: 1.04rem;
+}
+nav {
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 6px;
+  padding: 3px 1px 5px;
+  margin: 0 0 14px;
+  border-block: 1px solid var(--ink);
+}
+nav::-webkit-scrollbar {
+  display: none;
+}
+nav button {
+  padding-inline: 13px;
+}
+nav button,
+.choices button {
+  flex: none;
+  white-space: nowrap;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 8px 5px 9px 5px;
+}
+.choices button {
+  background: #e8dfc7;
+}
+nav button[aria-pressed="true"],
+.choices button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px 23px;
+}
+article {
+  min-width: 0;
+  position: relative;
+  transition: transform 0.15s;
+}
+.game {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  align-items: baseline;
+  background: transparent;
+  text-align: left;
+  gap: 9px 3px;
+  border-radius: 5px;
+}
+.game img {
+  grid-column: span 2;
+  width: 100%;
+  aspect-ratio: 1.52;
+  object-fit: cover;
+  border-radius: 6px 10px 4px 8px;
+}
+.game span {
+  font: 720 clamp(1.1rem, 1.6vw, 1.4rem) / 1.12 var(--display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.game small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.88rem;
+}
+.heart {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0;
+  color: var(--ink);
+  background: radial-gradient(var(--paper) 48%, transparent 50%);
+}
+.heart[aria-pressed="true"] {
+  color: var(--red);
+}
+.heart svg {
+  width: 19px;
+}
+.game small svg {
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 690px) {
+  .game {
+    gap: 7px 2px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .game img {
+    grid-row: 1;
+    grid-column: 1;
+    aspect-ratio: 1.36;
+  }
+  .game span {
+    font-size: clamp(1rem, 4.55vw, 1.33rem);
+  }
+  .game small {
+    grid-row: 1;
+    grid-column: 1;
+    justify-self: start;
+    align-self: end;
+    margin: 6px;
+    position: relative;
+    font-size: 0.77rem;
+    padding: 2px 6px;
+    line-height: 1.35;
+    background: var(--paper);
+    border-radius: 5px;
+  }
+  .heart {
+    right: -2px;
+    top: -2px;
+  }
+}

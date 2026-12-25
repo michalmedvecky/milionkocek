@@ -1,0 +1,135 @@
+import { Stamp } from "../../shared/ink";
+import { useRef } from "react";
+import { z } from "zod";
+import { random, type Game, type Options, type Run } from "../../core/rules";
+import { useLive } from "../../shared/live";
+const dot = z.strictObject({ x: z.number(), y: z.number(), c: z.int().min(0).max(4) });
+const schema = z.strictObject({
+  frame: z.int(),
+  balls: z.array(dot.extend({ vx: z.number(), vy: z.number() })).max(32),
+  paint: z.array(dot).max(100),
+});
+export type Paint = z.infer<typeof schema>;
+type Pt = [number, number];
+export function stroke(s: Run, d: Paint, [x, y]: Pt, [u, v]: Pt) {
+  const dx = u - x,
+    dy = v - y;
+  let count = 0;
+  d.balls = d.balls.filter((b) => {
+    const f = Math.max(0, Math.min(1, ((b.x - x) * dx + (b.y - y) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(x + f * dx - b.x, y + f * dy - b.y) > (s.mode === 0 && b.c ? 25 : 19)) return true;
+    if (!b.c) {
+      if (s.mode) s.score = Math.max(0, s.score - 3);
+    } else {
+      count++;
+      s.score++;
+    }
+    d.paint.push({ x: b.x, y: b.y, c: b.c });
+    d.paint = d.paint.slice(-100);
+    return false;
+  });
+  return count;
+}
+export function step(s: Run, d: Paint) {
+  if (d.frame % [41, 30, 22][s.mode] === 0) {
+    const x = 30 + random(s, 240);
+    d.balls.push({ x, y: 430, vx: (150 - x) * 0.01, vy: -5 - random(s, 26) / 10, c: random(s, 5) });
+  }
+  d.balls = d.balls.filter((b) => {
+    b.vy += 0.067;
+    b.y += b.vy;
+    b.x += b.vx;
+    return b.y < 460;
+  });
+  if (++d.frame === 3600) s.end = "done";
+}
+const colors = ["#192a29", "#d94329", "#247565", "#efb73b", "#427e9d"];
+function Board(o: Options) {
+  const { d, s, act } = useLive<Paint>(o, step);
+  const points = useRef(new Map<number, { last: Pt; hits: number; trail: Pt[] }>());
+  function point(e: React.PointerEvent<SVGSVGElement>): Pt {
+    const b = e.currentTarget.getBoundingClientRect();
+    return [((e.clientX - b.left) * 300) / b.width, ((e.clientY - b.top) * 420) / b.height];
+  }
+  function cut(e: React.PointerEvent<SVGSVGElement>) {
+    const p = points.current.get(e.pointerId);
+    if (!p) return;
+    const q = point(e);
+    act((v, s) => {
+      p.hits += stroke(s, v, p.last, q);
+    });
+    p.trail.push(q);
+    if (p.trail.length > 7) p.trail.shift();
+    p.last = q;
+  }
+  return (
+    <>
+      <p>
+        {s.score} · {Math.ceil(60 - d.frame / 60)} s
+      </p>
+      <svg
+        role="img"
+        aria-label={o.t("Plátno", "Canvas")}
+        viewBox="0 0 300 420"
+        className="stage"
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          points.current.set(e.pointerId, { last: point(e), hits: 0, trail: [point(e)] });
+        }}
+        onPointerMove={cut}
+        onPointerUp={(e) => {
+          cut(e);
+          const n = points.current.get(e.pointerId)?.hits ?? 0;
+          if (n >= 3)
+            act((_, s) => {
+              s.score += n;
+            });
+        }}
+        onLostPointerCapture={(e) => points.current.delete(e.pointerId)}
+      >
+        {d.paint.map((p, i) => (
+          <g key={i} fill={colors[p.c]} opacity=".4" transform={`translate(${p.x} ${p.y}) rotate(${i * 23})`}>
+            <ellipse rx="23" ry="15" />
+            <circle cx="23" cy="-14" r="5" />
+            <circle cx="-16" cy="21" r="3" />
+          </g>
+        ))}
+        {d.balls.map((b, i) => (
+          <g key={i} transform={`translate(${b.x} ${b.y})`}>
+            <path d="M0 24Q-7 32 0 42" stroke="#192a29" fill="none" />
+            <Stamp name={`balloon${b.c}`} size={50} />
+          </g>
+        ))}
+        {Array.from(points.current, ([id, p]) => (
+          <polyline
+            key={id}
+            fill="none"
+            stroke={p.hits >= 3 ? "#efb73b" : "#247565"}
+            strokeLinecap="round"
+            strokeWidth={5}
+            points={p.trail.join(" ")}
+          />
+        ))}
+      </svg>
+      <small>
+        {o.t("Tři balónky jedním tahem přidají bonus.", "Swipe through three balloons for a bonus.")}
+      </small>
+    </>
+  );
+}
+export const paint: Game = {
+  id: "G38",
+  title: ["Švih štětcem", "Paint Swipe"],
+  cats: [3],
+  action: true,
+  goal: [
+    "Během minuty prořízni co nejvíc balónků. Inkoust s křížkem ubírá tři body.",
+    "Slice balloons in one minute. Ink marked with a cross costs three points.",
+  ],
+  hint: ["Švihni přes více balónků naráz.", "Swipe across several balloons at once."],
+  easy: ["Inkoust neubírá body.", "No penalty for ink."],
+  hard: ["Více balónků najednou.", "More balloons at once."],
+  init: () => ({ frame: 0, balls: [], paint: [] }),
+  valid: (d) => schema.safeParse(d).success,
+  Board,
+};

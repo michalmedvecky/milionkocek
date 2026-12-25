@@ -1,0 +1,119 @@
+import { useState } from "react";
+import { z } from "zod";
+import type { Game, Options } from "../../core/rules";
+import { palette, Palette, usePaperZoom } from "../../shared/pixels";
+export function panel(level: number) {
+  const rings = 4 + Math.floor((level - 1) / 2),
+    count = 8 + 2 * Math.floor(level / 4);
+  const points = (i: number, r: number) => {
+    const a = (i * Math.PI * 2) / count + Math.sin(level * r) * 0.09;
+    const dist = ((r * 180) / rings) * (1 + 0.07 * Math.sin(a * (3 + (level % 4)) + r));
+    return [200 + Math.cos(a) * dist, 200 + Math.sin(a) * dist];
+  };
+  return Array.from({ length: count * rings }, (_, k) => {
+    const j = k % count,
+      r = Math.floor(k / count);
+    const corners = [points(j, r), points(j + 1, r), points(j + 1, r + 1), points(j, r + 1)];
+    const [x, y] = points(j + 0.5, r + 0.55);
+    return { corners, x, y, target: (r + (j % 3) + level) % 7 };
+  });
+}
+type WindowArt = { paint: number[]; free: boolean };
+function Board({ run, t, change }: Options) {
+  const { sheet, resize } = usePaperZoom();
+  const d = run.data as WindowArt,
+    parts = panel(run.level),
+    [color, pick] = useState(0),
+    [zoom, scale] = useState(1);
+  function fill(i: number) {
+    if (!d.free && parts[i].target !== color) {
+      pick(parts[i].target);
+      return;
+    }
+    if (d.paint[i] === color) return;
+    const paint = [...d.paint];
+    paint[i] = color;
+    change({ ...run, data: { ...d, paint }, steps: run.steps + 1 });
+  }
+  const complete = !d.paint.includes(-1);
+  return (
+    <>
+      <div ref={sheet} className="paper glass">
+        <svg
+          viewBox="0 0 400 400"
+          aria-label={t("Vitráž", "Stained glass")}
+          role="img"
+          style={{ width: `${zoom * 100}%` }}
+        >
+          {parts.map(({ corners, x, y, target }, i) => (
+            // biome-ignore lint/a11y/useSemanticElements: Geometry must remain inside SVG.
+            <g
+              key={i}
+              role="button"
+              aria-label={`${i + 1} · ${target + 1}`}
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") fill(i);
+              }}
+              onClick={() => fill(i)}
+            >
+              <polygon
+                points={corners.join(" ")}
+                stroke="#192a29"
+                strokeWidth={color === target && d.paint[i] === -1 ? 4 : 2.5}
+                strokeLinejoin="round"
+                fill={palette[d.paint[i]] ?? (color === target ? "#ffcf61" : "#fff1cd")}
+              />
+              {!d.free && d.paint[i] === -1 && (
+                <text
+                  x={x}
+                  y={y + 3}
+                  textAnchor="middle"
+                  fontSize={parts.length < 60 ? 15 : 11}
+                  fill="#192443"
+                >
+                  {target + 1}
+                </text>
+              )}
+            </g>
+          ))}
+        </svg>
+      </div>
+      <Palette t={t} n={d.free ? 24 : 7} color={color} pick={pick} />
+      <button onClick={() => resize(() => scale(zoom === 1 ? 2 : 1))}>{zoom === 1 ? "2×" : "1×"}</button>
+      {complete && !d.free && (
+        <button onClick={() => change({ ...run, data: { ...d, free: true } })}>
+          {t("Volná paleta", "Free palette")}
+        </button>
+      )}
+      <button disabled={!complete} onClick={() => change({ ...run, score: 1, end: "win" })}>
+        {t("Uložit dílo", "Save art")}
+      </button>
+    </>
+  );
+}
+export const glass: Game = {
+  id: "G42",
+  title: ["Ateliér vitráží", "Stained Glass"],
+  creative: true,
+  cats: [5, 7],
+  levels: 12,
+  variants: [
+    ["Předloha", "Template"],
+    ["Podle čísel", "By number"],
+    ["Volně", "Free"],
+  ],
+  goal: ["Vybarvi skleněnou růžici a ulož ji do galerie.", "Color a stained-glass rosette and save it."],
+  hint: ["Vyber odstín a klepni na jednotlivá sklíčka.", "Pick a color and tap glass pieces."],
+  easy: ["Začni podle čísel.", "Start with numbers."],
+  hard: ["Volná paleta.", "Free palette."],
+  init: (s) => ({ paint: panel(s.level).map(() => (s.mode === 2 ? 4 : -1)), free: s.mode === 2 }),
+  valid: (d, s) =>
+    z
+      .strictObject({
+        paint: z.array(z.int().min(-1).max(23)).length(panel(s.level).length),
+        free: z.boolean(),
+      })
+      .safeParse(d).success,
+  Board,
+};

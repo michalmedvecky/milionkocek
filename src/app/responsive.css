@@ -1,0 +1,72 @@
+@media (max-width: 980px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 690px) {
+  main {
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  }
+  header {
+    margin-bottom: 12px;
+    gap: 6px;
+    min-height: 50px;
+  }
+  .brand {
+    gap: 4px;
+  }
+  .brand img {
+    width: 1.5em;
+  }
+  .user {
+    padding: 0;
+  }
+  nav {
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  nav button {
+    padding-inline: 13px;
+    font-size: 0.92rem;
+  }
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 17px 12px;
+  }
+  .user span:nth-child(2),
+  .user svg {
+    display: none;
+  }
+  .shelf {
+    margin: 18px 0 6px;
+  }
+  .session header {
+    font-size: 1rem;
+  }
+  dialog {
+    padding: 17px;
+  }
+}
+@media (max-width: 365px) {
+  main {
+    padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+  }
+  .brand {
+    font-size: 1.13rem;
+  }
+  header {
+    gap: 3px;
+  }
+  .brand img {
+    width: 23px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .session header {
+    min-height: 48px;
+    margin: 0;
+  }
+  .playfield {
+    gap: 5px;
+  }
+}

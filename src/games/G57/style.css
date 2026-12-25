@@ -1,0 +1,11 @@
+.draft {
+  background: #ffefd0;
+  overflow: hidden;
+}
+.draft button {
+  box-shadow: inset 0 0 0 0.5px #c09976;
+  border-radius: 0;
+}
+.draft button:hover {
+  background: #fbd686;
+}

@@ -1,0 +1,35 @@
+.lineWrap {
+  width: min(100%, 60dvh, 520px);
+  overflow: auto;
+  padding-bottom: 8px;
+}
+.lineWrap .board {
+  width: 100%;
+  aspect-ratio: auto;
+}
+.lineWrap.zoom .board {
+  width: 200%;
+}
+.notebook {
+  background: #fffaea;
+  border-radius: 4px;
+}
+.notebook button {
+  border: 1px dashed #b6a584;
+}
+.discs {
+  background: #2977bc;
+  gap: 4px;
+  padding: 8px;
+}
+.discs button {
+  background: #f9f9ff;
+  border-radius: 50%;
+  box-shadow: inset 0 3px #1f367d40;
+}
+.notebook svg,
+.discs svg {
+  width: 82%;
+  height: 82%;
+  position: absolute;
+}

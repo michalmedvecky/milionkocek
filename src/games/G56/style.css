@@ -1,0 +1,22 @@
+.terrace {
+  position: relative;
+  width: min(100%, 520px, 70dvh);
+}
+.orchard.board {
+  width: 100%;
+  aspect-ratio: 7 / 5;
+  background: #abd58f;
+  overflow: hidden;
+}
+.orchard button {
+  border: 1px solid #fff5;
+}
+.orchard button:nth-child(odd) {
+  background: #fff3;
+}
+.terrace > svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+}

@@ -1,0 +1,6 @@
+.bay {
+  height: min(64dvh, 131vw);
+  touch-action: none;
+  border-radius: 20px;
+  background: linear-gradient(#177a92, #213869);
+}

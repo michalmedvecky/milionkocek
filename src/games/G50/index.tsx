@@ -1,0 +1,401 @@
+import { Ink } from "../../shared/ink";
+import { useState } from "react";
+import {
+  Apple,
+  Bike,
+  Book,
+  Car,
+  Cherry,
+  Cloud,
+  Crown,
+  Flower,
+  Guitar,
+  Heart,
+  House,
+  KeyRound,
+  Leaf,
+  Moon,
+  Plane,
+  Star,
+  Sun,
+  Train,
+  TreePine,
+  Umbrella,
+  Watch,
+  Camera,
+  Snowflake,
+  GlassWater,
+  Clock,
+  Cake,
+  Shirt,
+  Gift,
+  Pencil,
+  Music,
+  Bird,
+  Cat,
+  Snail,
+  Panda,
+  Turtle,
+  Shrimp,
+  Squirrel,
+  Dog,
+  Fish,
+  Rat,
+  Worm,
+  Rabbit,
+  Bug,
+  Duck,
+  PiggyBank,
+} from "lucide-react";
+import { z } from "zod";
+import { shuffle, random, type Text, type Game, type Run, type Options } from "../../core/rules";
+import { Grid } from "../../shared/grid";
+const objects = [
+  Apple,
+  Bike,
+  Book,
+  Car,
+  Cherry,
+  Cloud,
+  Crown,
+  Flower,
+  Guitar,
+  Heart,
+  House,
+  KeyRound,
+  Leaf,
+  Moon,
+  Plane,
+  Star,
+  Sun,
+  Train,
+  TreePine,
+  Umbrella,
+  Watch,
+  Camera,
+  Snowflake,
+  GlassWater,
+  Clock,
+  Cake,
+  Shirt,
+  Gift,
+  Pencil,
+  Music,
+];
+const words =
+  "apple,bicycle,book,car,cherries,cloud,crown,flower,guitar,heart,house,key,leaf,moon,plane,star,sun,train,pine tree,umbrella,watch,camera,snowflake,water,clock,cake,shirt,gift,pencil,music".split(
+    ",",
+  );
+const animals = [
+  Bird,
+  Cat,
+  Snail,
+  Panda,
+  Turtle,
+  Shrimp,
+  Squirrel,
+  Dog,
+  Fish,
+  Rat,
+  Worm,
+  Rabbit,
+  Bug,
+  Duck,
+  PiggyBank,
+];
+const zoo = [
+  "pták,kočka,hlemýžď,panda,želva,kreveta,veverka,pes,ryba,krysa,žížala,králík,brouk,kachna,prase",
+  "bird,cat,snail,panda,turtle,shrimp,squirrel,dog,fish,rat,worm,rabbit,beetle,duck,pig",
+];
+const places = [
+  "Francie,Itálie,Německo,Belgie,Irsko,Rakousko,Nizozemsko,Polsko,Japonsko,Ukrajina,Maďarsko,Estonsko,Rumunsko,Bulharsko,Finsko,Česko,Slovensko,Španělsko,Portugalsko,Norsko,Švédsko,Dánsko,Chorvatsko,Řecko,Kanada,Austrálie,Indie,Egypt,Brazílie,Argentina",
+  "France,Italy,Germany,Belgium,Ireland,Austria,Netherlands,Poland,Japan,Ukraine,Hungary,Estonia,Romania,Bulgaria,Finland,Czechia,Slovakia,Spain,Portugal,Norway,Sweden,Denmark,Croatia,Greece,Canada,Australia,India,Egypt,Brazil,Argentina",
+];
+const capitals = [
+  "Paříž,Řím,Berlín,Brusel,Dublin,Vídeň,Amsterdam,Varšava,Tokio,Kyjev,Budapešť,Tallinn,Bukurešť,Sofie,Helsinky,Praha,Bratislava,Madrid,Lisabon,Oslo,Stockholm,Kodaň,Záhřeb,Atény,Ottawa,Canberra,Nové Dillí,Káhira,Brasília,Buenos Aires",
+  "Paris,Rome,Berlin,Brussels,Dublin,Vienna,Amsterdam,Warsaw,Tokyo,Kyiv,Budapest,Tallinn,Bucharest,Sofia,Helsinki,Prague,Bratislava,Madrid,Lisbon,Oslo,Stockholm,Copenhagen,Zagreb,Athens,Ottawa,Canberra,New Delhi,Cairo,Brasília,Buenos Aires",
+];
+const bands = [
+  "bwr",
+  "gwr",
+  "krj",
+  "kjr",
+  "gwo",
+  "rwr",
+  "rwb",
+  "wr",
+  "w",
+  "bj",
+  "rwg",
+  "bkw",
+  "bjr",
+  "wgr",
+  "w",
+];
+const ratio = [1.5, 1.5, 5 / 3, 15 / 13, 2, 1.5, 1.5, 8 / 5, 1.5, 1.5, 2, 11 / 7, 1.5, 5 / 3, 18 / 11];
+function Flag({ i }: { i: number }) {
+  const w = ratio[i] * 100,
+    v = i === 0 || i === 1 || i === 3 || i === 4 || i === 12;
+  return (
+    <svg viewBox={`0 0 ${w} 100`} className="flag" aria-hidden="true">
+      {Array.from(bands[i], (c, j) => {
+        const len = (v ? w : 100) / bands[i].length;
+        return (
+          <rect
+            key={j}
+            x={v ? j * len : 0}
+            y={v ? 0 : j * len}
+            width={v ? len : w}
+            height={v ? 100 : len}
+            fill={
+              (
+                {
+                  b: i === 11 ? "#4891d9" : "#123f91",
+                  g: "#00945c",
+                  r: "#df263c",
+                  o: "#ff873d",
+                  w: "white",
+                  k: "#161616",
+                  j: "#ffcd33",
+                } as Record<string, string>
+              )[c]
+            }
+          />
+        );
+      })}
+      {i === 8 && <circle cx={w / 2} cy="50" r="30" fill="#bc002d" />}
+      {i === 14 && <path d="M0 50H164M59 0V100" stroke="#002f6c" strokeWidth="27.27" />}
+    </svg>
+  );
+}
+const schema = z.strictObject({
+  list: z.array(z.int().min(0).max(29)).min(10).max(12),
+  index: z.int().min(0).max(12),
+  points: z.array(z.int().nonnegative()).max(4),
+  miss: z.boolean(),
+  correct: z.boolean(),
+});
+type Quiz = z.infer<typeof schema>;
+export const sets = [
+  ["Počítání", "Math"],
+  ["Angličtina", "English"],
+  ["Zeměpis", "Geography"],
+  ["Vlajky", "Flags"],
+  ["Zvířata", "Animals"],
+  ["Robot", "Robot"],
+];
+export function robot(index: number, m: number) {
+  const n = 5 + m,
+    wall = 1 + (index % (n - 2)),
+    gap = Math.floor(index / (n - 2)) % n;
+  return {
+    n,
+    blocked: Array.from({ length: n }, (_, i) => i * n + wall).filter((k) => Math.floor(k / n) !== gap),
+    gap,
+  };
+}
+export function question(s: Run, k: number, t: Text) {
+  const lang = +t("0", "1"),
+    x = k % 15,
+    reverse = k >= 15;
+  const Icon = s.level === 2 ? objects[k] : animals[x];
+  const country = places[lang].split(","),
+    names = zoo[lang].split(",");
+  const n = s.level === 4 || s.level === 5 ? 15 : 30,
+    index = n === 15 ? x : k;
+  const a = (1 + (k % 10)) * (s.mode + 1),
+    b = 1 + Math.floor(k / 10) + s.mode;
+  const options = shuffle({ seed: s.seed + k }, [index, (index + 1) % n, (index + 7) % n, (index + 11) % n]);
+  const label = (i: number) => {
+    if (s.level === 1)
+      return String(a + b + ((i - index + n) % n === 11 ? -1 : Math.min((i - index + n) % n, 2)));
+    if (s.level === 2) return words[i];
+    if (s.level === 4 && reverse) return <Flag i={i} />;
+    if (s.level === 5 && reverse) {
+      const Animal = animals[i];
+      return <Animal size={38} />;
+    }
+    return s.level === 5 ? names[i] : country[i];
+  };
+  const prompt =
+    s.level === 1 ? (
+      `${a} + ${b} = ?`
+    ) : s.level === 3 ? (
+      `${t("Kde leží ", "Where is ") + capitals[lang].split(",")[k]}?`
+    ) : s.level === 4 ? (
+      reverse ? (
+        country[x]
+      ) : (
+        <Flag i={x} />
+      )
+    ) : s.level === 5 && reverse ? (
+      names[x]
+    ) : (
+      <Icon size={82} />
+    );
+  return { options, index, label, prompt };
+}
+function Board({ run, t, change }: Options) {
+  const d = run.data as Quiz,
+    k = d.list[d.index] ?? 0,
+    q = question(run, k, t);
+  const [path, set] = useState<number[]>([0]),
+    [failed, warn] = useState(false);
+  const { n, blocked } = robot(k, run.mode),
+    i = d.index % run.players;
+  function answer(ok: boolean) {
+    if (d.correct) return;
+    const next = structuredClone(run),
+      v = next.data as Quiz;
+    v.correct = ok;
+    if (ok && !v.miss) {
+      v.points[i]++;
+      next.score++;
+    }
+    if (!ok) v.miss = true;
+    change(next, ok ? 7 : -8);
+  }
+  function advance() {
+    const next = structuredClone(run),
+      v = next.data as Quiz;
+    v.index++;
+    v.correct = false;
+    v.miss = false;
+    next.steps++;
+    if (v.index === d.list.length) {
+      next.end = "done";
+      next.winner = v.points.join(" – ");
+    }
+    set([0]);
+    warn(false);
+    change(next);
+  }
+  return (
+    <>
+      <p>
+        {t(sets[run.level - 1][0], sets[run.level - 1][1])} · {d.index + 1}/{d.list.length} ·{" "}
+        {t("Hráč ", "Player ")}
+        {i + 1}
+      </p>
+      {run.level === 6 ? (
+        <>
+          <Grid
+            n={n}
+            style="robot"
+            label={(i) => String(i + 1)}
+            press={(i) => {
+              const prev = path[path.length - 1];
+              if (path.at(-2) === i) {
+                warn(false);
+                set(path.slice(0, -1));
+                return;
+              }
+              if (
+                blocked.includes(i) ||
+                Math.abs((i % n) - (prev % n)) + Math.abs(Math.floor(i / n) - Math.floor(prev / n)) !== 1 ||
+                path.length > 60
+              ) {
+                warn(true);
+                return;
+              }
+              warn(false);
+              set([...path, i]);
+            }}
+            render={(i) =>
+              path.at(-1) === i ? (
+                <Ink name="robot" />
+              ) : blocked.includes(i) ? (
+                "■"
+              ) : i === n * n - 1 ? (
+                "★"
+              ) : path.includes(i) ? (
+                "·"
+              ) : (
+                ""
+              )
+            }
+          />
+          {failed && <p>{t("Vyber sousední volné pole.", "Choose an adjacent free square.")}</p>}
+          {!d.correct && (
+            <div className="choices">
+              <button
+                onClick={() => {
+                  warn(false);
+                  set([0]);
+                }}
+              >
+                {t("Znovu", "Reset")}
+              </button>
+              <button onClick={() => answer(path.at(-1) === n * n - 1)}>{t("Spustit", "Run")}</button>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <div className="quizPrompt">{q.prompt}</div>
+          <div className="answers" key={run.steps}>
+            {q.options.map((j) => (
+              <button
+                key={j}
+                data-correct={d.correct && j === q.index}
+                disabled={d.correct}
+                onClick={() => answer(j === q.index)}
+              >
+                {q.label(j)}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {d.miss && !d.correct && (
+        <p>
+          {run.level === 6
+            ? t("Dojdi ke hvězdě.", "Reach the star.")
+            : t("Zkus znovu. Hledej ", "Try again. Look for ")}
+          {run.level !== 6 && q.label(q.index)}
+        </p>
+      )}
+      {d.correct && (
+        <button className="primary" onClick={advance}>
+          {t("Správně! Dál", "Correct! Next")}
+        </button>
+      )}
+    </>
+  );
+}
+export const quiz: Game = {
+  Board,
+  id: "G50",
+  title: ["Výpravy za poznáním", "Learning Trips"],
+  cats: [4, 6],
+  max: 4,
+  levels: 6,
+  goal: [
+    "Vyber si sadu a získej bod za každou správnou první odpověď.",
+    "Choose a set and earn one point for each correct first answer.",
+  ],
+  hint: [
+    "Klepni na odpověď. U robota sestav cestu po sousedních polích až ke hvězdě.",
+    "Tap an answer. For the robot, plan adjacent steps to the star.",
+  ],
+  easy: ["Menší čísla a kratší cesta.", "Smaller numbers and shorter paths."],
+  hard: ["Větší čísla a delší cesta.", "Larger numbers and longer paths."],
+  init: (s) => {
+    const list = shuffle(
+      s,
+      Array.from({ length: s.level === 6 ? 12 : 30 }, (_, i) => i),
+    );
+    random(s, 8);
+    return {
+      list: list.slice(0, Math.ceil(10 / s.players) * s.players),
+      index: 0,
+      points: Array(s.players).fill(0),
+      correct: false,
+      miss: false,
+    };
+  },
+  valid: (d, s) => {
+    const a = schema.safeParse(d);
+    return a.success && a.data.points.length === s.players && a.data.index < a.data.list.length;
+  },
+};
