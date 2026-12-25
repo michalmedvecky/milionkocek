@@ -8,7 +8,7 @@ Rodinná webová aplikace vytvořená s pomocí AI. Tlačítko **Přeji si…** 
 
 ## Docker a Kubernetes
 
-[Návod pro sestavení, nasazení a kontrolu na iPhonu](k8s/README.md) popisuje publikování image do GHCR a nasazení přes Kustomize. Výchozí konfigurace spustí dvě repliky a interní Service. Pro přístup z telefonu přes vlastní doménu doplňte HTTPS.
+Po každém pushi do `main` [GitHub Actions](https://github.com/michalmedvecky/milionkocek/actions/workflows/publish-image.yml) sestaví a po úspěšných testech publikují image pro AMD64 i ARM64 do `ghcr.io/michalmedvecky/milionkocek`. [Návod pro Kubernetes a iPhone](k8s/README.md) popisuje výběr verze, nasazení přes Kustomize a přístup z telefonu přes HTTPS.
 
 ## Vyzkoušení na iPhonu přes tento Mac
 

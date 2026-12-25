@@ -1,4 +1,5 @@
-FROM node:22.23.5-bookworm-slim AS build
+# Build the static web files once on the runner, even for multiple target platforms.
+FROM --platform=$BUILDPLATFORM node:22.23.5-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund

@@ -22,14 +22,14 @@ node scripts/check-iphone.mjs http://127.0.0.1:8080/
 
 Po kontrole zastavte kontejner klávesami Ctrl+C.
 
-## Publikování image
+## Automatické publikování do GHCR
 
-Před prvním nasazením se přihlaste do GitHub Container Registry účtem s oprávněním zapisovat balíčky. Pro každý další build použijte novou verzi v příkazu i v [deployment.yaml](deployment.yaml).
+[Workflow](../.github/workflows/publish-image.yml) se spouští při každém pushi do `main`. Publikuje jeden image pro `linux/amd64` a `linux/arm64` pod tagem `sha-<celé SHA commitu>`. Před aktualizací tagu `latest` ověří, že sestavený commit stále odpovídá špičce větve `main`. Pro přihlášení používá vestavěný `GITHUB_TOKEN` s oprávněním `packages: write`. Průběh i výsledný digest najdete v [GitHub Actions](https://github.com/michalmedvecky/milionkocek/actions/workflows/publish-image.yml).
+
+Workflow do clusteru nezasahuje. Výchozí [Deployment](deployment.yaml) při startu kontejneru načte aktuální `latest`. Již běžící pody se publikováním nové verze samy nerestartují. Pro opakovatelné nasazení a návrat ke starší verzi doporučujeme v poli `image` použít konkrétní digest z úspěšného běhu. Odpovídající tag pro aktuální lokální commit získáte příkazem
 
 ```sh
-docker login ghcr.io
-docker buildx build --platform linux/amd64,linux/arm64 \
-  --tag ghcr.io/michalmedvecky/milionkocek:0.1.0 --push .
+echo "ghcr.io/michalmedvecky/milionkocek:sha-$(git rev-parse HEAD)"
 ```
 
 U soukromého balíčku zajistěte v cílovém namespace přístup k registru. Pokud používáte existující Secret s názvem `ghcr-pull`, přidejte do `spec.template.spec` v Deploymentu následující položku.
@@ -52,7 +52,7 @@ kubectl rollout status deployment/milionkocek
 kubectl port-forward service/milionkocek 8080:80
 ```
 
-Stejný test ve WebKitu můžete zopakovat přes port-forward. Při problému s novou verzí se můžete vrátit na předchozí revizi pomocí `kubectl rollout undo deployment/milionkocek`.
+Stejný test ve WebKitu můžete zopakovat přes port-forward. Při použití `latest` načtete nový image příkazem `kubectl rollout restart deployment/milionkocek`. Pokud jste v manifestu připnuli různé verze pomocí tagů podle commitu nebo digestů, můžete se vrátit na předchozí revizi pomocí `kubectl rollout undo deployment/milionkocek`.
 
 ## Přístup z iPhonu
 
