@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type RefObject } from "react";
 import { songTime } from "../core/audio";
 import type { Options, Run } from "../core/rules";
+// Notify just the header between persistence checkpoints.
+export const ScoreChannel = createContext<RefObject<((points: number) => void) | null> | null>(null);
 // Keep animation frames local. Persist periodic checkpoints and every pause.
 export function useLive<T>({ run, change, paused, song }: Options, step: (s: Run, d: T) => void) {
+  const channel = useContext(ScoreChannel);
   const [initial] = useState(() => structuredClone(run));
   const current = useRef(initial);
   const [view, render] = useState(current.current);
@@ -15,6 +18,7 @@ export function useLive<T>({ run, change, paused, song }: Options, step: (s: Run
       prev = nowMs(),
       bank = 0,
       count = 0;
+    let reported = current.current.score;
     const frameStep = () => {
       const now = nowMs();
       bank += Math.max(0, Math.min(0.1, (now - prev) / 1000));
@@ -24,6 +28,10 @@ export function useLive<T>({ run, change, paused, song }: Options, step: (s: Run
         latest.current.step(s, s.data as T);
         count++;
         bank -= 1 / 60;
+      }
+      if (s.score !== reported) {
+        channel?.current?.(s.score);
+        reported = s.score;
       }
       render({ ...s });
       if (s.end || count >= 120) {
@@ -37,7 +45,7 @@ export function useLive<T>({ run, change, paused, song }: Options, step: (s: Run
       cancelAnimationFrame(frame);
       if (!current.current.end) latest.current.change(structuredClone(current.current), -98);
     };
-  }, [paused, song, run.id]);
+  }, [paused, song, run.id, channel]);
   function act(f: (d: T, s: Run) => void) {
     const s = current.current;
     if (paused || s.end) return;

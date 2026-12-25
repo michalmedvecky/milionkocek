@@ -18,7 +18,7 @@ export type Forest = z.infer<typeof schema>;
 function append(s: Run, d: Forest) {
   const last = d.branches[d.branches.length - 1];
   d.branches.push({
-    x: Math.min(244, Math.max(56, last.x + random(s, 133) - 66)),
+    x: last.y === 0 ? 150 : Math.min(244, Math.max(56, last.x + random(s, 133) - 66)),
     y: last.y + [62, 72, 80][s.mode],
     motion: last.y > 450 && random(s, 4) === 1,
     weak: last.y > 300 && random(s, 5) === 1,
@@ -35,7 +35,7 @@ export function step(s: Run, d: Forest, x: number) {
   d.y += d.v;
   if (d.v < 0)
     for (const b of d.branches) {
-      if (prev >= b.y && d.y <= b.y && Math.abs(d.x - xAt(b, d.frame)) <= 41) {
+      if (prev >= b.y && d.y <= b.y && (b.y === 0 || Math.abs(d.x - xAt(b, d.frame)) <= 41)) {
         d.y = b.y;
         d.v = 7.6;
         if (b.weak) d.branches = d.branches.filter((v) => v !== b);
@@ -69,9 +69,16 @@ function Board(o: Options) {
         {d.branches.map((b) => (
           <g key={b.y} transform={`translate(${xAt(b, d.frame)} ${offset - b.y})`}>
             <Stamp name="twig" x={-23} y={-4} size={29} />
-            <rect x="-40" y="0" width="80" height="10" rx="5" fill="#986237" />
+            <rect
+              x={b.y === 0 ? -150 : -40}
+              y="0"
+              width={b.y === 0 ? 300 : 80}
+              height="10"
+              rx="5"
+              fill="#986237"
+            />
             <path
-              d="M-38 0H38"
+              d={b.y === 0 ? "M-148 0H148" : "M-38 0H38"}
               stroke={b.weak ? "#d4753c" : "#259452"}
               strokeWidth="6"
               strokeDasharray={b.weak ? "10 6" : "none"}

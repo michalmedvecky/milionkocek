@@ -1,90 +1,95 @@
-.demo {
-  display: grid;
-  place-items: center;
-  min-width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  background: #f7c54e;
+.lesson {
+  border-radius: 6px 9px 5px 8px;
+  background: #ede3cb;
+  overflow: hidden;
+}
+.lesson-strip {
+  display: flex;
+  background: linear-gradient(#f9edc9dd, #f9edc9dd), url("/assets/papir.webp");
+}
+.lesson-strip button {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  outline-offset: -3px;
+  gap: 1px;
+}
+.lesson-strip .illustration {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  transform: none;
+}
+.illustration > svg {
+  display: block;
+  width: 100%;
+  max-height: 114px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lesson-tools {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px dashed #817457;
   color: var(--violet);
 }
-.hint > svg {
-  animation: none;
+.lesson-tools button {
+  flex: 1;
+  flex-direction: column;
+  font-size: 0.79rem;
+  font-variant-numeric: tabular-nums;
 }
-.demo svg {
-  animation: moveHand 1.65s ease-in-out 2;
-  fill: white;
+.lesson-tools button + button {
+  border-top: 1px dashed #817457;
 }
-.demo.up svg {
-  animation-name: upHand;
+.lesson p {
+  padding: 9px 12px;
+  font-size: 0.94rem;
 }
-.demo.tap svg {
-  animation-name: tapHand;
+dialog:has(.lesson) {
+  gap: 11px;
 }
-.demo.pair svg {
-  animation-name: pairHand;
+.lesson-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.98rem;
 }
-@keyframes moveHand {
-  0%,
-  100% {
-    transform: translateX(-11px);
-  }
-  55%,
-  80% {
-    transform: translateX(11px);
-  }
+.lesson-intro img {
+  width: 34%;
+  max-width: 130px;
+  border-radius: 5px;
 }
-@keyframes upHand {
-  0%,
-  100% {
-    transform: translateY(12px);
+@media (max-width: 355px) {
+  dialog:has(.lesson) {
+    padding: 12px;
+    gap: 8px;
   }
-  55%,
-  80% {
-    transform: translateY(-12px);
-  }
-}
-@keyframes pairHand {
-  0%,
-  100% {
-    transform: translateX(-12px);
-  }
-  15% {
-    transform: translateX(-12px) scale(0.7);
-  }
-  55%,
-  80% {
-    transform: translateX(12px);
-  }
-  68% {
-    transform: translateX(12px) scale(0.7);
+  .lesson-intro img {
+    width: 28%;
   }
 }
-@keyframes tapHand {
-  50% {
-    transform: scale(0.7);
+@media (max-height: 500px) and (orientation: landscape) {
+  dialog[open]:has(.lesson) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: min(840px, 92%);
+    padding: 12px 16px;
+    gap: 8px 18px;
+    align-items: center;
   }
-}
-.demo.hold svg {
-  animation-name: pressHand;
-}
-.demo.joystick svg {
-  animation-name: guideHand;
-}
-@keyframes pressHand {
-  20%,
-  80% {
-    transform: scale(0.8);
-    fill: #f4c968;
+  dialog:has(.lesson) > .row {
+    grid-column: 1 / -1;
   }
-}
-@keyframes guideHand {
-  25% {
-    transform: translate(8px, -9px);
+  .lesson-intro,
+  .lesson {
+    grid-column: 1;
   }
-  50% {
-    transform: translate(10px, 6px);
+  .lesson {
+    grid-row: 3 / span 5;
+    align-self: start;
   }
-  75% {
-    transform: translate(-9px, 7px);
+  dialog:has(.lesson) > :not(.lesson, .lesson-intro, .row) {
+    grid-column: 2;
   }
 }

@@ -19,6 +19,11 @@ function Board({ run: s, t, change, paused }: Options) {
   const ready = new Set<number>();
   if (ghost.length)
     for (const i of ghost) {
+      if (s.id === "G34") {
+        const start = (i % 9) - (i % 3) + Math.floor(i / 27) * 27;
+        const square = Array.from({ length: 9 }, (_, j) => start + (j % 3) + Math.floor(j / 3) * 9);
+        if (square.every((k) => d.cells[k] || ghost.includes(k))) for (const k of square) ready.add(k);
+      }
       for (const delta of [1, 9]) {
         const row = Array.from({ length: 9 }, (_, j) => (delta === 1 ? i - (i % 9) : i % 9) + j * delta);
         if (row.every((k) => d.cells[k] || ghost.includes(k))) for (const k of row) ready.add(k);
@@ -41,7 +46,10 @@ function Board({ run: s, t, change, paused }: Options) {
   return (
     <>
       <p>
-        {t("Vyplň řádek nebo sloupec", "Fill a row or column")} · {d.lines}
+        {s.id === "G34"
+          ? t("Řádek, sloupec nebo 3 × 3", "Row, column or 3 × 3")
+          : t("Vyplň řádek nebo sloupec", "Fill a row or column")}{" "}
+        · {d.lines}
       </p>
       <div ref={box} className="garden">
         <Grid

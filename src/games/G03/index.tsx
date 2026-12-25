@@ -85,7 +85,10 @@ function Board({ run, t, change }: Options) {
   return (
     <>
       <p>
-        {t("Jedna barva v každé baňce", "One color per flask")} · {run.steps}
+        {one
+          ? t("Jedna barva v každé věži", "One color per tower")
+          : t("Jedna barva v každé baňce", "One color per flask")}{" "}
+        · {run.steps}
       </p>
       <div className={one ? "lab marble" : "lab"}>
         {d.tubes.map((tube, i) => (

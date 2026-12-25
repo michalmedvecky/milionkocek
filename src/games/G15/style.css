@@ -56,3 +56,14 @@
   background: white;
   pointer-events: none;
 }
+.musicGame em {
+  position: absolute;
+  bottom: 26%;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0.18em 0.34em;
+  font-size: clamp(0.75rem, 4vw, 1.05rem);
+  font-style: normal;
+  border-radius: 4px;
+  pointer-events: none;
+}

@@ -33,7 +33,7 @@ export function shot(s: Run, i: number) {
   const next = structuredClone(s),
     d = next.data as Sea,
     p = d.p[d.turn];
-  if (s.end || d.deploy || p.shots.includes(i)) return s;
+  if (!Number.isInteger(i) || i < 0 || i >= 64 || s.end || d.deploy || p.shots.includes(i)) return s;
   p.shots.push(i);
   next.steps++;
   if (d.p[1 - d.turn].ships.flat().includes(i)) d.results[d.turn]++;
@@ -44,8 +44,48 @@ export function shot(s: Run, i: number) {
   } else d.turn = d.turn === 1 ? 0 : 1;
   return next;
 }
+// The bot receives only the outcomes visible on the firing grid.
+export function aim(s: Run, shots: number[], hits: number[], sunk: number[][]) {
+  const remaining = lengths.slice();
+  for (const ship of sunk) {
+    const j = remaining.indexOf(ship.length);
+    if (j >= 0) remaining.splice(j, 1);
+  }
+  const marked = new Set(shots),
+    destroyed = new Set(sunk.flat());
+  const active = new Set(hits.filter((i) => !destroyed.has(i)));
+  const cells = Array.from({ length: 64 }, (_, i) => i);
+  const free = cells.filter((i) => !marked.has(i));
+  if (s.mode === 0) return free[random(s, free.length)];
+  if (s.mode === 1) {
+    const adjacent = free.filter((i) =>
+      [...active].some(
+        (j) => Math.abs((i % 8) - (j % 8)) + Math.abs(Math.floor(i / 8) - Math.floor(j / 8)) === 1,
+      ),
+    );
+    const options = adjacent.length ? adjacent : free;
+    return options[random(s, options.length)];
+  }
+  // Count placements still consistent with misses and revealed hulls.
+  // Prioritise finishing a line of hits over searching empty water.
+  const heat = cells.map(() => 0);
+  for (const length of remaining)
+    for (const start of cells)
+      for (const delta of [1, 8]) {
+        if (delta === 1 && (start % 8) + length > 8) continue;
+        const path = Array.from({ length }, (_, i) => start + i * delta);
+        if (path.some((i) => i > 63 || (marked.has(i) && !active.has(i)))) continue;
+        const weight = 40 ** path.filter((i) => active.has(i)).length;
+        for (const i of path) heat[i] += weight;
+      }
+  const best = Math.max(...free.map((i) => heat[i]));
+  const pool = free.filter((i) => heat[i] === best);
+  return pool[random(s, pool.length)];
+}
+
 function Board({ run, t, paused, change }: Options) {
   const [hover, look] = useState(-1);
+  const [defending, defend] = useState(false);
   const d = run.data as Sea,
     k = d.turn,
     p = d.p[k],
@@ -56,22 +96,17 @@ function Board({ run, t, paused, change }: Options) {
     [selected, pick] = useState(-1);
   useEffect(() => {
     if (paused) {
+      defend(false);
       hide(run.players > 1);
       pick(-1);
       return;
     }
-    if (!bot) return;
+    if (!bot || run.end) return;
     const timer = setTimeout(() => {
-      const choices = Array.from({ length: 64 }, (_, i) => i).filter((i) => !p.shots.includes(i));
-      const known = p.shots.filter((i) => enemy.ships.flat().includes(i));
-      const near = choices.filter((i) =>
-        known.some(
-          (h) => Math.abs((i % 8) - (h % 8)) + Math.abs(Math.floor(i / 8) - Math.floor(h / 8)) === 1,
-        ),
-      );
-      const pool = run.mode !== 0 && near.length ? near : choices;
+      const hits = p.shots.filter((i) => enemy.ships.some((ship) => ship.includes(i)));
+      const sunk = enemy.ships.filter((ship) => ship.every((i) => p.shots.includes(i)));
       const next = structuredClone(run);
-      change(shot(next, pool[random(next, pool.length)]));
+      change(shot(next, aim(next, p.shots, hits, sunk)));
     }, 600);
     return () => clearTimeout(timer);
   }, [bot, paused, change, run, enemy, p]);
@@ -94,6 +129,7 @@ function Board({ run, t, paused, change }: Options) {
     change(next);
   }
   function place(i: number) {
+    if (defending) return;
     if (!d.deploy) {
       if (!p.shots.includes(i)) pick(i);
       return;
@@ -114,7 +150,20 @@ function Board({ run, t, paused, change }: Options) {
       <Grid
         n={8}
         style="sea"
-        label={(i) => String(i + 1)}
+        label={(i) => {
+          const fleet = defending ? p.ships : enemy.ships;
+          const fired = (defending ? enemy : p).shots;
+          const hit = fleet.some((ship) => ship.includes(i));
+          if (d.deploy) return String(i + 1);
+          const result = fired.includes(i)
+            ? hit
+              ? t("Zásah", "Hit")
+              : t("Voda", "Miss")
+            : defending && hit
+              ? t("Loď", "Ship")
+              : t("Neznámé", "Unknown");
+          return `${String.fromCharCode(65 + (i % 8))}${1 + Math.floor(i / 8)} · ${result}`;
+        }}
         press={place}
         preview={look}
         render={(i) => {
@@ -122,6 +171,11 @@ function Board({ run, t, paused, change }: Options) {
             if (p.ships.flat().includes(i)) return <Ink name="steamer" />;
             if (hover >= 0 && lay(p.ships, hover, vertical).includes(i)) return <b className="fleetHint" />;
             return i === hover ? "×" : "";
+          }
+          if (defending) {
+            const ship = p.ships.some((path) => path.includes(i));
+            if (enemy.shots.includes(i)) return ship ? <Ink name="cross" /> : "·";
+            return ship ? <Ink name="steamer" /> : "";
           }
           if (selected === i) return <b className="crosshair">⊕</b>;
           if (!p.shots.includes(i)) return "";
@@ -190,9 +244,18 @@ function Board({ run, t, paused, change }: Options) {
           </button>
         </>
       ) : (
-        <button className="primary" disabled={selected < 0} onClick={() => pass(shot(run, selected))}>
-          {t("Vystřelit", "Fire")}
-        </button>
+        <div className="choices">
+          <button aria-pressed={defending} onClick={() => defend(!defending)}>
+            {defending ? t("Zpět k cíli", "Back to target") : t("Moje lodě", "My ships")}
+          </button>
+          <button
+            className="primary"
+            disabled={defending || selected < 0}
+            onClick={() => pass(shot(run, selected))}
+          >
+            {t("Vystřelit", "Fire")}
+          </button>
+        </div>
       )}
     </>
   );
@@ -211,7 +274,10 @@ export const ships: Game = {
     "Choose orientation and bow. Select and confirm each shot.",
   ],
   easy: ["Bot střílí náhodně.", "Random bot shots."],
-  hard: ["Bot hledá sousední části lodi.", "Bot follows up on hits."],
+  hard: [
+    "Soupeř počítá, kam se zbývající lodě ještě vejdou.",
+    "The bot checks where the remaining ships can still fit.",
+  ],
   init: (s) => ({
     p: [
       { ships: [], shots: [] },

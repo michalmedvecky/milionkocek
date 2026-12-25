@@ -15,7 +15,9 @@ const sector = (x: number, y: number) =>
   Math.floor(((Math.atan2(y, x) + 2 * Math.PI) % (Math.PI * 2)) / (Math.PI / 4));
 export function move(s: Run, d: Ring, pads: Control[]) {
   d.frame++;
-  d.angle += [0.017, 0.022, 0.028][s.mode] + Math.floor(d.frame / 900) * 0.005;
+  // Give every seat a readable first sweep before the bar reaches full speed.
+  const speed = [0.017, 0.022, 0.028][s.mode] + Math.floor(d.frame / 900) * 0.005;
+  d.angle += speed * Math.min(1, 0.2 + Math.max(0, d.frame - 80) / 60);
   d.p.forEach((v, i) => {
     if (v.out) return;
     const c = pads[i];
@@ -41,7 +43,11 @@ function Board(o: Options) {
   const a = Math.floor(d.frame / 300) % 8;
   return (
     <>
-      <p>{Math.floor(d.frame / 60)} / 60 s</p>
+      <p>
+        {d.frame < 120
+          ? o.t("Pusť před ramenem pro skok", "Release before the bar to jump")
+          : `${Math.floor(d.frame / 60)} / 60 s`}
+      </p>
       <svg role="img" aria-label={o.t("Plošina", "Stage")} className="tankmap" viewBox="-145 -145 290 290">
         {Array.from({ length: 8 }, (_, i) => (
           <path

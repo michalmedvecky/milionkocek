@@ -187,3 +187,9 @@ Vedle kresby se změnil výběr dílků, přelévání, míření a ovládání 
 Prošlo sestavení s kontrolou typů, lint i 66 jednotkových testů. Kompletní sady prošly v Chromu (26 testů) a WebKitu (20 testů). V obou prošlo 574 měření rozložení a zkouška otevření 58 her bez sítě. Přibyly scénáře pro obě přelévací hry, změnu sloupce, umístění lodi, golf, posun předmětu, pixelovou lupu, šachy a vyslání jednotek na most. V Chromu se navíc pomocí simulace dotyků ověřilo, že přerušená kresba neobsadí krok historie. Snímky pro porovnání čekají na dekódování obrázků.
 
 Testovací počítač běžel na macOS. Ověření na skutečném iPhonu, fyzická vícedotyková zkouška, instalace na plochu a průchod každou úrovní zůstávají otevřené. Jde o instalovatelný web. K veřejnému vydání ani k nasazení do App Storu nedošlo.
+
+## Hratelnost pro 13–15 let · 585ee1e0d9f15092
+
+[Průchod všemi 58 hrami, kritika a srovnávací zápasy](docs/hratelnost.md). Každý detail hry a nápověda v pauze nyní obsahují tříkrokovou ukázku s ručním režimem. Piškvorky a Čtyři v řadě mají plánujícího soupeře, zvýrazněný poslední tah, posuvník pro rozbor a střídání v odvetě. Při pokračování ze staršího uložení lze procházet tahy od okamžiku aktualizace. V lodích lze kontrolovat obranu a obtížnější soupeř využívá pozorované zásahy. Změny zahrnují i šachy, matematiku, čitelnost skóre, hudební načasování a první sekundy několika arkád.
+
+Prošly kontrola typů, lint, 75 jednotkových testů, 29 scénářů v Chromu a 23 ve WebKitu. Přes soukromé HTTPS se zkontrolovalo 143 souborů a spuštění všech 58 her bez sítě. Testy proběhly na Macu včetně mobilního rozlišení. Ověření na fyzickém iPhonu, skupinová hra s více lidmi a zpětná vazba teenagerů zůstávají otevřené.

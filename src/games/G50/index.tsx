@@ -194,6 +194,28 @@ export function robot(index: number, m: number) {
     gap,
   };
 }
+export function arithmetic(k: number, mode: number, t: Text) {
+  const a = 2 + (k % 10),
+    b = 3 + Math.floor(k / 10),
+    c = (k % 7) + 2;
+  if (mode === 0) return { prompt: `${a} + ${b}`, answer: a + b };
+  if (mode === 1)
+    return k % 2
+      ? { prompt: `${a} × ${b}`, answer: a * b }
+      : { prompt: `${a * b + c} − ${c}`, answer: a * b };
+  switch (k % 5) {
+    case 0:
+      return { prompt: `${b}x + ${c} = ${a * b + c}, x = ?`, answer: a };
+    case 1:
+      return { prompt: `${b * 5} % ${t("z", "of")} ${a * 20}`, answer: a * b };
+    case 2:
+      return { prompt: `(${a} + ${c})² − ${a * a}`, answer: (a + c) ** 2 - a * a };
+    case 3:
+      return { prompt: `${a * b} ÷ ${b} + ${c} × 4`, answer: a + c * 4 };
+    default:
+      return { prompt: `${a}² − ${b} × ${c}`, answer: a * a - b * c };
+  }
+}
 export function question(s: Run, k: number, t: Text) {
   const lang = +t("0", "1"),
     x = k % 15,
@@ -203,12 +225,24 @@ export function question(s: Run, k: number, t: Text) {
     names = zoo[lang].split(",");
   const n = s.level === 4 || s.level === 5 ? 15 : 30,
     index = n === 15 ? x : k;
-  const a = (1 + (k % 10)) * (s.mode + 1),
-    b = 1 + Math.floor(k / 10) + s.mode;
+  const math = arithmetic(k, s.mode, t);
   const options = shuffle({ seed: s.seed + k }, [index, (index + 1) % n, (index + 7) % n, (index + 11) % n]);
   const label = (i: number) => {
-    if (s.level === 1)
-      return String(a + b + ((i - index + n) % n === 11 ? -1 : Math.min((i - index + n) % n, 2)));
+    if (s.level === 1) {
+      const offset = (i - index + n) % n;
+      const sign = k % 2 ? -1 : 1;
+      const delta =
+        offset === 0
+          ? 0
+          : offset === 1
+            ? sign
+            : offset === 7
+              ? (2 + (k % 4)) * sign
+              : k % 3 === 0
+                ? 7 * sign
+                : -sign;
+      return String(math.answer + delta);
+    }
     if (s.level === 2) return words[i];
     if (s.level === 4 && reverse) return <Flag i={i} />;
     if (s.level === 5 && reverse) {
@@ -219,7 +253,7 @@ export function question(s: Run, k: number, t: Text) {
   };
   const prompt =
     s.level === 1 ? (
-      `${a} + ${b} = ?`
+      math.prompt + (math.prompt.endsWith("?") ? "" : " = ?")
     ) : s.level === 3 ? (
       `${t("Kde leží ", "Where is ") + capitals[lang].split(",")[k]}?`
     ) : s.level === 4 ? (
@@ -379,7 +413,7 @@ export const quiz: Game = {
     "Tap an answer. For the robot, plan adjacent steps to the star.",
   ],
   easy: ["Menší čísla a kratší cesta.", "Smaller numbers and shorter paths."],
-  hard: ["Větší čísla a delší cesta.", "Larger numbers and longer paths."],
+  hard: ["Rovnice, procenta, mocniny a delší cesta.", "Equations, percentages, powers and longer paths."],
   init: (s) => {
     const list = shuffle(
       s,

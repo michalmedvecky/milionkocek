@@ -4,7 +4,7 @@ Milión koček? Jak si račte přát.
 
 Rodinná webová aplikace vytvořená s pomocí AI. Tlačítko **Přeji si…** vyhledá přání jako „závody pro dva“, „šachy“ či „kreslit“. Sluchátko porovnává slova s povolenými tituly a místními hesly. Umí i losovat. Přání se nikam neodesílá, nezapisuje do profilu a hra podle něj nevytváří nový program. Hraní nepoužívá mikrofon, cloudovou AI ani vzdálené účty. Jde o web s instalací jako PWA. Podporu plochy iPhonu je třeba ověřit na skutečném zařízení.
 
-[Obálky a hrací plochy všech 58 her](docs/herna.html) · [Obrázkový katalog](docs/obalky.webp) · [Úpravy a ovládání jednotlivých her](docs/iphone.md) · [Návod pro rodiče](docs/rodice.md) · [Stav 58 her](docs/matice.md) · [Otevřené body a výsledky](PROGRESS.md) · [Snímek telefonu](docs/screens/home-390.png) · [Snímek větší obrazovky](docs/screens/home-1366.png)
+[Obálky a hrací plochy všech 58 her](docs/herna.html) · [Obrázkový katalog](docs/obalky.webp) · [Jak se hraje ve 13–15 letech](docs/hratelnost.md) · [Úpravy a ovládání jednotlivých her](docs/iphone.md) · [Návod pro rodiče](docs/rodice.md) · [Stav 58 her](docs/matice.md) · [Otevřené body a výsledky](PROGRESS.md) · [Snímek telefonu](docs/screens/home-390.png) · [Snímek větší obrazovky](docs/screens/home-1366.png)
 
 ## Docker a Kubernetes
 

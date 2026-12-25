@@ -1,23 +1,86 @@
-import { Hand, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { RotateCcw, StepForward } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { Game, Text } from "../core/rules";
-export function Demo({ game, t }: { game: Game; t: Text }) {
-  const [cycle, replay] = useState(0);
-  const gestures: Record<string, string[]> = {
-    up: ["G01", "G16", "G34"],
-    pair: ["G03", "G09", "G11", "G26", "G27", "G28", "G32", "G33", "G49", "G52", "G56", "G58"],
-    tap: ["G08", "G10", "G13", "G14", "G15", "G17", "G21", "G30", "G37", "G39", "G42", "G45", "G50"],
-    hold: ["G25", "G40", "G54"],
-    joystick: ["G18", "G19", "G20", "G23", "G24", "G35", "G51", "G53", "G55"],
+import { scenes, smallBoard, answers } from "./scenes";
+
+const steps = [0.18, 0.55, 0.94];
+
+export function Demo({
+  game,
+  t,
+  reduced,
+  mode,
+  level,
+}: {
+  game: Game;
+  t: Text;
+  reduced: boolean;
+  mode: number;
+  level: number;
+}) {
+  const small = game.id === "G26" && mode === 0;
+  const quiz = game.id === "G50" && level !== 6;
+  const scene = small ? smallBoard : quiz ? answers : scenes[game.id];
+  const [replay, setReplay] = useState(0);
+  const [manual, setManual] = useState<number | null>(null);
+  const [time, setTime] = useState(0);
+  const step = manual ?? (reduced ? 0 : null);
+  const active = step ?? (time < 0.32 ? 0 : time < 0.72 ? 1 : 2);
+  useEffect(() => {
+    if (step !== null) return;
+    let start: number | undefined;
+    let frame = requestAnimationFrame(advance);
+    function advance(now: number) {
+      start ??= now;
+      const progress = Math.min(1, (now - start) / 3200);
+      setTime(progress);
+      if (progress < 1) frame = requestAnimationFrame(advance);
+    }
+    return () => cancelAnimationFrame(frame);
+  }, [step, replay]);
+
+  const next = () => setManual((active + 1) % steps.length);
+  const restart = () => {
+    setManual(null);
+    setTime(0);
+    setReplay((n) => n + 1);
   };
-  const gesture = Object.entries(gestures).find(([, ids]) => ids.includes(game.id))?.[0] ?? "slide";
+  const again = t("Přehrát znovu", "Replay");
+  const advance = active === 2 ? t("První krok", "First step") : t("Další krok", "Next step");
   return (
-    <button className="hint" onClick={() => replay((c) => c + 1)}>
-      <span key={cycle} className={`demo ${gesture}`}>
-        <Hand size={23} />
-      </span>
-      <span>{t(...game.hint)}</span>
-      <RotateCcw size={16} />
-    </button>
+    <div className="lesson" data-lesson={game.id}>
+      <div className="lesson-strip">
+        <button
+          className="illustration"
+          aria-label={t("Ukázka ovládání", "Gesture demo")}
+          onClick={reduced ? next : restart}
+        >
+          <svg aria-hidden="true" viewBox="0 0 288 94">
+            {scene(step === null ? time : steps[step])}
+          </svg>
+        </button>
+        <div className="lesson-tools">
+          {!reduced && (
+            <button onClick={restart} aria-label={again}>
+              <RotateCcw size={19} />
+            </button>
+          )}
+          <button onClick={next} aria-label={advance}>
+            <StepForward size={18} />
+            <span>{active + 1}/3</span>
+          </button>
+        </div>
+      </div>
+      <p>
+        {small
+          ? t("Klepni na volné pole. Spoj tři značky v řadě.", "Tap an empty cell. Make a line of three.")
+          : quiz
+            ? t(
+                "Klepni na odpověď. Bod získáš za první správný pokus.",
+                "Tap an answer. Score by getting it right the first time.",
+              )
+            : t(...game.hint)}
+      </p>
+    </div>
   );
 }

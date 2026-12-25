@@ -62,23 +62,11 @@ input[type="file"] {
   height: clamp(90px, 18dvh, 170px);
   object-fit: contain;
 }
-.hint {
-  text-align: left;
-  font-size: 0.95rem;
-}
-.hint svg {
-  animation: swipe 1s ease-in-out 2;
-}
 .choices button {
   min-width: fit-content;
 }
 .choices button:has(> svg:only-child) {
   min-width: 48px;
-}
-@keyframes swipe {
-  50% {
-    transform: translateX(-7px);
-  }
 }
 .touchTest {
   padding: 24px 12px;

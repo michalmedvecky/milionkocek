@@ -82,7 +82,7 @@ export function init(s: Run): Island {
       life: battle(s) ? 5 : 3,
       load: 0,
       rest: 0,
-      shield: 0,
+      shield: battle(s) ? 120 : 0,
       slow: 0,
       cool: 0,
       shot: 0,
@@ -148,7 +148,7 @@ export function step(s: Run, d: Island, pads: Control[], pulse: boolean, wall: b
       d.points[v.team] += v.load;
       v.load = 0;
     }
-    if (enemy && dist(enemy, v) < 155 && !v.shot && (!free || bot || pulse)) {
+    if ((!free || d.frame > 120) && enemy && dist(enemy, v) < 155 && !v.shot && (!free || bot || pulse)) {
       const n = dist(v, enemy) || 1;
       d.shots.push({
         x: v.x,
@@ -188,6 +188,7 @@ export function step(s: Run, d: Island, pads: Control[], pulse: boolean, wall: b
     if (!p) return true;
     if (!p.shield) {
       p.life--;
+      if (free) p.shield = 36;
       if (!p.life) {
         if (p.load && !free && d.items.length < 25) d.items.push({ x: p.x, y: p.y });
         p.load = 0;

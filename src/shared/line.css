@@ -33,3 +33,76 @@
   height: 82%;
   position: absolute;
 }
+.lineTurn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+.lineTurn span {
+  font-size: 0.86rem;
+  padding-left: 10px;
+  border-left: 1px solid var(--ink);
+}
+.counter[data-last="true"] {
+  background: #ffd35f;
+  border-radius: 42% 52% 41% 53%;
+  animation: stampIn 0.2s ease-out;
+}
+.discs .counter[data-last="true"] {
+  outline: 3px solid #e8ad29;
+  border-radius: 50%;
+  animation: discIn 0.26s ease-out;
+}
+@keyframes stampIn {
+  from {
+    transform: scale(1.35) rotate(-12deg);
+  }
+}
+@keyframes discIn {
+  from {
+    transform: translateY(-65%);
+  }
+  75% {
+    transform: translateY(6%);
+  }
+}
+.reviewBoard {
+  display: grid;
+  position: relative;
+  width: min(100%, 42dvh);
+  align-self: center;
+  background: #fff9e7 url(/tisk/paper.webp) center / cover;
+  border: 1px solid var(--ink);
+}
+.reviewBoard > span {
+  aspect-ratio: 1;
+  box-shadow: inset 0 0 0 0.6px #80644266;
+  display: flex;
+  min-width: 0;
+}
+.reviewBoard [data-win="true"] {
+  background: #ffd972;
+}
+.reviewBoard [data-last="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.reviewBoard svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.reviewControls input[type="range"] {
+  padding: 0;
+  accent-color: var(--violet);
+}
+.reviewControls button {
+  flex: 0 0 48px;
+}
+.reviewControls span {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.86rem;
+}

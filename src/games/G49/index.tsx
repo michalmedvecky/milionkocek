@@ -26,6 +26,39 @@ export function move(run: Run, san: string) {
 }
 const square = (i: number) => ("abcdefgh"[i % 8] + (8 - Math.floor(i / 8))) as Square;
 const pieces = { p: "♟︎", r: "♜︎", b: "♝︎", n: "♞︎", q: "♛︎", k: "♚︎" };
+const values = { p: 1, b: 3, n: 3, r: 5, q: 9, k: 0 };
+export function chessReply(g: Chess, s: Run) {
+  const choices = g.moves({ verbose: true }).map((m) => {
+    let value = random(s, 6);
+    if (s.mode === 0) return { san: m.san, value };
+    if (m.san.endsWith("#")) return { san: m.san, value: 10000 };
+    if (m.captured) value += values[m.captured] * 24;
+    if (m.promotion) value += values[m.promotion] * 24;
+    if (m.san.endsWith("+")) value += 5;
+    if (/^[de][45]$/.test(m.to)) value += 5;
+    if ("bn".includes(m.piece) && m.from.endsWith("8")) value += 4;
+    if (m.isKingsideCastle() || m.isQueensideCastle()) value += 8;
+    const after = new Chess(m.after);
+    if (after.isAttacked(m.to, "w") && !after.isAttacked(m.to, "b"))
+      value -= values[m.promotion ?? m.piece] * 24;
+    if (s.mode === 2) {
+      let worst = 0;
+      for (const reply of after.moves({ verbose: true })) {
+        if (reply.san.endsWith("#")) {
+          worst = 5000;
+          break;
+        }
+        const gain =
+          (reply.captured ? values[reply.captured] : 0) + (reply.promotion ? values[reply.promotion] - 1 : 0);
+        const risk = after.isAttacked(reply.to, "b") ? values[reply.piece] : 0;
+        worst = Math.max(worst, (gain - risk) * 24 + (reply.san.endsWith("+") ? 4 : 0));
+      }
+      value -= worst;
+    }
+    return { san: m.san, value };
+  });
+  return choices.sort((a, b) => b.value - a.value)[0]?.san;
+}
 function Board({ run, t, paused, change }: Options) {
   const d = run.data as Match,
     g = useMemo(() => replay(d), [d]),
@@ -38,19 +71,9 @@ function Board({ run, t, paused, change }: Options) {
   useEffect(() => {
     if (!bot || paused) return;
     const timer = setTimeout(() => {
-      const s = structuredClone(run),
-        values = { p: 1, b: 3, n: 3, r: 5, q: 9, k: 0 };
-      const choices = g.moves({ verbose: true }).map((m) => ({
-        san: m.san,
-        value:
-          random(s, 8) +
-          (s.mode === 0
-            ? 0
-            : (m.captured ? values[m.captured] : 0) * 20 +
-              (m.san.includes("#") ? 999 : m.san.includes("+") ? 5 : 0) +
-              (m.promotion ? values[m.promotion] * 10 : 0)),
-      }));
-      if (choices.length) change(move(s, choices.sort((a, b) => b.value - a.value)[0].san));
+      const s = structuredClone(run);
+      const san = chessReply(g, s);
+      if (san) change(move(s, san));
     }, 400);
     return () => clearTimeout(timer);
   }, [bot, paused, run, g, change]);
@@ -138,7 +161,7 @@ export const chess: Game = {
     "Pick a piece and a highlighted square. Choose promotion before moving.",
   ],
   easy: ["Náhodné tahy soupeře.", "Random opponent."],
-  hard: ["Soupeř hledá braní a šachy.", "Opponent looks for captures and checks."],
+  hard: ["Soupeř hlídá odpověď, ztrátu figur i mat.", "The bot checks replies, material and mate."],
   init: () => ({ moves: [], rotated: false }),
   valid: (d) => {
     const a = schema.safeParse(d);

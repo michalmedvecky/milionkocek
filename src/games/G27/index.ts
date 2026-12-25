@@ -11,7 +11,7 @@ export const four: Game = {
   ],
   hint: ["Vyber sloupec a klepni znovu pro vhození žetonu.", "Choose a column and tap again to drop."],
   easy: ["Soupeř hraje náhodně.", "The bot plays randomly."],
-  hard: ["Soupeř plánuje další tah.", "The bot plans ahead."],
+  hard: ["Soupeř propočítává šest tahů dopředu.", "The bot looks six moves ahead."],
   init,
   valid,
   Board: LineBoard,

@@ -2,15 +2,16 @@ import { Ink } from "./ink";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { ZoomIn } from "lucide-react";
-import { random, type Run, type Options } from "../core/rules";
+import { chooseMove } from "./lineBot";
+import type { Run, Options, Text } from "../core/rules";
 import { Grid } from "./grid";
-export type Lines = { cells: number[]; turn: number; results: number[]; line: number[] };
+export type Lines = { cells: number[]; turn: number; results: number[]; line: number[]; moves?: number[] };
 function dims(s: Run) {
   return s.id === "G27" ? [7, 6, 4] : s.mode === 0 ? [3, 3, 3] : s.mode === 1 ? [10, 10, 5] : [15, 15, 5];
 }
 export function init(s: Run) {
   const [w, h] = dims(s);
-  return { cells: Array(w * h).fill(0), turn: 1, results: [0, 0], line: [] };
+  return { cells: Array(w * h).fill(0), turn: 1, results: [0, 0], line: [], moves: [] };
 }
 export function valid(d: unknown, s: Run) {
   const [w, h] = dims(s);
@@ -20,6 +21,15 @@ export function valid(d: unknown, s: Run) {
       turn: z.literal([1, 2]),
       results: z.array(z.int()).length(2),
       line: z.array(z.int()).max(15),
+      moves: z
+        .array(
+          z
+            .int()
+            .min(0)
+            .max(w * h - 1),
+        )
+        .max(w * h)
+        .optional(),
     })
     .safeParse(d).success;
 }
@@ -45,6 +55,7 @@ export function line(c: number[], w: number, i: number, player: number) {
 }
 export function target(s: Run, i: number) {
   const c = (s.data as Lines).cells;
+  if (!Number.isInteger(i) || i < 0 || i >= c.length) return -1;
   if (s.id !== "G27") return !c[i] ? i : -1;
   for (let k = (i % 7) + 35; k >= 0; k -= 7) if (!c[k]) return k;
   return -1;
@@ -56,6 +67,8 @@ export function place(run: Run, i: number) {
     [w, , need] = dims(s),
     d = s.data as Lines;
   d.cells[k] = d.turn;
+  d.moves ??= [];
+  d.moves.push(k);
   s.steps++;
   const path = line(d.cells, w, k, d.turn);
   if (path.length >= need) {
@@ -63,38 +76,90 @@ export function place(run: Run, i: number) {
     d.line = path;
     s.end = s.players === 1 && d.turn === 2 ? "loss" : "win";
     s.score = s.end === "win" ? 1000 - s.steps : 0;
-    s.winner = d.turn === 1 ? "☀ / ★" : "☾ / ○";
+    s.winner = s.id === "G26" ? (d.turn === 1 ? "×" : "○") : d.turn === 1 ? "★" : "○";
   } else if (!d.cells.includes(0)) s.end = "draw";
   else d.turn = 3 - d.turn;
   return s;
 }
-function bot(s: Run) {
+export function bot(s: Run) {
   const next = structuredClone(s),
-    d = next.data as Lines,
-    [w, , need] = dims(s);
-  const choices = d.cells.flatMap((v, i) => (!v && target(s, i) === i ? [i] : []));
-  let best = -1,
-    pick = 0;
-  for (const i of choices) {
-    const own = line(d.cells, w, i, 2).length,
-      enemy = line(d.cells, w, i, 1).length;
-    const cost =
-      random(next, 20) +
-      (s.mode === 0
-        ? 0
-        : own >= need
-          ? 999
-          : enemy >= need
-            ? 500
-            : s.mode === 2
-              ? own ** 2 * 5 + enemy ** 2 * 4
-              : 0);
-    if (cost > best) {
-      best = cost;
-      pick = i;
-    }
-  }
-  return place(next, pick);
+    d = next.data as Lines;
+  return place(next, chooseMove(next, d.cells, dims(next), d.turn));
+}
+const piece = (gravity: boolean, v: number) => (gravity ? `disc${v}` : v === 1 ? "cross" : "ring");
+
+export function LineReview({ run, t }: { run: Run; t: Text }) {
+  const d = run.data as Lines,
+    [w, h] = dims(run),
+    moves = d.moves ?? [];
+  const [ply, seek] = useState(moves.length);
+  const hidden = new Set(moves.slice(ply));
+  const win = ply === moves.length && d.line.length > 0;
+  const first = Math.min(...d.line),
+    last = Math.max(...d.line);
+  const gravity = run.id === "G27";
+  const player =
+    run.players === 1
+      ? d.turn === 1
+        ? t("Vyhráváš", "You win")
+        : t("Vyhrál soupeř", "Bot wins")
+      : t(`Vyhrává hráč ${d.turn}`, `Player ${d.turn} wins`);
+  return (
+    <>
+      <strong>
+        {run.end === "draw" ? t("Remíza", "Draw") : player} · {t("Počet tahů", "Moves")} {run.steps}
+      </strong>
+      <div className="reviewBoard" style={{ gridTemplateColumns: `repeat(${w},1fr)` }}>
+        {d.cells.map((v, i) => (
+          <span key={i} data-last={i === moves[ply - 1]} data-win={win && d.line.includes(i)}>
+            {!!v && !hidden.has(i) && <Ink name={piece(gravity, v)} />}
+          </span>
+        ))}
+        {win && (
+          <svg aria-hidden="true" viewBox={`0 0 ${w} ${h}`}>
+            <line
+              x1={(first % w) + 0.5}
+              y1={Math.floor(first / w) + 0.5}
+              x2={(last % w) + 0.5}
+              y2={Math.floor(last / w) + 0.5}
+              stroke="#192a29"
+              strokeWidth=".095"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
+      </div>
+      {!!moves.length && (
+        <div className="choices reviewControls">
+          <button
+            disabled={!ply}
+            onClick={() => seek(ply - 1)}
+            aria-label={t("Předchozí tah", "Previous move")}
+          >
+            ←
+          </button>
+          <input
+            type="range"
+            min={0}
+            max={moves.length}
+            value={ply}
+            aria-label={t("Průběh partie", "Move history")}
+            onChange={(e) => seek(+e.target.value)}
+          />
+          <span>
+            {run.steps - moves.length + ply}/{run.steps}
+          </span>
+          <button
+            disabled={ply === moves.length}
+            onClick={() => seek(ply + 1)}
+            aria-label={t("Další tah", "Next move")}
+          >
+            →
+          </button>
+        </div>
+      )}
+    </>
+  );
 }
 export function LineBoard({ run, t, paused, change }: Options) {
   const d = run.data as Lines,
@@ -105,13 +170,13 @@ export function LineBoard({ run, t, paused, change }: Options) {
   const [ghost, set] = useState(-1),
     [zoom, scale] = useState(false);
   useEffect(() => {
-    if (!solo || paused) return;
+    if (!solo || paused || run.end) return;
     const token = setTimeout(() => change(bot(run)), 400);
     return () => clearTimeout(token);
   }, [solo, paused, run, change]);
   const preview = hover >= 0 && !solo ? target(run, hover) : ghost;
   function tap(i: number) {
-    if (solo) return;
+    if (solo || paused || run.end) return;
     const k = target(run, i);
     if (k < 0) {
       change(run, -9);
@@ -126,8 +191,16 @@ export function LineBoard({ run, t, paused, change }: Options) {
   }
   return (
     <>
-      <p>
-        {t("Na tahu", "Turn")} · {solo ? t("Soupeř", "Bot") : d.turn}
+      <p className="lineTurn" aria-live="polite">
+        <Ink name={piece(gravity, d.turn)} size={27} />
+        {solo
+          ? t("Soupeř přemýšlí", "Bot is thinking")
+          : run.players === 1
+            ? t("Tvůj tah", "Your move")
+            : t("Hráč ", "Player ") + d.turn}
+        <span>
+          {t("Tah", "Move")} {run.steps + 1}
+        </span>
       </p>
       <div className={`lineWrap${zoom ? " zoom" : ""}`}>
         <Grid
@@ -145,8 +218,8 @@ export function LineBoard({ run, t, paused, change }: Options) {
                   <i className="fallLine" />
                 )}
                 {!!v && (
-                  <span className="counter" data-ghost={preview === i}>
-                    <Ink name={gravity ? `disc${v}` : v === 1 ? "cross" : "ring"} />
+                  <span className="counter" data-last={i === d.moves?.at(-1)} data-ghost={preview === i}>
+                    <Ink name={piece(gravity, v)} />
                   </span>
                 )}
               </>

@@ -1,9 +1,11 @@
+import { ScoreChannel } from "../shared/live";
+import { LineReview, type Lines } from "../shared/line";
 import { Wish } from "./Wish";
 import { sets } from "../games/G50";
 import { Tournament } from "./Tournament";
 import { finishRound, rankings, type Cup } from "../shared/cup";
 import { Images, Trash2, Trophy, Flower2, Trees, Sprout } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useLayoutEffect, useContext } from "react";
 import { Touches } from "./Touches";
 import { Demo } from "./Demo";
 import {
@@ -82,6 +84,8 @@ export default function App({
     [mode, difficulty] = useState<Mode>(1),
     [level, select] = useState(1),
     [players, count] = useState(1);
+  const scoreChannel = useRef<((points: number) => void) | null>(null);
+  const [previousBest, rememberBest] = useState<number>();
   const [run, play] = useState<Run>(),
     [cat, face] = useState(0),
     [name, rename] = useState(""),
@@ -141,7 +145,11 @@ export default function App({
         ? t("Konec hry", "Game over")
         : run?.end === "draw"
           ? t("Remíza", "Draw")
-          : t("Paráda!", "Well done!"),
+          : run?.end === "done" && !game?.creative && !["G01", "G34"].includes(run.id)
+            ? previousBest !== undefined && run.score > previousBest
+              ? t("Nový rekord!", "New best!")
+              : t("Konec kola", "Round over")
+            : t("Paráda!", "Well done!"),
     help: t("Jak hrát", "How to play"),
     awards: t("Moje hvězdy", "My stars"),
     "": "",
@@ -293,7 +301,14 @@ export default function App({
       !confirm(t("Začít znovu a nahradit rozehranou hru?", "Replace your current game?"))
     )
       return;
-    begin(game, create(game, mode, n, players));
+    const next = create(game, mode, n, players);
+    if (modal === "result" && run && (game.id === "G26" || game.id === "G27")) {
+      const d = run.data as Lines;
+      const opener = d.moves?.[0];
+      if (opener !== undefined && d.moves?.length === run.steps)
+        (next.data as Lines).turn = 3 - d.cells[opener];
+    }
+    begin(game, next);
   }
   function change(next: Run, note = 3) {
     if (ended.current || !game) return;
@@ -350,6 +365,7 @@ export default function App({
       best = record(next);
     const achieved = next.end === "win" || (next.end === "done" && next.score > 0);
     const old = p.best[best];
+    rememberBest(old);
     if (game.creative) {
       const copy = { ...next };
       delete copy.end;
@@ -460,43 +476,49 @@ export default function App({
       )}
       {run && game ? (
         <div className="session" data-game={game.id} key={instance}>
-          <header>
-            <button className="round" aria-label={titles.pause} onClick={() => show("pause")}>
-              <Pause fill="currentColor" />
-            </button>
-            <strong>
-              {t(...game.title)}
-              {game.levels ? ` · ${run.level}` : ""}
-            </strong>
-            <b>
-              {run.score} {t("b.", "pts")}
-            </b>
-          </header>
-          {left <= 60 && (
-            <aside>
-              {t("Zbývá", "Remaining")} {left} s
-            </aside>
-          )}
-          <div
-            className="playfield"
-            inert={paused}
-            onGotPointerCapture={(e) => {
-              if (e.target instanceof Element) fingers.current.set(e.pointerId, e.target);
-            }}
-            onLostPointerCapture={(e) => {
-              fingers.current.delete(e.pointerId);
-            }}
-          >
-            <game.Board
-              run={run}
-              t={t}
-              change={change}
-              paused={paused}
-              reduced={reduced}
-              song={p.music && !r.mute}
-              effects={sound}
-            />
-          </div>
+          <ScoreChannel.Provider value={scoreChannel}>
+            <header>
+              <button className="round" aria-label={titles.pause} onClick={() => show("pause")}>
+                <Pause fill="currentColor" />
+              </button>
+              <strong>
+                {t(...game.title)}
+                {game.levels ? ` · ${run.level}` : ""}
+              </strong>
+              {game.id === "G26" || game.id === "G27" ? (
+                <b>
+                  {game.id === "G27" ? 4 : run.mode === 0 ? 3 : 5} {t("v řadě", "in a row")}
+                </b>
+              ) : (
+                <Score points={run.score} unit={t("b.", "pts")} />
+              )}
+            </header>
+            {left <= 60 && (
+              <aside>
+                {t("Zbývá", "Remaining")} {left} s
+              </aside>
+            )}
+            <div
+              className="playfield"
+              inert={paused}
+              onGotPointerCapture={(e) => {
+                if (e.target instanceof Element) fingers.current.set(e.pointerId, e.target);
+              }}
+              onLostPointerCapture={(e) => {
+                fingers.current.delete(e.pointerId);
+              }}
+            >
+              <game.Board
+                run={run}
+                t={t}
+                change={change}
+                paused={paused}
+                reduced={reduced}
+                song={p.music && !r.mute}
+                effects={sound}
+              />
+            </div>
+          </ScoreChannel.Provider>
           {countdown > 0 && <div className="countdown">{countdown}</div>}
         </div>
       ) : (
@@ -794,9 +816,18 @@ export default function App({
           )}
           {game && (modal === "detail" || modal === "help") && (
             <>
-              <img className="poster" src={art(game)} alt="" />
-              <p>{t(...game.goal)}</p>
-              <Demo game={game} t={t} />
+              <div className="lesson-intro">
+                <img src={art(game)} alt="" />
+                <p>{t(...game.goal)}</p>
+              </div>
+              <Demo
+                key={`${game.id}-${mode}-${level}`}
+                game={game}
+                t={t}
+                reduced={reduced}
+                mode={mode}
+                level={level}
+              />
               {modal === "detail" ? (
                 <>
                   <div className="choices">
@@ -902,24 +933,30 @@ export default function App({
           {modal === "result" && run && game && (
             <>
               {game.id === "G31" && decorations}
-              <img className="poster" src={art(game)} alt="" />
-              <h3>
-                {game.id === "G58"
-                  ? t("Maják svítí!", "The beacon shines!")
-                  : game.creative
-                    ? t("Uloženo v galerii", "Saved to gallery")
-                    : run.winner || `${t("Skóre", "Score")} ${run.score}`}
-                {p.best[record(run)] != null && (
-                  <>
-                    {" "}
-                    · {t("Rekord", "Best")}{" "}
-                    {run.id === "G08" && run.players === 1
-                      ? `${10000 - p.best[record(run)]} ms`
-                      : p.best[record(run)]}
-                  </>
-                )}
-              </h3>
-              <p>{t(...game.hint)}</p>
+              {game.id === "G26" || game.id === "G27" ? (
+                <LineReview run={run} t={t} />
+              ) : (
+                <>
+                  <img className="poster" src={art(game)} alt="" />
+                  <h3>
+                    {game.id === "G58"
+                      ? t("Maják svítí!", "The beacon shines!")
+                      : game.creative
+                        ? t("Uloženo v galerii", "Saved to gallery")
+                        : run.winner || `${t("Skóre", "Score")} ${run.score}`}
+                    {!!p.best[record(run)] && (
+                      <>
+                        {" "}
+                        · {t("Rekord", "Best")}{" "}
+                        {run.id === "G08" && run.players === 1
+                          ? `${10000 - p.best[record(run)]} ms`
+                          : p.best[record(run)]}
+                      </>
+                    )}
+                  </h3>
+                  <p>{t(...game.hint)}</p>
+                </>
+              )}
               {game.id === "G58" && pending && (
                 <button onClick={() => begin(game, pending)}>
                   {t("Zpět na ostrovy", "Revisit islands")}
@@ -941,5 +978,21 @@ export default function App({
         </Modal>
       )}
     </main>
+  );
+}
+function Score({ points, unit }: { points: number; unit: string }) {
+  const channel = useContext(ScoreChannel);
+  const [live, notify] = useState<number>();
+  useLayoutEffect(() => {
+    if (!channel) return;
+    channel.current = notify;
+    return () => {
+      channel.current = null;
+    };
+  }, [channel]);
+  return (
+    <b>
+      {live ?? points} {unit}
+    </b>
   );
 }
