@@ -205,3 +205,13 @@ Při shodě lze pohár sdílet nebo odehrát tři reakce. Rozstřel používá j
 Kontrola ukládání odhalila při okamžitém obnovení stránky po smazání profilu nedokončený zápis. Aplikace nyní zahájí zápis před vykreslením a po předání dat požádá IndexedDB o potvrzení transakce, pokud to prohlížeč podporuje. Stav zápisu hlásí přes `aria-busy`.
 
 Sestavení `57f4a158e88f2ad4` prošlo kontrolou typů, lintem, 79 jednotkovými testy, 31 scénáři v Chromu a 25 ve WebKitu. Navíc prošlo osm opakování původního testu okamžitého obnovení po smazání profilu a samostatná kontrola týmové remízy. V soukromém náhledu přes HTTPS se ověřilo 143 souborů a spuštění všech 58 her bez sítě. Šlo o automatizované testy na Macu s dotykovou emulací. Ovládání více rukama na fyzickém iPhonu zbývá vyzkoušet.
+
+## Hraní palcem · ca0a5e4058d68a67
+
+- [Minigolf](docs/screens/G29.png) má kromě tahu i míření klepnutím, otáčení po dvou stupních a regulaci síly. Ve WebKitu při 320 × 568 stačily na první jamku dva údery, první na 55 % napravo od mantinelu a druhý na 30 % přímo do jamky.
+- [Kapesní závody](docs/screens/G25.png) podporují přejetí jedním prstem mezi třemi tlačítky. Automatizovaný řidič v Chromu na první trati dokončil tři kola za 27,28 s. Test pravidel projel všech 18 kombinací trati a obtížnosti bez vracení na trať. Auto bez zásahu po uváznutí počká na pokyn.
+- [Mini fotbal](docs/screens/G23.png) rozlišuje odraz od stojícího hráče a aktivní kop. Test zkouší střelu do všech čtyř tyčí, dohrání zápasu proti nehybnému hráči a střelu z rozehrávky.
+- [Sumo na ledu](docs/screens/G24.png) zachová směr výpadu po puštění prstu. Náraz předá stejnou rychlost při výměně stran. Klepnutí na páčku v klidu ani zrušené gesto nevyčerpá výpad.
+- [Uhni překážce](docs/screens/G30.png) odděluje běh od skoku. Každý má vlastní tlačítko. Ve WebKitu se podařilo přeskočit první rameno a ověřit pruhované varování i zmizení podlahy.
+
+Prošlo 88 jednotkových testů, 35 scénářů v Chromu, 29 ve WebKitu, kontrola typů, lint i produkční sestavení. Soukromý náhled ověřil všech 143 souborů a spuštění všech 58 her bez sítě. Ovládání se testovalo na Macu s emulací mobilního prohlížeče. Zbývá hra více lidmi na fyzickém iPhonu.

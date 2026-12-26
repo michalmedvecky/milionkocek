@@ -28,14 +28,14 @@ Každá položka má test registrace, ilustrace, přítomnosti obou překladů a
 | G20 | Přesné pohlcení a shoda, soupeři, 120 s | [náhled](screens/G20.png) | — | Vyladit prostorový pohled a dostupnost předmětů |
 | G21 | 2 proti 1, ukončení | [náhled](screens/G21.png) | — | test panelu na stole |
 | G22 | limit zásahů, 12 kol | [náhled](screens/G22.png) | — | výhled odrazu a míření bota |
-| G23 | vlastní gól a reset | [náhled](screens/G23.png) | — | ladění odrazů od tyčí |
-| G24 | současný pád | [náhled](screens/G24.png) | — | kresba tuleňů a drift |
+| G23 | odraz od čtyř tyčí, vlastní gól, rozehrávka a střela proti botovi | [náhled](screens/G23.png) | — | hra 2 na 2 na fyzickém telefonu |
+| G24 | současný pád, symetrie nárazu, zrušení a provedení výpadu | [náhled](screens/G24.png) | — | citlivost na fyzickém telefonu |
 | G25 | 6 tratí ve třech obtížnostech, emulované dotyky na první trati 3 kola za 27,28 s | [náhled](screens/G25.png) | — | čtyři hráči na jednom telefonu |
 | G26 | diagonála a 6 v řadě | [náhled](screens/G26.png) | turnaj | čitelnost na 15 × 15 |
 | G27 | plný sloupec | [náhled](screens/G27.png) | turnaj | animace a poslední místo |
 | G28 | překryv a opakovaná střela | [náhled](screens/G28.png) | — | přetahování lodí a dokončení celé partie |
-| G29 | rychlý míček nad jamkou | [náhled](screens/G29.png) | — | kompletní průchody všemi jamkami |
-| G30 | dopad na chybějící díl | [náhled](screens/G30.png) | turnaj | fyzické dotyky, rozlišit varování také vzorem |
+| G29 | rychlý přejezd, odraz z boku na 18 jamkách a první jamka na dva údery klepnutím | [náhled](screens/G29.png) | — | kompletní průchody všemi jamkami |
+| G30 | dopad na chybějící díl | [náhled](screens/G30.png) | turnaj | současné skoky čtyř hráčů na fyzickém telefonu |
 | G31 | 18 zahrad, trní a květináče | [náhled](screens/G31.png) | — | zapracovat výzdobu do mapy |
 | G32 | 30 map × 3, pouze jedna kulička | [náhled](screens/G32.png) | — | plynulý přelet |
 | G33 | 24 sad, výběr shora | [náhled](screens/G33.png) | — | propracovat překryvy a náhledy |

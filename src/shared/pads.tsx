@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { shades, symbols } from "./arena";
-export type Control = { x: number; y: number; dash: boolean };
+export type Control = { x: number; y: number; dash: boolean; impulse?: { x: number; y: number } };
+type Stick = { x: number; y: number; start: number; moved: boolean; button: HTMLButtonElement };
 export function usePads() {
   const ref = useRef<Control[]>(Array.from({ length: 4 }, () => ({ x: 0, y: 0, dash: false })));
   return ref.current;
@@ -10,43 +11,85 @@ export function Pads({
   event,
   pads,
   paused,
+  gesture = "release",
 }: {
+  gesture?: "release" | "tap" | "flick" | "move";
   players: number;
   event?: import("../core/rules").Run["event"];
   pads: Control[];
   paused: boolean;
 }) {
-  const active = useRef(new Map<number, { x: number; y: number; button: HTMLButtonElement }>());
-  useEffect(() => {
-    for (const { button } of active.current.values()) button.removeAttribute("data-drag");
-    active.current.clear();
-    for (const p of pads) {
-      p.x = 0;
-      p.y = 0;
-      p.dash = false;
+  const active = useRef(new Map<number, Stick>());
+  function release(id: number, p: Control, fire = false) {
+    const touch = active.current.get(id);
+    if (!touch) return;
+    const power = Math.hypot(p.x, p.y);
+    if (fire && !paused) {
+      if (
+        gesture === "release" ||
+        (gesture === "tap" && !touch.moved && performance.now() - touch.start <= 300)
+      )
+        p.dash = true;
+      if (gesture === "flick" && power >= 0.42) {
+        p.dash = true;
+        p.impulse = { x: p.x, y: p.y };
+      }
     }
-    if (paused) return;
+    active.current.delete(id);
+    touch.button.removeAttribute("data-drag");
+    p.x = p.y = 0;
+  }
+  useEffect(() => {
     const keys = new Set<string>();
+    function clear() {
+      keys.clear();
+      for (const [id, { button }] of active.current) {
+        button.removeAttribute("data-drag");
+        if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
+      }
+      active.current.clear();
+      for (const p of pads) {
+        p.x = p.y = 0;
+        p.dash = false;
+        p.impulse = undefined;
+      }
+    }
+    clear();
+    if (paused) return;
     function update(e: KeyboardEvent) {
+      if (e.repeat) return;
       if (e.key.startsWith("Arrow")) e.preventDefault();
       if (e.type === "keydown") keys.add(e.code);
       else keys.delete(e.code);
       for (let i = 0; i < Math.min(players, 2); i++) {
-        const [l, r, u, d, a] = (
+        const [l, r, u, d, a] =
           i === 0
             ? ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter"]
-            : ["KeyA", "KeyD", "KeyW", "KeyS", "KeyF"]
-        ).map((k) => +keys.has(k));
-        Object.assign(pads[i], { x: r - l, y: d - u, dash: !!a });
+            : ["KeyA", "KeyD", "KeyW", "KeyS", "KeyF"];
+        if ((e.code === a || (players === 1 && e.code === "Space")) && gesture !== "move") {
+          if (e.target instanceof HTMLButtonElement && (e.code === "Space" || e.code === "Enter")) continue;
+          e.preventDefault();
+          if (e.type === "keydown") pads[i].dash = true;
+        }
+        if (![l, r, u, d].includes(e.code)) continue;
+        pads[i].x = +keys.has(r) - +keys.has(l);
+        pads[i].y = +keys.has(d) - +keys.has(u);
       }
     }
+    window.screen.orientation?.addEventListener("change", clear);
+    window.addEventListener("orientationchange", clear);
+    window.addEventListener("blur", clear);
     window.addEventListener("keydown", update);
     window.addEventListener("keyup", update);
     return () => {
+      window.screen.orientation?.removeEventListener("change", clear);
+      window.removeEventListener("orientationchange", clear);
+      window.removeEventListener("blur", clear);
       window.removeEventListener("keydown", update);
       window.removeEventListener("keyup", update);
+      clear();
     };
-  }, [pads, paused, players]);
+  }, [pads, paused, players, gesture]);
   return (
     <div className="pads">
       {pads.slice(0, players).map((p, i) => (
@@ -54,13 +97,20 @@ export function Pads({
           key={i}
           style={{ color: shades[i] }}
           onPointerDown={(e) => {
+            if (paused) return;
             const button = e.currentTarget;
             if ([...active.current.values()].some((v) => v.button === button)) return;
             button.setPointerCapture(e.pointerId);
             button.dataset.drag = "true";
             button.style.setProperty("--dx", "0px");
             button.style.setProperty("--dy", "0px");
-            active.current.set(e.pointerId, { x: e.clientX, y: e.clientY, button });
+            active.current.set(e.pointerId, {
+              x: e.clientX,
+              y: e.clientY,
+              button,
+              start: performance.now(),
+              moved: false,
+            });
           }}
           onPointerMove={(e) => {
             const origin = active.current.get(e.pointerId);
@@ -68,6 +118,7 @@ export function Pads({
             const x = e.clientX - origin.x,
               y = e.clientY - origin.y,
               n = Math.max(22, Math.hypot(x, y));
+            if (Math.hypot(x, y) > 7) origin.moved = true;
             if (n > 30) {
               origin.x = e.clientX - (30 * x) / n;
               origin.y = e.clientY - (30 * y) / n;
@@ -78,14 +129,11 @@ export function Pads({
             origin.button.style.setProperty("--dx", `${p.x * 16}px`);
             origin.button.style.setProperty("--dy", `${p.y * 16}px`);
           }}
-          onPointerUp={(e) => {
-            if (active.current.has(e.pointerId) && !paused) p.dash = true;
-          }}
-          onLostPointerCapture={(e) => {
-            if (!active.current.delete(e.pointerId)) return;
-            e.currentTarget.removeAttribute("data-drag");
-            p.x = 0;
-            p.y = 0;
+          onPointerUp={(e) => release(e.pointerId, p, true)}
+          onPointerCancel={(e) => release(e.pointerId, p)}
+          onLostPointerCapture={(e) => release(e.pointerId, p)}
+          onClick={(e) => {
+            if (!e.detail && !paused && gesture !== "move") p.dash = true;
           }}
         >
           <span>

@@ -11,8 +11,8 @@ export const sumo: Game = {
     "Push rivals off the ice. First to three wins.",
   ],
   hint: [
-    "Táhni ve své zóně. Pusť pro výpad, další je možný za dvě sekundy.",
-    "Drag in your zone. Release to dash once every two seconds.",
+    "Táhni ve své zóně. Pusť pro výpad, vrať na střed pro zrušení. Obnova trvá dvě sekundy.",
+    "Drag in your zone. Release to dash, recenter to cancel. Recharge takes two seconds.",
   ],
   easy: ["Větší kra.", "Larger floe."],
   hard: ["Menší kra.", "Smaller floe."],

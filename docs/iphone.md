@@ -47,14 +47,14 @@ Samostatné scénáře navíc zkoušejí přelití barvy a přenesení kuličky 
 | G20 · Hladová planeta | Žlutá planeta zůstává před předměty. Po dlouhém tahu stačí krátký pohyb zpět pro změnu směru. | [Zobrazit](screens/G20.png) |
 | G21 · Přetahovaná | Dvě kočky drží lano přímo na tlačítkách. Zlatá značka ukazuje, kdy lze znovu zabrat. | [Zobrazit](screens/G21.png) |
 | G22 · Papírové tanky | Kolem tanku na tahu je prstenec. Neprůjezdné směry se nedají stisknout. | [Zobrazit](screens/G22.png) |
-| G23 · Mini fotbal | Na travnatém hřišti hrají barevné dresy s černobílým míčem. Páčka odfiltruje malé zachvění palce. | [Zobrazit](screens/G23.png) |
-| G24 · Sumo na ledu | Tuleni mají vlastní barvy. Po výpadu se kolem hráče postupně obnoví kroužek. | [Zobrazit](screens/G24.png) |
+| G23 · Mini fotbal | Modří střílejí doprava a červení doleva. Směr ukazují šipky, míč se odráží od tyčí. Soupeř si najíždí za míč a míří na volnou stranu branky. | [Zobrazit](screens/G23.png) |
+| G24 · Sumo na ledu | Táhni páčkou a pusť pro výpad ve směru tahu. Návratem páčky na střed výpad zrušíš. Kroužek ukazuje zbývající čas do dalšího výpadu. | [Zobrazit](screens/G24.png) |
 | G25 · Kapesní závody | V sólu přejížděj palcem mezi směry a brzdou. Hledej žlutou bránu před modrým autem. Ve více hráčích brzdí obě šipky najednou. Po návratu na trať stiskni šipku. | [Zobrazit](screens/G25.png) |
 | G26 · Piškvorky | Na papíře můžeš před puštěním posunout kreslený křížek nebo kolečko. Ve zvětšení posouváš desku. | [Zobrazit](screens/G26.png) |
 | G27 · Čtyři v řadě | Tečkovaná dráha vede až k místu dopadu žetonu. Posuň prst do jiného sloupce pro opravu. | [Zobrazit](screens/G27.png) |
 | G28 · Tichá flotila | Náhled lodi ukazuje celou délku ještě před položením. Vyjetím mimo desku tah zrušíš. | [Zobrazit](screens/G28.png) |
 | G29 · Zahradní minigolf | Klepni na cíl, dolaď směr a sílu a dej Odpal. Tečky ukážou začátek dráhy i odraz. Pro rychlý úder táhni odkudkoli zpět a pusť. Návrat prstu na začátek úder zruší. | [Zobrazit](screens/G29.png) |
-| G30 · Uhni překážce | Kočka přeskakuje lať v manéži. Páčku můžeš po dlouhém pohybu rychle obrátit. | [Zobrazit](screens/G30.png) |
+| G30 · Uhni překážce | Páčka řídí pohyb. Skočíš krátkým klepnutím nebo vlastním tlačítkem. Pruhy a vykřičník varují 1,2 s před zmizením dílu. | [Zobrazit](screens/G30.png) |
 | G31 · Zahrada přání | Na zeleném podkladu jsou vidět výbrusy, trny a květináče. Pro výměnu stačí krátký tah. | [Zobrazit](screens/G31.png) |
 | G32 · Kuličkové věže | Kuličky mají odlesk a oddělené obrysy. Mezi dvěma věžemi lze přetáhnout jedinou kuličku. | [Zobrazit](screens/G32.png) |
 | G33 · Půdní poklady | Na půdě najdeš dvanáct kreseb hraček. Číslo v rohu označuje počet karet ve sloupci. | [Zobrazit](screens/G33.png) |

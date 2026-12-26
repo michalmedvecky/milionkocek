@@ -61,3 +61,48 @@ test("race lets one thumb slide through brake to the opposite steering button", 
   await page.keyboard.up("Space");
   await expect(control("brake")).toHaveAttribute("data-held", "false");
 });
+
+test("obstacle controls distinguish a drag, a tap and each player's own jump button", async ({ page }) => {
+  await start(page, 30, 2);
+  const zone = page.locator(".pads button").first();
+  const jumps = page.locator(".jumpRow button");
+  await expect(jumps).toHaveCount(2);
+  const b = await zone.boundingBox();
+  if (!b) throw Error("missing joystick");
+  const x = b.x + b.width / 2,
+    y = b.y + b.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 18, y);
+  await expect(zone).toHaveAttribute("data-drag", "true");
+  await page.mouse.up();
+  await expect(zone).not.toHaveAttribute("data-drag", "true");
+  await page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  );
+  await expect(page.locator("[data-airborne=true]")).toHaveCount(0);
+  await zone.tap();
+  await expect(jumps.first()).toHaveAttribute("data-jumping", "true");
+  await expect(jumps.last()).toHaveAttribute("data-jumping", "false");
+  await jumps.last().tap();
+  await expect(jumps.last()).toHaveAttribute("data-jumping", "true");
+});
+test("ice sumo ignores taps, lets you cancel and spends a dash on a flick", async ({ page }) => {
+  await start(page, 24, 2);
+  const zone = page.locator(".pads button").first();
+  const b = await zone.boundingBox();
+  if (!b) throw Error("missing joystick");
+  const x = b.x + b.width / 2,
+    y = b.y + b.height / 2;
+  await zone.tap();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 17, y);
+  await page.mouse.move(x, y);
+  await page.mouse.up();
+  await expect(page.locator(".arena circle[stroke-dasharray]")).toHaveCount(0);
+  await page.mouse.down();
+  await page.mouse.move(x + 20, y);
+  await page.mouse.up();
+  await expect(page.locator(".arena circle[stroke-dasharray]")).toHaveCount(1);
+});

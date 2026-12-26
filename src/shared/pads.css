@@ -19,7 +19,28 @@
   -webkit-user-select: none;
   height: min(12dvh, 108px);
 }
+
+.jumpRow {
+  display: flex;
+  width: min(100%, 560px);
+  gap: 6px;
+}
+.jumpRow button {
+  flex: 1;
+  font-size: clamp(0.9rem, 3.8vw, 1.1rem);
+  border: 2px solid currentColor;
+  box-shadow: 0 2px currentColor;
+  padding: 0;
+  touch-action: none;
+}
 .pads button:only-child {
   grid-column: span 2;
   height: 19dvh;
+}
+.jumpRow button[data-jumping="true"] {
+  background: #ffcf61;
+  box-shadow: none;
+}
+.jumpRow:has(button:nth-child(4)) button {
+  font-size: 0.87rem;
 }

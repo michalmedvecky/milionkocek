@@ -443,7 +443,7 @@ export const scenes: Record<string, (t: number) => ReactNode> = {
       {box(156, 74, 190, 17, teal)}
       {line("M170 68L195 45", gold, 10)}
       {stamp("jumper0", 75 + 49 * move(t) + 99 * finish(t), 48 - 28 * arch(finish(t)), 43)}
-      {hand(t, "drag", [75, 48], [124, 48])}
+      {hand(t, "tap", [100, 54])}
     </>
   ),
   G31: (t) => gems(t, true),
