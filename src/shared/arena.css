@@ -49,3 +49,15 @@
   touch-action: none;
   border-radius: 22px;
 }
+
+.steering button[data-control="brake"] {
+  background: #f6cb64;
+  color: #372e22;
+}
+.steering > div button[data-held="true"] {
+  background: #233e44;
+  color: #fff4da;
+}
+.steering > div:only-child button[data-control="brake"] {
+  font-size: 1rem;
+}

@@ -38,3 +38,26 @@ test("golf lets a thumb aim, fine-tune, cancel and hit once", async ({ page }) =
   await expect(hit).toBeDisabled();
   await expect(line).toHaveCount(0);
 });
+
+test("race lets one thumb slide through brake to the opposite steering button", async ({ page }) => {
+  await start(page, 25);
+  const control = (name: string) => page.locator(`[data-control="${name}"]`);
+  async function point(name: string) {
+    const b = await control(name).boundingBox();
+    if (!b) throw Error(`missing ${name}`);
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  }
+  await point("r");
+  await page.mouse.down();
+  for (const name of ["r", "brake", "l"]) {
+    await point(name);
+    await expect(control(name)).toHaveAttribute("data-held", "true");
+    await expect(page.locator(".steering [data-held=true]")).toHaveCount(1);
+  }
+  await page.mouse.up();
+  await expect(page.locator(".steering [data-held=true]")).toHaveCount(0);
+  await page.keyboard.down("Space");
+  await expect(control("brake")).toHaveAttribute("data-held", "true");
+  await page.keyboard.up("Space");
+  await expect(control("brake")).toHaveAttribute("data-held", "false");
+});

@@ -49,7 +49,7 @@ Samostatné scénáře navíc zkoušejí přelití barvy a přenesení kuličky 
 | G22 · Papírové tanky | Kolem tanku na tahu je prstenec. Neprůjezdné směry se nedají stisknout. | [Zobrazit](screens/G22.png) |
 | G23 · Mini fotbal | Na travnatém hřišti hrají barevné dresy s černobílým míčem. Páčka odfiltruje malé zachvění palce. | [Zobrazit](screens/G23.png) |
 | G24 · Sumo na ledu | Tuleni mají vlastní barvy. Po výpadu se kolem hráče postupně obnoví kroužek. | [Zobrazit](screens/G24.png) |
-| G25 · Kapesní závody | Autíčka závodí kolem města. Podržením obou směrů zabrzdíš a rozsvítíš zadní světlo. | [Zobrazit](screens/G25.png) |
+| G25 · Kapesní závody | V sólu přejížděj palcem mezi směry a brzdou. Hledej žlutou bránu před modrým autem. Ve více hráčích brzdí obě šipky najednou. Po návratu na trať stiskni šipku. | [Zobrazit](screens/G25.png) |
 | G26 · Piškvorky | Na papíře můžeš před puštěním posunout kreslený křížek nebo kolečko. Ve zvětšení posouváš desku. | [Zobrazit](screens/G26.png) |
 | G27 · Čtyři v řadě | Tečkovaná dráha vede až k místu dopadu žetonu. Posuň prst do jiného sloupce pro opravu. | [Zobrazit](screens/G27.png) |
 | G28 · Tichá flotila | Náhled lodi ukazuje celou délku ještě před položením. Vyjetím mimo desku tah zrušíš. | [Zobrazit](screens/G28.png) |

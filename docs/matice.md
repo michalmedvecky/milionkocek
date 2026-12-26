@@ -30,7 +30,7 @@ Každá položka má test registrace, ilustrace, přítomnosti obou překladů a
 | G22 | limit zásahů, 12 kol | [náhled](screens/G22.png) | — | výhled odrazu a míření bota |
 | G23 | vlastní gól a reset | [náhled](screens/G23.png) | — | ladění odrazů od tyčí |
 | G24 | současný pád | [náhled](screens/G24.png) | — | kresba tuleňů a drift |
-| G25 | zákaz zkratek a 6 tratí | [náhled](screens/G25.png) | — | průjezd celých okruhů v reálném čase |
+| G25 | 6 tratí ve třech obtížnostech, emulované dotyky na první trati 3 kola za 27,28 s | [náhled](screens/G25.png) | — | čtyři hráči na jednom telefonu |
 | G26 | diagonála a 6 v řadě | [náhled](screens/G26.png) | turnaj | čitelnost na 15 × 15 |
 | G27 | plný sloupec | [náhled](screens/G27.png) | turnaj | animace a poslední místo |
 | G28 | překryv a opakovaná střela | [náhled](screens/G28.png) | — | přetahování lodí a dokončení celé partie |

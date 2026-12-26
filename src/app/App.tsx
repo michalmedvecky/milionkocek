@@ -1,4 +1,5 @@
 import { ScoreChannel } from "../shared/live";
+import { raceBest } from "../games/G25";
 import { LineReview, type Lines } from "../shared/line";
 import { Wish } from "./Wish";
 import { sets } from "../games/G50";
@@ -978,7 +979,9 @@ export default function App({
                         · {t("Rekord", "Best")}{" "}
                         {run.id === "G08" && run.players === 1
                           ? `${10000 - p.best[record(run)]} ms`
-                          : p.best[record(run)]}
+                          : run.id === "G25" && run.players === 1
+                            ? raceBest(p.best[record(run)])
+                            : p.best[record(run)]}
                       </>
                     )}
                   </h3>
