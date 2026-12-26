@@ -53,7 +53,7 @@ Samostatné scénáře navíc zkoušejí přelití barvy a přenesení kuličky 
 | G26 · Piškvorky | Na papíře můžeš před puštěním posunout kreslený křížek nebo kolečko. Ve zvětšení posouváš desku. | [Zobrazit](screens/G26.png) |
 | G27 · Čtyři v řadě | Tečkovaná dráha vede až k místu dopadu žetonu. Posuň prst do jiného sloupce pro opravu. | [Zobrazit](screens/G27.png) |
 | G28 · Tichá flotila | Náhled lodi ukazuje celou délku ještě před položením. Vyjetím mimo desku tah zrušíš. | [Zobrazit](screens/G28.png) |
-| G29 · Zahradní minigolf | Mezi květinami a jezírky můžeš začít natahovat úder kdekoli. Návrat prstu na začátek ho zruší. | [Zobrazit](screens/G29.png) |
+| G29 · Zahradní minigolf | Klepni na cíl, dolaď směr a sílu a dej Odpal. Tečky ukážou začátek dráhy i odraz. Pro rychlý úder táhni odkudkoli zpět a pusť. Návrat prstu na začátek úder zruší. | [Zobrazit](screens/G29.png) |
 | G30 · Uhni překážce | Kočka přeskakuje lať v manéži. Páčku můžeš po dlouhém pohybu rychle obrátit. | [Zobrazit](screens/G30.png) |
 | G31 · Zahrada přání | Na zeleném podkladu jsou vidět výbrusy, trny a květináče. Pro výměnu stačí krátký tah. | [Zobrazit](screens/G31.png) |
 | G32 · Kuličkové věže | Kuličky mají odlesk a oddělené obrysy. Mezi dvěma věžemi lze přetáhnout jedinou kuličku. | [Zobrazit](screens/G32.png) |

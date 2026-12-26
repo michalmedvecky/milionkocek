@@ -13,3 +13,30 @@
   touch-action: none;
   margin: 8px;
 }
+
+.putt {
+  width: min(100%, 360px);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr) 1.65fr repeat(2, 1fr);
+  gap: 5px;
+  align-items: center;
+}
+.putt small {
+  grid-column: 1 / -1;
+}
+.putt button {
+  padding: 0;
+  font-size: 1.28rem;
+}
+.putt button.primary {
+  font-size: 1rem;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .putt {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .putt button.primary {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+}

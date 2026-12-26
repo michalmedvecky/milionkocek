@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { useLive } from "../../shared/live";
 import { shades } from "../../shared/arena";
@@ -19,6 +19,7 @@ const schema = z.strictObject({
   hole: z.int(),
   results: z.array(z.int()).max(4),
   rolling: z.boolean(),
+  waterPenalty: z.boolean().optional(),
 });
 export type Golf = z.infer<typeof schema>;
 function spawn() {
@@ -40,13 +41,17 @@ export function strike(d: Golf, x: number, y: number) {
   v.oy = v.y;
   v.shots++;
   d.rolling = true;
-  v.vx = x / Math.max(14, l / 8);
-  v.vy = y / Math.max(14, l / 8);
+  d.waterPenalty = false;
+  launch(v, x, y);
 }
-export function step(s: Run, d: Golf) {
-  if (!d.rolling) return;
-  const b = d.balls[d.turn],
-    h = course(d.hole);
+type Ball = Golf["balls"][number];
+function launch(v: Ball, x: number, y: number) {
+  const scale = Math.max(14, Math.hypot(x, y) / 8);
+  v.vx = x / scale;
+  v.vy = y / scale;
+}
+function advance(b: Ball, h: ReturnType<typeof course>) {
+  const oldX = b.x;
   b.x += b.vx;
   b.y += b.vy;
   b.vx *= 0.981;
@@ -60,16 +65,43 @@ export function step(s: Run, d: Golf) {
     b.vy *= -0.85;
   }
   if (b.x > h.wall - 7 && b.x < h.wall + 64 && b.y > 122 && b.y < 146) {
-    b.y = b.vy > 0 ? 122 : 146;
-    b.vy *= -0.8;
+    if (oldX <= h.wall - 7 || oldX >= h.wall + 64) {
+      b.x = oldX <= h.wall - 7 ? h.wall - 7 : h.wall + 64;
+      b.vx *= -0.8;
+    } else {
+      b.y = b.vy > 0 ? 122 : 146;
+      b.vy *= -0.8;
+    }
   }
   const speed = Math.hypot(b.vx, b.vy);
-  if (Math.hypot(h.x - b.x, h.y - b.y) < 13 && speed < 2.1) b.done = true;
-  else if (Math.hypot(h.water - b.x, 213 - b.y) < 26) {
+  if (Math.hypot(h.x - b.x, h.y - b.y) < 13 && speed < 2.1) return "cup";
+  if (Math.hypot(h.water - b.x, 213 - b.y) < 26) return "water";
+  return speed > 0.14 ? "rolling" : "rest";
+}
+export function preview(ball: Ball, hole: number, x: number, y: number) {
+  const b = { ...ball },
+    h = course(hole);
+  launch(b, x, y);
+  const path = [[b.x, b.y]];
+  for (let i = 0; i < 32; i++) {
+    const state = advance(b, h);
+    path.push([b.x, b.y]);
+    if (state !== "rolling") break;
+  }
+  return path;
+}
+export function step(s: Run, d: Golf) {
+  if (!d.rolling) return;
+  const b = d.balls[d.turn];
+  const state = advance(b, course(d.hole));
+  if (state === "rolling") return;
+  if (state === "cup") b.done = true;
+  if (state === "water") {
     b.x = b.ox;
     b.y = b.oy;
     b.shots++;
-  } else if (speed > 0.14) return;
+    d.waterPenalty = true;
+  }
   d.rolling = false;
   b.vx = b.vy = 0;
   s.steps++;
@@ -97,19 +129,54 @@ function Board(o: Options) {
   const { d, act } = useLive<Golf>(o, step),
     h = course(d.hole),
     b = d.balls[d.turn];
-  const [aim, draw] = useState<number[]>(),
-    drag = useRef<number[] | undefined>(undefined);
+  const [aim, draw] = useState<{ angle: number; power: number }>();
+  const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | undefined>(undefined);
+  useEffect(() => {
+    function cancel() {
+      drag.current = undefined;
+      draw(undefined);
+    }
+    cancel();
+    window.addEventListener("orientationchange", cancel);
+    return () => window.removeEventListener("orientationchange", cancel);
+  }, [o.paused, d.hole, d.turn]);
   function point(e: React.PointerEvent<SVGSVGElement>) {
-    const r = e.currentTarget.getBoundingClientRect();
-    const [ox, oy] = drag.current ?? [0, 0];
-    return [ox + ((e.clientX - r.left) * 280) / r.width, oy + ((e.clientY - r.top) * 360) / r.height];
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()?.inverse());
+    return { x: p.x, y: p.y };
   }
+  function pull(e: React.PointerEvent<SVGSVGElement>) {
+    const origin = drag.current;
+    if (!origin || origin.id !== e.pointerId) return;
+    const p = point(e),
+      x = origin.x - p.x,
+      y = origin.y - p.y;
+    const distance = Math.hypot(x, y);
+    if (distance <= 10) return;
+    origin.moved = true;
+    return { angle: Math.atan2(y, x), power: Math.min(100, distance / 1.12) };
+  }
+  function shoot(a: NonNullable<typeof aim>) {
+    if (drag.current || d.rolling) return;
+    act((d) => strike(d, Math.cos(a.angle) * a.power * 1.12, Math.sin(a.angle) * a.power * 1.12));
+    draw(undefined);
+  }
+  const base = aim ?? { angle: -Math.PI / 2, power: 55 };
+  function tune(degrees: number, delta: number) {
+    if (drag.current) return;
+    draw({
+      angle: base.angle + (degrees * Math.PI) / 180,
+      power: Math.max(6, Math.min(100, base.power + delta)),
+    });
+  }
+  const line =
+    aim && preview(b, d.hole, Math.cos(aim.angle) * aim.power * 1.12, Math.sin(aim.angle) * aim.power * 1.12);
   return (
     <>
       <p>
         {o.t("Jamka ", "Hole ")}
         {(d.hole % [3, 6, 9][o.run.mode]) + 1} · {o.t("Hráč ", "Player ")}
-        {playerNumber(o.run, d.turn)} · {b.shots}/8 · {o.t("Táhni zpět", "Pull back")}
+        {playerNumber(o.run, d.turn)} · {b.shots}/8
+        {d.waterPenalty && !aim && o.t(" · Voda +1", " · Water +1")}
       </p>
       <svg
         role="img"
@@ -117,26 +184,35 @@ function Board(o: Options) {
         viewBox="0 0 280 360"
         className="golf"
         onPointerDown={(e) => {
-          if (!e.isPrimary || d.rolling) return;
+          if (!e.isPrimary || d.rolling || o.paused || drag.current) return;
           e.currentTarget.setPointerCapture(e.pointerId);
-          drag.current = undefined;
-          const [px, py] = point(e);
-          drag.current = [b.x - px, b.y - py];
-          draw(point(e));
+          drag.current = { id: e.pointerId, ...point(e), moved: false };
         }}
         onPointerMove={(e) => {
-          if (e.isPrimary && drag.current) draw(point(e));
+          if (drag.current?.id !== e.pointerId) return;
+          const a = pull(e);
+          if (drag.current.moved) draw(a);
         }}
-        onLostPointerCapture={() => {
-          drag.current = undefined;
-          draw(undefined);
+        onPointerCancel={(e) => {
+          if (drag.current?.id === e.pointerId) {
+            drag.current = undefined;
+            draw(undefined);
+          }
+        }}
+        onLostPointerCapture={(e) => {
+          if (drag.current?.id === e.pointerId) {
+            drag.current = undefined;
+            draw(undefined);
+          }
         }}
         onPointerUp={(e) => {
-          if (!e.isPrimary || !drag.current) return;
-          const [x, y] = point(e);
-          if (Math.hypot(b.x - x, b.y - y) > 10) act((d) => strike(d, b.x - x, b.y - y));
-          draw(undefined);
+          const start = drag.current;
+          if (!start || start.id !== e.pointerId) return;
+          const a = pull(e);
           drag.current = undefined;
+          if (a) shoot(a);
+          else if (start.moved || Math.hypot(start.x - b.x, start.y - b.y) < 10) draw(undefined);
+          else draw({ angle: Math.atan2(start.y - b.y, start.x - b.x), power: base.power });
         }}
       >
         <circle cx={h.x} cy={h.y} r="12" fill="#144c3d" />
@@ -165,36 +241,72 @@ function Board(o: Options) {
               />
             ),
         )}
-        {aim && (
-          <circle
-            cx={b.x}
-            cy={b.y}
-            r="13"
-            stroke="#efb73b"
-            fill="none"
-            strokeWidth="4"
-            strokeDasharray={`${Math.min(1, Math.hypot(b.x - aim[0], b.y - aim[1]) / 112) * 82} 82`}
-          />
-        )}
-        {aim && (
-          <path
-            d={`M${aim.join(" ")}L${b.x} ${b.y}L${2 * b.x - aim[0]} ${2 * b.y - aim[1]}`}
-            strokeDasharray="5 3"
-            stroke="white"
-            strokeWidth="3"
-          />
+        {line && aim && (
+          <g pointerEvents="none">
+            <polyline
+              points={line.join(" ")}
+              fill="none"
+              stroke="#1b4537"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <polyline
+              points={line.join(" ")}
+              fill="none"
+              stroke="#fff4bb"
+              strokeWidth="3"
+              strokeDasharray="3 6"
+              strokeLinecap="round"
+            />
+            <circle cx={b.x} cy={b.y} r="12" stroke="#fff4bb" strokeWidth="2" fill="none" />
+            <circle
+              cx={b.x}
+              cy={b.y}
+              r="15"
+              stroke="#f5ac35"
+              strokeWidth="4"
+              fill="none"
+              strokeDasharray={`${aim.power * 0.942} 95`}
+              transform={`rotate(-90 ${b.x} ${b.y})`}
+            />
+          </g>
         )}
       </svg>
-      <div className="choices">
-        {[
-          [-1, -1],
-          [0, -1],
-          [1, -1],
-        ].map(([x, y], i) => (
-          <button key={i} disabled={d.rolling} onClick={() => act((d) => strike(d, x * 40, y * 60))}>
-            {["↖", "↑", "↗"][i]}
-          </button>
-        ))}
+      <div className="putt">
+        <small>
+          {aim
+            ? o.t(`Síla ${Math.round(aim.power)} %`, `Power ${Math.round(aim.power)}%`)
+            : d.rolling
+              ? o.t("Míček jede…", "Rolling…")
+              : o.t("Klepni na cíl nebo táhni zpět.", "Tap a target or pull back.")}
+        </small>
+        <button disabled={d.rolling} aria-label={o.t("Mířit doleva", "Aim left")} onClick={() => tune(-2, 0)}>
+          ↶
+        </button>
+        <button
+          disabled={d.rolling}
+          aria-label={o.t("Mířit doprava", "Aim right")}
+          onClick={() => tune(2, 0)}
+        >
+          ↷
+        </button>
+        <button className="primary" disabled={!aim || d.rolling} onClick={() => aim && shoot(aim)}>
+          {o.t("Odpal", "Hit")}
+        </button>
+        <button
+          disabled={d.rolling || base.power <= 6}
+          aria-label={o.t("Ubrat sílu", "Less power")}
+          onClick={() => tune(0, -5)}
+        >
+          −
+        </button>
+        <button
+          disabled={d.rolling || base.power >= 100}
+          aria-label={o.t("Přidat sílu", "More power")}
+          onClick={() => tune(0, 5)}
+        >
+          +
+        </button>
       </div>
     </>
   );
@@ -210,8 +322,8 @@ export const golf: Game = {
     "Sink the ball in the fewest strokes. Water adds a penalty.",
   ],
   hint: [
-    "Táhni odkudkoli dozadu a pusť. Pro zrušení vrať prst na začátek tahu.",
-    "Pull back anywhere and release. Return to your starting point to cancel.",
+    "Klepni na cíl, dolaď směr a sílu a dej Odpal. Nebo táhni zpět a pusť. Návrat prstu na začátek tah zruší.",
+    "Tap a target, adjust aim and power and hit. Or pull back and release. Return to the start to cancel.",
   ],
   easy: ["Tři jamky.", "Three holes."],
   hard: ["Devět jamek.", "Nine holes."],
