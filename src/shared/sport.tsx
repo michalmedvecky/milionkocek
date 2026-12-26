@@ -143,7 +143,7 @@ export function move(s: Run, d: Match, pads: Control[]) {
     }
   }
   s.score = d.results[0];
-  if (d.results.includes(3) || (field && d.frame >= 5400)) {
+  if (d.results.includes(s.event?.quick ? 2 : 3) || (field && d.frame >= (s.event?.quick ? 2700 : 5400))) {
     const best = Math.max(...d.results);
     s.end =
       d.results.filter((v) => v === best).length > 1
@@ -161,7 +161,7 @@ export function Sport(o: Options) {
   return (
     <>
       <p>
-        {d.results.join(" – ")} · {Math.ceil((field ? 90 : 60) - d.frame / 60)} s
+        {d.results.join(" – ")} · {Math.ceil((field ? (o.run.event?.quick ? 45 : 90) : 60) - d.frame / 60)} s
       </p>
       <svg
         role="img"
@@ -204,7 +204,7 @@ export function Sport(o: Options) {
           </g>
         )}
       </svg>
-      <Pads players={o.run.players} pads={pads} paused={o.paused} />
+      <Pads players={o.run.players} event={o.run.event} pads={pads} paused={o.paused} />
       <small>
         {field
           ? o.t("Táhni ve své zóně · Šipky a WASD", "Drag in your zone · Arrows and WASD")

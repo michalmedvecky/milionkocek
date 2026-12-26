@@ -1,7 +1,7 @@
 import { Ink } from "../../shared/ink";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { random, type Game, type Run, type Options } from "../../core/rules";
+import { playerNumber, random, type Game, type Run, type Options } from "../../core/rules";
 import { Grid } from "../../shared/grid";
 const ship = z.array(z.int().min(0).max(63)).min(2).max(4);
 const side = z.strictObject({ ships: z.array(ship).max(4), shots: z.array(z.int().min(0).max(63)).max(64) });
@@ -115,7 +115,7 @@ function Board({ run, t, paused, change }: Options) {
       <>
         <h2>
           {t("Předej hráči ", "Pass to player ")}
-          {k + 1}
+          {playerNumber(run, k)}
         </h2>
         <button className="primary" onClick={() => hide(false)}>
           {t("Odkrýt", "Reveal")}
@@ -144,7 +144,7 @@ function Board({ run, t, paused, change }: Options) {
     <>
       <p>
         {t("Hráč ", "Player ")}
-        {k + 1} ·{" "}
+        {playerNumber(run, k)} ·{" "}
         {d.deploy ? t("Délka ", "Length ") + (lengths[p.ships.length] ?? "✓") : d.results.join(" – ")}
       </p>
       <Grid

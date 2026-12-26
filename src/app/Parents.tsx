@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { games } from "../games";
 import type { Text } from "../core/rules";
-import { backup, clock, empty, hash, restore, type Profile, type Store } from "../storage";
+import { backup, clock, hash, restore, type Profile, type Store } from "../storage";
 export function Parents({
   db,
   put,
@@ -206,7 +206,6 @@ export function Parents({
             <button
               onClick={() => {
                 if (confirm(t("Opravdu smazat všechna data?", "Erase all data?"))) {
-                  put(empty());
                   remove(true);
                 }
               }}

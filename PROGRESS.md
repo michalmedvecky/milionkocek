@@ -75,7 +75,7 @@ Obě sestavy (2 a 4 hráči) ověřené v Chrome přes tři disciplíny včetně
 | G29 | rychlý míček nad jamkou | kompletní průchody všemi jamkami |
 | G30 | dopad na chybějící díl | fyzické dotyky, rozlišit varování také vzorem |
 
-Turnaj používá plná kola. Zatím chybí krátké varianty a dobrovolný reakční rozstřel. Stav kol se ukládá mezi výsledky. U přerušeného kola se opakuje stejný seed. Nastavení týmu je zatím pro 2 proti 2. Navazuje G31.
+První verze turnaje používala plná kola. Krátké varianty a dobrovolný reakční rozstřel přibyly v další úpravě popsané níže. Stav kol se ukládá mezi výsledky. U přerušeného kola se opakuje stejný seed. Nastavení týmu je zatím pro 2 proti 2. Navazuje G31.
 
 ## 3B · Další logika a akce
 G31–G40 prošly spuštěním ve WebKitu a Chrome bez sítě. Testy celého vydání s 40 položkami proběhly včetně obou turnajů a obnovení přerušené instalace v obou prohlížečích.
@@ -144,7 +144,7 @@ Sestavení `54c9cb0b5f61384e` obsahuje 73 souborů pro offline provoz o celkové
 | A04 | dvě rozdílné pozice G01, přes restart, skrytí hry včetně sluchátka, smazání pouze jednoho profilu a obnova druhého. V Chrome rovněž PIN, soubor a vytvoření kopie, špatná verze. Migrace v1 a validace v testech úložiště. | dlouhodobý souběh otevřených karet, velká data a všechna umístění napříč turnaji |
 | A05 | přechod mezi testovacími verzemi workeru. Při chybějícím G20 i umělé výjimce QuotaExceededError v cache zůstala původní verze a postup. Nová cache převzala řízení po zavření stránky. | skutečné vyčerpání úložiště na iOS a změna mezi dvěma platformními verzemi aplikace |
 | A06 | v Chrome rozložení 320 × 568, 390 × 844, 768 × 1024 a 1366 × 768 v obou orientacích. Anglické ovládání G01 klávesnicí, omezení pohybu, pauza, obnova skóre po otočení, preference zvuku. | VoiceOver, větší text, kontrast, bezbarvé tvary a všechny hry s klávesnicí |
-| A07 | dva i čtyři hráči dokončili tři disciplíny. Kontrola tabulky po obnovení, bodování shody a otočení pořadí v pravidlech. Dva a čtyři současné emulované dotyky v Chrome. | nedostatečná dotyková kapacita zařízení, pět a sedm disciplín, ověření dohrávky týmů |
+| A07 | dva i čtyři hráči dokončili tři disciplíny. Kontrola tabulky po obnovení, bodování shody a otočení pořadí v pravidlech. Dva a čtyři současné emulované dotyky v Chrome. Ve WebKitu los pěti i sedmi různých her a dohraná týmová remíza se sdíleným pohárem. | dotyková kapacita fyzického zařízení a dohrání celé série pěti i sedmi her na telefonu |
 | A08 | 20 vstupů a odchodů mezi G05, G15 a G47. Po každém návratu nula čekajících snímků a intervalů, na konci žádný aktivní měřený zdroj zvuku. | delší profil paměti s porovnáním po úklidu objektů, zařízení s nižším výkonem |
 | A09 | minutu aktivní hry simuluje test Chrome. Ověřená pauza v tahu, prodloužení rodičem a přerušení hokeje v turnaji bez výsledku. Změny dne a hodin ověřují testy pravidel. | přechod půlnoci v otevřené pauze na telefonu |
 | A10 | 58 návazných ID, obrázky, překladové dvojice, inicializace všech číslovaných úrovní a variant. Všechny počty hráčů, kontrola dat profilů, testovaná řešení pevných map podle tabulek výše, soupis licencí. | ověřit každý konec hry živou partií a doplnit zbylé průchody i grafiku |
@@ -193,3 +193,15 @@ Testovací počítač běžel na macOS. Ověření na skutečném iPhonu, fyzick
 [Průchod všemi 58 hrami, kritika a srovnávací zápasy](docs/hratelnost.md). Každý detail hry a nápověda v pauze nyní obsahují tříkrokovou ukázku s ručním režimem. Piškvorky a Čtyři v řadě mají plánujícího soupeře, zvýrazněný poslední tah, posuvník pro rozbor a střídání v odvetě. Při pokračování ze staršího uložení lze procházet tahy od okamžiku aktualizace. V lodích lze kontrolovat obranu a obtížnější soupeř využívá pozorované zásahy. Změny zahrnují i šachy, matematiku, čitelnost skóre, hudební načasování a první sekundy několika arkád.
 
 Prošly kontrola typů, lint, 75 jednotkových testů, 29 scénářů v Chromu a 23 ve WebKitu. Přes soukromé HTTPS se zkontrolovalo 143 souborů a spuštění všech 58 her bez sítě. Testy proběhly na Macu včetně mobilního rozlišení. Ověření na fyzickém iPhonu, skupinová hra s více lidmi a zpětná vazba teenagerů zůstávají otevřené.
+
+## Rodinný turnaj na jednom zařízení
+
+[Pravidla pro hráče](docs/rodice.md#rodinný-turnaj) · [Výběr a pořadí](docs/screens/turnaj-vyber.png) · [Tabulka](docs/screens/turnaj-body.png)
+
+Z patnácti disciplín má třináct volitelnou krátkou variantu. Čtyři v řadě a Tichá flotila zůstávají celé. Losování i ruční výběr respektují počet hráčů, povolené hry a týmy. Pořadí jde měnit před startem. Hráči si střídají místa a začátek hry, body zůstávají u původního čísla hráče nebo týmu. Odveta zachová výběr a posune prvního hráče.
+
+Při shodě lze pohár sdílet nebo odehrát tři reakce. Rozstřel používá jen vedoucí hráče, případně jednoho zástupce každého týmu. Jeho výsledek se ukládá zvlášť. Skrytý Bleskový signál nelze spustit ani přes rozstřel. Uložení funguje i pro starší rozehrané turnaje bez nových volitelných polí.
+
+Kontrola ukládání odhalila při okamžitém obnovení stránky po smazání profilu nedokončený zápis. Aplikace nyní zahájí zápis před vykreslením a po předání dat požádá IndexedDB o potvrzení transakce, pokud to prohlížeč podporuje. Stav zápisu hlásí přes `aria-busy`.
+
+Sestavení `57f4a158e88f2ad4` prošlo kontrolou typů, lintem, 79 jednotkovými testy, 31 scénáři v Chromu a 25 ve WebKitu. Navíc prošlo osm opakování původního testu okamžitého obnovení po smazání profilu a samostatná kontrola týmové remízy. V soukromém náhledu přes HTTPS se ověřilo 143 souborů a spuštění všech 58 her bez sítě. Šlo o automatizované testy na Macu s dotykovou emulací. Ovládání více rukama na fyzickém iPhonu zbývá vyzkoušet.

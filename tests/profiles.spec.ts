@@ -42,8 +42,12 @@ test("two saves stay separate, deletion leaves other profile and hidden routes p
   await page.getByText("Uložit PIN").tap();
   await page.getByLabel("Zahrada tvarů", { exact: true }).uncheck();
   await page.getByText("Změnit PIN a spravovat data").tap();
-  page.once("dialog", (d) => d.accept());
+  const confirmed = page.waitForEvent("dialog").then((d) => d.accept());
   await page.getByRole("button", { name: /Smazat profil/ }).tap();
+  await confirmed;
+  await expect(page.locator("dialog")).toHaveCount(0);
+  await expect(page.locator("main")).toHaveAttribute("aria-busy", "false");
+  await expect(page.locator("main > aside")).toHaveCount(0);
   await page.reload();
   await page.getByLabel("Kdo hraje?").tap();
   await expect(page.getByText("Měsíc", { exact: true })).toHaveCount(0);

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { z } from "zod";
 import { useLive } from "../../shared/live";
 import { shades } from "../../shared/arena";
-import type { Run, Game, Options } from "../../core/rules";
+import { playerNumber, type Run, type Game, type Options } from "../../core/rules";
 const ball = z.strictObject({
   x: z.number(),
   y: z.number(),
@@ -81,7 +81,7 @@ export function step(s: Run, d: Golf) {
   if (d.balls.every((v) => v.done)) {
     d.hole++;
     d.turn = 0;
-    if (d.hole >= [3, 6, 9][s.mode] * s.level) {
+    if (s.event?.quick || d.hole >= [3, 6, 9][s.mode] * s.level) {
       s.end = d.results.filter((v) => v === Math.max(...d.results)).length > 1 ? "draw" : "done";
       s.winner = d.results.map((v) => -v).join(" – ");
       s.score = 100 + d.results[0];
@@ -109,7 +109,7 @@ function Board(o: Options) {
       <p>
         {o.t("Jamka ", "Hole ")}
         {(d.hole % [3, 6, 9][o.run.mode]) + 1} · {o.t("Hráč ", "Player ")}
-        {d.turn + 1} · {b.shots}/8 · {o.t("Táhni zpět", "Pull back")}
+        {playerNumber(o.run, d.turn)} · {b.shots}/8 · {o.t("Táhni zpět", "Pull back")}
       </p>
       <svg
         role="img"

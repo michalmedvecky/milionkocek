@@ -3,7 +3,7 @@ import { LineReview, type Lines } from "../shared/line";
 import { Wish } from "./Wish";
 import { sets } from "../games/G50";
 import { Tournament } from "./Tournament";
-import { finishRound, rankings, type Cup } from "../shared/cup";
+import { eventRun, eventRule, finishRound, rankings, resolveTie, type Cup } from "../shared/cup";
 import { Images, Trash2, Trophy, Flower2, Trees, Sprout } from "lucide-react";
 import { useEffect, useRef, useState, useLayoutEffect, useContext } from "react";
 import { Touches } from "./Touches";
@@ -157,11 +157,26 @@ export default function App({
   useEffect(() => {
     document.documentElement.lang = p.lang ? "en" : "cs";
   }, [p.lang]);
-  useEffect(() => {
-    if (write)
-      void write(db)
-        .then(() => fail(false))
-        .catch(() => fail(true));
+  // Queue the IndexedDB transaction before the updated screen is painted.
+  // Only the most recent write may mark the current snapshot as saved.
+  const main = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const node = main.current;
+    if (!node || !write) return;
+    let current = true;
+    node.setAttribute("aria-busy", "true");
+    const complete = (error: boolean) => {
+      if (!current) return;
+      fail(error);
+      node.setAttribute("aria-busy", "false");
+    };
+    void write(db).then(
+      () => complete(false),
+      () => complete(true),
+    );
+    return () => {
+      current = false;
+    };
   }, [db, write]);
   useEffect(() => {
     const stop = () => {
@@ -269,11 +284,12 @@ export default function App({
     } else show("");
   }
   function cupStart(c: Cup) {
-    const idx = c.rounds.length,
-      g = allowed.find((g) => g.id === c.lineup[idx]);
+    const next = eventRun(c, allowed);
+    if (!next) return;
+    const g = allowed.find((game) => game.id === next.id);
     if (!g) return;
-    cupRound.current = idx;
-    begin(g, create(g, 1, 1, c.players, (c.seed + idx) >>> 0));
+    cupRound.current = c.rounds.length;
+    begin(g, next);
   }
   function begin(g: Game, s: Run) {
     if (!allowed.includes(g)) return;
@@ -337,7 +353,11 @@ export default function App({
     if (cupRound.current !== undefined && p.cup) {
       if (next.end) {
         ended.current = true;
-        update({ cup: finishRound(p.cup, cupRound.current, rankings(next)) });
+        update({
+          cup: next.event?.decider
+            ? resolveTie(p.cup, rankings(next))
+            : finishRound(p.cup, cupRound.current, rankings(next)),
+        });
         home();
       }
       return;
@@ -457,6 +477,7 @@ export default function App({
   );
   return (
     <main
+      ref={main}
       className={reduced ? "still" : ""}
       onPointerDownCapture={unlock}
       onKeyDownCapture={unlock}
@@ -482,7 +503,7 @@ export default function App({
                 <Pause fill="currentColor" />
               </button>
               <strong>
-                {t(...game.title)}
+                {run.event?.decider ? t("Rozstřel", "Tie-break") : t(...game.title)}
                 {game.levels ? ` · ${run.level}` : ""}
               </strong>
               {game.id === "G26" || game.id === "G27" ? (
@@ -680,7 +701,14 @@ export default function App({
             </>
           )}
           {modal === "cup" && (
-            <Tournament t={t} cup={p.cup} allowed={allowed} save={(cup) => update({ cup })} play={cupStart} />
+            <Tournament
+              close={close}
+              t={t}
+              cup={p.cup}
+              allowed={allowed}
+              save={(cup) => update({ cup })}
+              play={cupStart}
+            />
           )}
           {modal === "profiles" && (
             <>
@@ -818,7 +846,7 @@ export default function App({
             <>
               <div className="lesson-intro">
                 <img src={art(game)} alt="" />
-                <p>{t(...game.goal)}</p>
+                <p>{run?.event?.quick ? eventRule(game.id, t, game.goal) : t(...game.goal)}</p>
               </div>
               <Demo
                 key={`${game.id}-${mode}-${level}`}
@@ -896,7 +924,7 @@ export default function App({
           )}
           {modal === "pause" && game && (
             <>
-              <p>{t(...game.goal)}</p>
+              <p>{run?.event?.quick ? eventRule(game.id, t, game.goal) : t(...game.goal)}</p>
               {left > 0 ? (
                 <button className="primary" onClick={close}>
                   <Play />

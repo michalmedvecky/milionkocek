@@ -134,7 +134,14 @@ export async function connect() {
   const initial = migrate(await tx.store.get("data"));
   await tx.store.put(initial, "data");
   await tx.done;
-  return { initial, write: (s: Store) => db.put("local", s, "data") };
+  async function write(s: Store) {
+    const transaction = db.transaction("local", "readwrite");
+    const saved = transaction.store.put(s, "data");
+    // All requests are queued. Commit now even if a reload preempts the success event.
+    transaction.commit?.();
+    await Promise.all([saved, transaction.done]);
+  }
+  return { initial, write };
 }
 export async function hash(pin: string, salt = crypto.randomUUID() as string) {
   const enc = new TextEncoder();

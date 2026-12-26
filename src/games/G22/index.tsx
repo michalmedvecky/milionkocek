@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { random, type Game, type Options, type Run } from "../../core/rules";
+import { playerNumber, random, type Game, type Options, type Run } from "../../core/rules";
 import { shades, symbols } from "../../shared/arena";
 const xy = z.tuple([z.number(), z.number()]);
 const schema = z.strictObject({
@@ -65,9 +65,9 @@ export function fire(s: Run, a: number, power: number) {
   do {
     d.turn = (d.turn + 1) % d.pos.length;
     next.steps++;
-  } while (!d.results[d.turn] && next.steps < 12 * d.pos.length);
+  } while (!d.results[d.turn] && next.steps < (s.event?.quick ? 6 : 12) * d.pos.length);
   d.moved = false;
-  if (next.steps >= 12 * d.pos.length || d.results.filter(Boolean).length <= 1) {
+  if (next.steps >= (s.event?.quick ? 6 : 12) * d.pos.length || d.results.filter(Boolean).length <= 1) {
     const best = Math.max(...d.results);
     next.end =
       d.results.filter((x) => x === best).length > 1
@@ -130,7 +130,8 @@ function Board({ run, t, paused, change }: Options) {
   return (
     <>
       <p>
-        {symbols[d.turn]} · {d.results.join(" – ")} · {Math.floor(run.steps / d.pos.length) + 1}/12
+        {run.event && t("Hráč ", "Player ") + playerNumber(run, d.turn)} {symbols[d.turn]} ·{" "}
+        {d.results.join(" – ")} · {Math.floor(run.steps / d.pos.length) + 1}/{run.event?.quick ? 6 : 12}
       </p>
       <svg
         role="img"

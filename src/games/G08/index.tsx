@@ -1,7 +1,7 @@
 import { Stamp } from "../../shared/ink";
 import { useEffect } from "react";
 import { z } from "zod";
-import { random, type Options, type Game, type Run } from "../../core/rules";
+import { playerNumber, random, type Options, type Game, type Run } from "../../core/rules";
 import { useLive } from "../../shared/live";
 const nums = z.array(z.int().min(-2).max(10000000)).max(5);
 const schema = z.strictObject({
@@ -22,7 +22,7 @@ export function tap(d: Reaction, i: number) {
 export function step(s: Run, d: Reaction) {
   if (d.rest) {
     if (--d.rest) return;
-    if (d.round === 5) {
+    if (d.round === (s.event?.quick ? 3 : 5)) {
       if (s.players === 1) {
         const sorted = [...d.history].sort((a, b) => a - b),
           mid = Math.floor(sorted.length / 2);
@@ -77,7 +77,7 @@ function Board(o: Options) {
   return (
     <>
       <p>
-        {o.t("Kolo", "Round")} {d.round}/5 · {d.points.join(" – ")}
+        {o.t("Kolo", "Round")} {d.round}/{o.run.event?.quick ? 3 : 5} · {d.points.join(" – ")}
       </p>
       <div className="reaction" style={{ gridTemplateColumns: o.run.players > 2 ? "1fr 1fr" : "1fr" }}>
         {d.times.map((v, i) => (
@@ -90,8 +90,10 @@ function Board(o: Options) {
             }}
           >
             <span>
-              {["●", "▲", "■", "◆"][i]} {keys[i].slice(-1)} ·{" "}
-              {v === -2 ? o.t("Brzy", "Early") : v >= 0 ? `${v} ms` : d.points[i]}
+              {o.run.event
+                ? (o.run.event.team ? o.t("Tým ", "Team ") : o.t("Hráč ", "Player ")) + playerNumber(o.run, i)
+                : ["●", "▲", "■", "◆"][i]}{" "}
+              {keys[i].slice(-1)} · {v === -2 ? o.t("Brzy", "Early") : v >= 0 ? `${v} ms` : d.points[i]}
             </span>
           </button>
         ))}

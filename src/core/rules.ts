@@ -6,12 +6,17 @@ export type Run = {
   players: number;
   level: number;
   seed: number;
+  // Only live tournament games carry this. Profiles store the cup between events.
+  event?: { quick: boolean; seats: number[]; team: boolean; decider: boolean };
   score: number;
   end?: "saved" | "win" | "loss" | "done" | "draw";
   winner?: string;
   steps: number;
   data: unknown;
 };
+export function playerNumber(run: Run, seat: number) {
+  return (run.event?.seats[seat] ?? seat) + 1;
+}
 export function random(s: { seed: number }, n: number) {
   s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
   return Math.floor((s.seed / 4294967296) * n);

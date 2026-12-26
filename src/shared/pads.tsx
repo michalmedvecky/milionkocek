@@ -5,7 +5,17 @@ export function usePads() {
   const ref = useRef<Control[]>(Array.from({ length: 4 }, () => ({ x: 0, y: 0, dash: false })));
   return ref.current;
 }
-export function Pads({ players, pads, paused }: { players: number; pads: Control[]; paused: boolean }) {
+export function Pads({
+  players,
+  event,
+  pads,
+  paused,
+}: {
+  players: number;
+  event?: import("../core/rules").Run["event"];
+  pads: Control[];
+  paused: boolean;
+}) {
   const active = useRef(new Map<number, { x: number; y: number; button: HTMLButtonElement }>());
   useEffect(() => {
     for (const { button } of active.current.values()) button.removeAttribute("data-drag");
@@ -79,7 +89,7 @@ export function Pads({ players, pads, paused }: { players: number; pads: Control
           }}
         >
           <span>
-            {symbols[i]} {i + 1}
+            {symbols[i]} {(event?.seats[event.team ? i % 2 : i] ?? i) + 1}
           </span>
         </button>
       ))}

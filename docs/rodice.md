@@ -14,6 +14,16 @@ Hostovi po zavření nebo obnovení stránky postup zmizí. Pro uložení klepn�
 
 Vlevo nahoře ve hře je **Pauza**. Z ní se můžete kdykoli vrátit domů. Po návratu do aplikace potvrďte pokračování. U akčních her následuje krátký odpočet. Při turnaji začne přerušená disciplína od začátku. Záhada v muzeu využívá tajné role, které po ukončení hry zmizí.
 
+## Rodinný turnaj
+
+1. V knihovně klepněte na pohár a vyberte 2 až 4 hráče. Ve čtyřech můžete zaškrtnout **Dva týmy po dvou**. Týmy spolu zůstanou v přetahování i ve fotbale, jen si vymění strany.
+2. Vyberte 3, 5 nebo 7 různých her. Když je dostupných méně než tři, nabídka se zkrátí. Klepněte na **Vylosovat** nebo vybírejte ručně. Šipkami upravíte pořadí, křížkem uvolníte místo pro jinou hru.
+3. Na cestu zkuste **Krátké disciplíny**. Místo šesti jamek hrajete jednu, v závodech jedete jediný okruh a v Piškvorkách stačí tři značky v řadě. Čtyři v řadě a Tichá flotila zůstávají celé. Před startem zkontrolujte, kdo začíná nebo která značka patří komu.
+4. Ve dvou dostanete za umístění 3 a 1 bod, ve třech 5, 3 a 1, ve čtyřech 7, 5, 3 a 1. Dva týmy bodují jako dvojice. Při shodě se body dělí rovným dílem. Třeba za dvě první místa ve čtyřech dostane každý 6 bodů.
+5. Při shodě na prvním místě vyberte **Rozdělit pohár** nebo **Reakční rozstřel**. V něm hrají jen ti, kdo se dělí o vedení, za každý tým jeden zástupce. Po třech signálech získá pohár hráč s nejvíce zásahy. Při další shodě si vítězové pohár rozdělí. Pokud je Bleskový signál skrytý, rozstřel se nenabídne.
+
+V profilu se po každé dokončené disciplíně uloží body i sestava. Po návratu klepněte na pohár. Přerušená hra začne za stejných podmínek. **Odveta** ponechá hry ve stejném pořadí, vynuluje skóre a posune začínajícího hráče.
+
 ## Přidání na plochu iPhonu
 
 Aktuální náhled na Macu slouží k místnímu testování. Pro telefon musí být sestavení dostupné na zabezpečené adrese HTTPS. Odkaz s adresou localhost na iPhonu míří na samotný iPhone.

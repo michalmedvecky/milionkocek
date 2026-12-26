@@ -54,7 +54,7 @@ export function move(s: Run, d: Islands) {
   const scores = d.p.map((_, i) => d.map.filter((k) => k === i).length);
   s.score = scores[0];
   s.steps++;
-  if (d.frame >= 5400) {
+  if (d.frame >= (s.event?.quick ? 2700 : 5400)) {
     const best = Math.max(...scores);
     s.end = scores.filter((v) => v === best).length > 1 ? "draw" : s.score === best ? "win" : "done";
     s.winner = scores.join(" – ");
@@ -74,7 +74,7 @@ function Board(o: Options) {
   return (
     <>
       <p>
-        {Math.ceil(90 - a.frame / 60)} s ·{" "}
+        {Math.ceil((o.run.event?.quick ? 45 : 90) - a.frame / 60)} s ·{" "}
         {a.p
           .map((_, i) => `${symbols[i] + Math.round(a.map.filter((v) => v === i).length / 7.68)}%`)
           .join(" ")}

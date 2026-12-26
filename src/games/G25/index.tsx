@@ -45,7 +45,7 @@ export function step(s: Run, d: Race, road: number[][], input: Wheel[]) {
     if (Math.hypot(v.x - x, v.y - y) < 17) {
       v.gate++;
       v.idle = 0;
-      if (v.gate === size * 3) {
+      if (v.gate === size * (s.event?.quick ? 1 : 3)) {
         v.time = d.frame;
         d.results[i] = 100000 - v.time;
       }
@@ -63,6 +63,7 @@ export function step(s: Run, d: Race, road: number[][], input: Wheel[]) {
 }
 function Board(o: Options) {
   const input = useRef(Array.from({ length: 4 }, () => ({ l: false, r: false })));
+  const laps = o.run.event?.quick ? 1 : 3;
   const road = track(o.run.level),
     { d } = useLive<Race>(o, (s, d) => step(s, d, road, input.current));
   useEffect(() => {
@@ -89,8 +90,10 @@ function Board(o: Options) {
   return (
     <>
       <p>
-        {d.cars.map((c, i) => `${symbols[i]} ${Math.min(3, 1 + Math.floor(c.gate / size))}/3`).join(" · ")} ·{" "}
-        {(d.frame / 60).toFixed(1)} s
+        {d.cars
+          .map((c, i) => `${symbols[i]} ${Math.min(laps, 1 + Math.floor(c.gate / size))}/${laps}`)
+          .join(" · ")}{" "}
+        · {(d.frame / 60).toFixed(1)} s
       </p>
       <svg role="img" aria-label={o.t("Trať", "Track")} className="arena" viewBox="0 0 320 240">
         <polygon

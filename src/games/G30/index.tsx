@@ -32,7 +32,10 @@ export function move(s: Run, d: Ring, pads: Control[]) {
     else d.results[i]++;
   });
   s.score = Math.floor(d.frame / 60);
-  if (d.frame >= 3600 || d.p.filter((v) => !v.out).length <= Number(s.players > 1)) {
+  if (
+    d.frame >= (s.event?.quick ? 1800 : 3600) ||
+    d.p.filter((v) => !v.out).length <= Number(s.players > 1)
+  ) {
     s.end = "done";
     s.winner = d.results.map((n) => `${(n / 60).toFixed(1)} s`).join(" / ");
   }
@@ -46,7 +49,7 @@ function Board(o: Options) {
       <p>
         {d.frame < 120
           ? o.t("Pusť před ramenem pro skok", "Release before the bar to jump")
-          : `${Math.floor(d.frame / 60)} / 60 s`}
+          : `${Math.floor(d.frame / 60)} / ${o.run.event?.quick ? 30 : 60} s`}
       </p>
       <svg role="img" aria-label={o.t("Plošina", "Stage")} className="tankmap" viewBox="-145 -145 290 290">
         {Array.from({ length: 8 }, (_, i) => (
@@ -90,7 +93,7 @@ function Board(o: Options) {
             ),
         )}
       </svg>
-      <Pads players={o.run.players} pads={pads} paused={o.paused} />
+      <Pads players={o.run.players} event={o.run.event} pads={pads} paused={o.paused} />
       <button
         onPointerDown={() => {
           pads[0].dash = true;

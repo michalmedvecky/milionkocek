@@ -26,8 +26,8 @@ export function step(s: Run, d: Rope) {
     if (d.pull) d.results[Number(d.pull > 0)]++;
     s.score = d.results[0];
     s.steps++;
-    if (d.results.includes(2)) {
-      s.end = "done";
+    if (s.event?.quick || d.results.includes(2)) {
+      s.end = d.results[0] === d.results[1] ? "draw" : "done";
       s.winner = d.results.join(" – ");
     }
     d.frame = 0;
@@ -108,7 +108,11 @@ function Board(o: Options) {
           </button>
         ))}
       </div>
-      <small>{o.t("První tým se dvěma body vítězí.", "First side to two wins.")}</small>
+      <small>
+        {o.run.event?.quick
+          ? o.t("Jedno kolo na 15 sekund.", "One 15-second round.")
+          : o.t("První tým se dvěma body vítězí.", "First side to two wins.")}
+      </small>
     </>
   );
 }

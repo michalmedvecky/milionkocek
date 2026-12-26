@@ -70,7 +70,7 @@ export function step(s: Run, d: Ice) {
       d.score[scorer]++;
       s.score = d.score[0];
       s.steps++;
-      if (d.score[scorer] === 5) {
+      if (d.score[scorer] === (s.event?.quick ? 2 : 5)) {
         s.end = scorer === 0 ? "win" : s.players === 1 ? "loss" : "done";
         s.winner = d.score.join(" – ");
       }
@@ -137,7 +137,8 @@ function Board(o: Options) {
   return (
     <>
       <p>
-        {o.t("První do pěti", "First to five")} · {d.score.join(" – ")}
+        {o.run.event?.quick ? o.t("První do dvou", "First to two") : o.t("První do pěti", "First to five")} ·{" "}
+        {d.score.join(" – ")}
       </p>
       <svg
         role="img"

@@ -66,7 +66,7 @@ export function advance(s: Run, d: Field) {
     if (!live.length) s.end = "done";
     return;
   }
-  if (live.length <= 1 || d.frame >= 5400) {
+  if (live.length <= 1 || d.frame >= (s.event?.quick ? 2700 : 5400)) {
     const best = Math.max(...live.map((v) => v.n)),
       winners = live.filter((v) => v.n === best);
     s.end = winners.length === 1 ? (winners[0].i === 0 ? "win" : "done") : "draw";
@@ -88,7 +88,7 @@ function Board(o: Options) {
     <>
       <p>
         {d.snakes.map((v, i) => `${symbols[i]} ${v.alive ? v.body.length : "×"}`).join(" · ")}{" "}
-        {d.snakes.length > 1 && `${Math.ceil(90 - d.frame / 60)} s`}
+        {d.snakes.length > 1 && `${Math.ceil((o.run.event?.quick ? 45 : 90) - d.frame / 60)} s`}
       </p>
       <svg role="img" aria-label={o.t("Louka", "Meadow")} className="arena" viewBox="0 0 320 240" {...swipe}>
         <Stamp name="snack" size={19} x={(d.food % 32) * 10 + 5} y={Math.floor(d.food / 32) * 10 + 5} />

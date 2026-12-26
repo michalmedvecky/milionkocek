@@ -1,7 +1,7 @@
 import { Ink } from "../../shared/ink";
 import { useEffect } from "react";
 import { z } from "zod";
-import { shuffle, type Options, type Game, type Run } from "../../core/rules";
+import { playerNumber, shuffle, type Options, type Game, type Run } from "../../core/rules";
 import { Grid } from "../../shared/grid";
 const schema = z.strictObject({
   deck: z.array(z.int().min(0).max(14)).max(30),
@@ -137,7 +137,7 @@ function Board({ run, t, paused, change }: Options) {
       <p>
         {run.players === 1
           ? `${t("Pokusy", "Attempts")} ${run.steps}`
-          : `${t("Na tahu hráč ", "Player ") + (d.turn + 1)} · ${d.points.join(" – ")}`}
+          : `${t("Na tahu hráč ", "Player ") + playerNumber(run, d.turn)} · ${d.points.join(" – ")}`}
       </p>
       <Grid
         n={[4, 5, 6][run.mode]}

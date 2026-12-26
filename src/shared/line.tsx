@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { ZoomIn } from "lucide-react";
 import { chooseMove } from "./lineBot";
-import type { Run, Options, Text } from "../core/rules";
+import { playerNumber, type Run, type Options, type Text } from "../core/rules";
 import { Grid } from "./grid";
 export type Lines = { cells: number[]; turn: number; results: number[]; line: number[]; moves?: number[] };
 function dims(s: Run) {
@@ -197,7 +197,7 @@ export function LineBoard({ run, t, paused, change }: Options) {
           ? t("Soupeř přemýšlí", "Bot is thinking")
           : run.players === 1
             ? t("Tvůj tah", "Your move")
-            : t("Hráč ", "Player ") + d.turn}
+            : t("Hráč ", "Player ") + playerNumber(run, d.turn - 1)}
         <span>
           {t("Tah", "Move")} {run.steps + 1}
         </span>

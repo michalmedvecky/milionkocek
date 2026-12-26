@@ -6,6 +6,12 @@ Rodinná webová aplikace vytvořená s pomocí AI. Tlačítko **Přeji si…** 
 
 [Obálky a hrací plochy všech 58 her](docs/herna.html) · [Obrázkový katalog](docs/obalky.webp) · [Jak se hraje ve 13–15 letech](docs/hratelnost.md) · [Úpravy a ovládání jednotlivých her](docs/iphone.md) · [Návod pro rodiče](docs/rodice.md) · [Stav 58 her](docs/matice.md) · [Otevřené body a výsledky](PROGRESS.md) · [Snímek telefonu](docs/screens/home-390.png) · [Snímek větší obrazovky](docs/screens/home-1366.png)
 
+## Rodinný turnaj na jednom telefonu
+
+V knihovně klepněte na pohár. Pro rychlou hru ve dvou zkuste **Krátké disciplíny** a vyberte Piškvorky, Čtyři v řadě a Bleskový signál. Při shodě můžete pohár sdílet nebo rozhodnout třemi reakcemi. **Odveta** zachová výběr her a vystřídá prvního hráče.
+
+[Pravidla turnaje](docs/rodice.md#rodinný-turnaj) · [Výběr her](docs/screens/turnaj-vyber.png) · [Tabulka a další hra](docs/screens/turnaj-body.png)
+
 ## Docker a Kubernetes
 
 Po každém pushi do `main` [GitHub Actions](https://github.com/michalmedvecky/milionkocek/actions/workflows/publish-image.yml) sestaví a po úspěšných testech publikují image pro AMD64 i ARM64 do `ghcr.io/michalmedvecky/milionkocek`. [Návod pro Kubernetes a iPhone](k8s/README.md) popisuje výběr verze, nasazení přes Kustomize a přístup z telefonu přes HTTPS.
