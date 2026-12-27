@@ -142,7 +142,9 @@ function Board({ run, t, paused, change }: Options) {
           e.currentTarget.setPointerCapture(e.pointerId);
           drag(e);
         }}
-        onPointerMove={drag}
+        onPointerMove={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) drag(e);
+        }}
       >
         {walls(run.level).map(([x, y, w, h], i) => (
           <g key={i} transform={`translate(${x} ${y})`}>
@@ -196,6 +198,17 @@ function Board({ run, t, paused, change }: Options) {
           step=".01"
           value={angle}
           onChange={(e) => aim(+e.target.value)}
+        />
+      </label>
+      <label>
+        {t("Síla", "Power")}
+        <input
+          type="range"
+          min={20}
+          max={100}
+          disabled={bot}
+          value={power}
+          onChange={(e) => set(+e.target.value)}
         />
       </label>
       <div className="choices">

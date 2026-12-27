@@ -108,13 +108,19 @@ function Board(o: Options) {
           start.current = [e.clientX, e.clientY];
         }}
         onPointerMove={(e) => {
-          if (e.isPrimary && e.buttons) {
+          if (e.isPrimary && e.currentTarget.hasPointerCapture(e.pointerId)) {
             const dx = e.clientX - start.current[0],
               dy = e.clientY - start.current[1],
               n = Math.hypot(dx, dy);
             if (n > 38) start.current = [e.clientX - (38 * dx) / n, e.clientY - (38 * dy) / n];
             vector.current = n < 3 ? [0, 0] : [dx / 15, dy / 15];
           }
+        }}
+        onPointerUp={(e) => {
+          if (e.isPrimary) vector.current = [0, 0];
+        }}
+        onPointerCancel={(e) => {
+          if (e.isPrimary) vector.current = [0, 0];
         }}
         onLostPointerCapture={(e) => {
           if (e.isPrimary) vector.current = [0, 0];
@@ -151,6 +157,15 @@ function Board(o: Options) {
         ))}
         <circle cx={d.p[0].x} cy={d.p[0].y} r={d.p[0].r} stroke="#fff1cd" strokeWidth={2} fill="none" />
         <Stamp name="hungry" x={d.p[0].x} y={d.p[0].y} size={d.p[0].r * 2.15} />
+        {Math.hypot(...vector.current) > 0 && (
+          <path
+            transform={`translate(${d.p[0].x} ${d.p[0].y}) rotate(${(Math.atan2(vector.current[1], vector.current[0]) * 180) / Math.PI}) translate(${d.p[0].r + 2} 0)`}
+            d="M0 -7L12 0L0 7Z"
+            stroke="#142344"
+            strokeWidth="2"
+            fill="#ffdf74"
+          />
+        )}
       </svg>
       <small>
         {o.t("Táhni ve směru pohybu nebo použij WASD.", "Drag in the direction of travel or use WASD.")}

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { z } from "zod";
 import type { Options, Run, Game } from "../../core/rules";
 import { useLive } from "../../shared/live";
@@ -40,6 +40,7 @@ export function stop(d: Tower, s: Run) {
   d.sign = 1;
 }
 function Board(o: Options) {
+  const last = useRef(-Infinity);
   const { d, s, act } = useLive<Tower>(o, step);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -56,13 +57,18 @@ function Board(o: Options) {
   return (
     <>
       <p>
-        {o.t("Patro", "Floor")} {s.steps} · {s.score} {d.perfect ? "★" : ""}
+        {o.t("Patro", "Floor")} {s.steps} · {s.score} ·{" "}
+        {Math.round(100 * Math.max(0, 1 - Math.abs(d.off) / block[s.steps % 2 ? "h" : "w"]))}%{" "}
+        {d.perfect ? "★" : ""}
       </p>
       <button
         className="tower"
         aria-label={o.t("Položit", "Drop")}
         onPointerDown={(e) => {
-          if (e.isPrimary) act(stop);
+          if (e.isPrimary && e.timeStamp - last.current > 140) {
+            last.current = e.timeStamp;
+            act(stop);
+          }
         }}
         onClick={(e) => {
           if (!e.detail) act(stop);

@@ -12,6 +12,7 @@ const schema = z.strictObject({
   distance: z.number().nonnegative(),
   jump: z.int().nonnegative(),
   duck: z.int().nonnegative(),
+  pending: z.enum(["duck", "jump"]).optional(),
   letters: z.int().nonnegative(),
 });
 export type Road = z.infer<typeof schema>;
@@ -25,6 +26,10 @@ export function step(s: Run, d: Road) {
   d.distance += Math.min(14, [6, 8, 10][s.mode] + Math.floor(d.distance / 100) * 0.7) / 60;
   d.jump = Math.max(0, d.jump - 1);
   d.duck = Math.max(0, d.duck - 1);
+  if (!d.jump && !d.duck && d.pending) {
+    d[d.pending] = d.pending === "jump" ? 46 : 45;
+    delete d.pending;
+  }
   const obstacle = d.rows[0];
   if (obstacle.at <= d.distance) {
     if (d.lane === obstacle.safe) d.letters++;
@@ -45,7 +50,7 @@ function Board(o: Options) {
       else if (!v.duck && !v.jump) {
         if (i === 1) v.jump = 46;
         else v.duck = 45;
-      }
+      } else if (v.duck + v.jump <= 7) v.pending = i === 1 ? "jump" : "duck";
     });
   }
   useEffect(() => {

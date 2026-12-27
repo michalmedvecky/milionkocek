@@ -107,7 +107,7 @@ export function Escape({ run: s, t, change }: Options) {
   const point = (i: number) => [(i % n) * 40 + 20, Math.floor(i / n) * 40 + 20];
   function tap(k: number) {
     const obstacle = blocked(map, d, k);
-    if (!paper && selected !== k) {
+    if ((!paper || n >= 10) && selected !== k) {
       select(k);
       set(s.mode === 0 ? obstacle : undefined);
       return;
@@ -156,6 +156,7 @@ export function Escape({ run: s, t, change }: Options) {
               // biome-ignore lint/a11y/useSemanticElements: SVG groups support keyboard actions, native buttons cannot wrap paths here.
               <g
                 role="button"
+                aria-pressed={selected === k}
                 aria-label={t("Díl ", "Piece ") + (k + 1)}
                 tabIndex={0}
                 key={k}
@@ -276,17 +277,31 @@ export function Escape({ run: s, t, change }: Options) {
         <button aria-label={t("Přiblížit", "Zoom in")} disabled={zoom === 3} onClick={() => scale(zoom + 1)}>
           <ZoomIn />
         </button>
-        {!paper && (
-          <button disabled={selected < 0} onClick={() => tap(selected)}>
-            {t("Vyjet", "Drive")}
-          </button>
+        {(!paper || n >= 10) && (
+          <>
+            <button
+              aria-label={t("Zrušit výběr", "Clear selection")}
+              disabled={selected < 0}
+              onClick={() => {
+                select(-1);
+                set(undefined);
+              }}
+            >
+              ×
+            </button>
+            <button disabled={selected < 0} onClick={() => tap(selected)}>
+              {paper ? t("Vytáhnout", "Pull") : t("Vyjet", "Drive")}
+            </button>
+          </>
         )}
       </div>
       <small aria-live="polite">
         {mark !== undefined
           ? t("Cesta je zablokovaná.", "Path blocked.")
           : paper
-            ? t("Klepni na volnou stuhu.", "Tap a free ribbon.")
+            ? n >= 10
+              ? t("Vyber stuhu a klepnutím potvrď.", "Select a ribbon and tap again.")
+              : t("Klepni na volnou stuhu.", "Tap a free ribbon.")
             : t("Vyber vůz a klepnutím potvrď.", "Select a car and tap again.")}
       </small>
     </>

@@ -7,6 +7,8 @@ import { Arrows, ahead, shades, starts, symbols } from "../../shared/arena";
 const pawn = z.strictObject({
   pos: z.int().min(0).max(767),
   dir: z.int().min(0).max(3),
+  next: z.int().min(0).max(3).optional(),
+  queued: z.int().min(0).max(3).optional(),
   trail: z.array(z.int().min(0).max(767)).max(768),
 });
 const schema = z.strictObject({
@@ -27,8 +29,25 @@ export function enclose(map: number[], i: number, trail: number[]) {
     }
   return map.flatMap((v, k) => (!outside.has(k) && v !== i ? [k] : []));
 }
+export function steer(p: Islands["p"][number], n: number, abs = false) {
+  const cur = p.next ?? p.dir,
+    dir = abs ? n : (cur + n + 4) % 4;
+  if (
+    dir === cur ||
+    p.queued !== undefined ||
+    (dir % 2 === cur % 2 && (p.trail.length > 0 || p.next !== undefined))
+  )
+    return;
+  if (p.next === undefined) p.next = dir;
+  else p.queued = dir;
+}
 export function move(s: Run, d: Islands) {
   for (const [i, p] of d.p.entries()) {
+    if (p.next !== undefined) {
+      p.dir = p.next;
+      p.next = p.queued;
+      delete p.queued;
+    }
     if (i >= s.players) {
       if (p.trail.length && p.trail.length % 5 === 0) p.dir = (p.dir + 1) % 4;
       else if (!p.trail.length && p.pos === starts[i]) p.dir = i % 2 ? 2 : 0;
@@ -42,6 +61,7 @@ export function move(s: Run, d: Islands) {
   for (const [i, p] of d.p.entries()) {
     if (cut[i]) {
       p.pos = starts[i];
+      delete p.next;
       p.trail = [];
       continue;
     }
@@ -68,7 +88,7 @@ function Board(o: Options) {
   const swipe = useSwipe((dir) => {
     if (o.run.players === 1)
       live.act((d) => {
-        d.p[0].dir = dir;
+        steer(d.p[0], dir, true);
       });
   });
   return (
@@ -132,7 +152,7 @@ function Board(o: Options) {
               d="M-8 -8 12 0 -8 8 -4 0Z"
               stroke="#fff"
               strokeWidth="1.5"
-              transform={`translate(${(p.pos % 32) * 10 + 5} ${Math.floor(p.pos / 32) * 10 + 5}) rotate(${p.dir * 90})`}
+              transform={`translate(${(p.pos % 32) * 10 + 5} ${Math.floor(p.pos / 32) * 10 + 5}) rotate(${(p.next ?? p.dir) * 90})`}
             />
           </g>
         ))}
@@ -143,7 +163,7 @@ function Board(o: Options) {
         turn={(i, n, abs) =>
           live.act((a) => {
             const p = a.p[i];
-            p.dir = abs ? n : (p.dir + n + 4) % 4;
+            steer(p, n, abs);
           })
         }
       />

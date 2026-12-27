@@ -118,9 +118,9 @@ function Board(o: Options) {
     };
   }, [o.paused]);
   function drag(e: React.PointerEvent<SVGSVGElement>, start = false) {
-    const r = e.currentTarget.getBoundingClientRect(),
-      x = ((e.clientX - r.left) * 300) / r.width,
-      y = ((e.clientY - r.top) * 480) / r.height;
+    const matrix = e.currentTarget.getScreenCTM();
+    if (!matrix) return;
+    const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
     if (start) {
       const i = y < 240 ? 1 : 0;
       if (i >= o.run.players || [...active.current.values()].includes(i)) return;
@@ -130,8 +130,8 @@ function Board(o: Options) {
     const i = active.current.get(e.pointerId);
     if (i !== undefined)
       act((d) => {
-        d.p[i].tx = x;
-        d.p[i].ty = y + (e.pointerType === "touch" ? (i ? 18 : -18) : 0);
+        d.p[i].tx = limit(x, 23, 277);
+        d.p[i].ty = limit(y + (e.pointerType === "touch" ? (i ? 30 : -30) : 0), i ? 23 : 265, i ? 215 : 457);
       });
   }
   return (
@@ -147,6 +147,16 @@ function Board(o: Options) {
         viewBox="0 0 300 480"
         onPointerDown={(e) => drag(e, true)}
         onPointerMove={(e) => drag(e)}
+        onPointerCancel={(e) => {
+          const i = active.current.get(e.pointerId);
+          active.current.delete(e.pointerId);
+          if (i !== undefined)
+            act((d) => {
+              const p = d.p[i];
+              p.tx = p.x;
+              p.ty = p.y;
+            });
+        }}
         onLostPointerCapture={(e) => active.current.delete(e.pointerId)}
       >
         <path d="M0 240H300M90 0H210M90 480H210" stroke="#d94329" strokeWidth="6" />

@@ -83,7 +83,7 @@ export function step(s: Run, d: Song, sound = false) {
 }
 const keys = ["D", "F", "J", "K"];
 function Board(o: Options) {
-  const feedback = useRef<{ lane: number; until: number; message: string } | undefined>(undefined);
+  const feedback = useRef<Record<number, { until: number; message: string }>>({});
   const { d, act, s } = useLive<Song>(o, (s, d) => step(s, d, o.song));
   const fingers = useRef(new Map<number, number>());
   const held = useRef(new Set<number>());
@@ -104,13 +104,18 @@ function Board(o: Options) {
               : Math.abs(delta) <= 70
                 ? "+100"
                 : "+50";
-        feedback.current = {
-          lane: i,
+        feedback.current[i] = {
           until: v.ms + 420,
           message: note?.length && Math.abs(delta) <= 150 ? o.t("Drž", "Hold") : message,
         };
       }
+      const hold = !down && v.notes.find((n) => n.lane === i && n.held);
       press(v, s, i, down);
+      if (hold)
+        feedback.current[i] = {
+          until: v.ms + 420,
+          message: hold.hit < 0 ? o.t("Drž déle", "Too short") : `+${hold.hit}`,
+        };
       if (down && o.effects) tone(i * 3, 0.025);
     });
   }
@@ -168,9 +173,7 @@ function Board(o: Options) {
                   </svg>
                 </span>
               ))}
-            {feedback.current?.lane === i && feedback.current.until > d.ms && (
-              <em>{feedback.current.message}</em>
-            )}
+            {feedback.current[i]?.until > d.ms && <em>{feedback.current[i].message}</em>}
             <b>{k}</b>
           </button>
         ))}

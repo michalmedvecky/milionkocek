@@ -69,12 +69,18 @@ function Board({ run, t, paused, change }: Options) {
           set(dir(e));
         }}
         onPointerMove={(e) => {
-          if (e.isPrimary && e.buttons) set(dir(e));
+          if (e.isPrimary && e.currentTarget.hasPointerCapture(e.pointerId)) set(dir(e));
         }}
         onPointerUp={(e) => {
-          if (!e.isPrimary) return;
+          if (!e.isPrimary || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
           const b = e.currentTarget.getBoundingClientRect();
-          if (e.clientY > b.bottom + 8 || e.clientX < b.left - 12 || e.clientX > b.right + 12) return;
+          if (
+            e.clientY < b.top - 8 ||
+            e.clientY > b.bottom + 8 ||
+            e.clientX < b.left - 12 ||
+            e.clientX > b.right + 12
+          )
+            return;
           shot(dir(e));
         }}
       >
@@ -106,11 +112,11 @@ function Board({ run, t, paused, change }: Options) {
         <Pearl x={160} y={464} v={d.next} />
       </svg>
       <div className="choices">
-        <button aria-label={t("Vlevo", "Left")} onClick={() => set(clamp(angle - 0.08))}>
+        <button aria-label={t("Vlevo", "Left")} onClick={() => set(clamp(angle - 0.035))}>
           <ArrowLeft />
         </button>
         <button onClick={() => shot(angle)}>{t("Vystřelit", "Fire")}</button>
-        <button aria-label={t("Vpravo", "Right")} onClick={() => set(clamp(angle + 0.08))}>
+        <button aria-label={t("Vpravo", "Right")} onClick={() => set(clamp(angle + 0.035))}>
           <ArrowRight />
         </button>
         <button

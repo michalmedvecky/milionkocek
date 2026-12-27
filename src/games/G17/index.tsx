@@ -74,7 +74,8 @@ function Board(o: Options) {
   return (
     <>
       <p>
-        {Math.floor((d.frame / (pattern.length * rate)) * 100)} % · {o.t("Nejvíc", "Best")} {s.score} %
+        {Math.floor((d.frame / (pattern.length * rate)) * 100)} % · {o.t("Nejvíc", "Best")} {s.score} % ·{" "}
+        {o.t("Pokus", "Try")} {d.attempts + 1}
       </p>
       <button
         className="beat"
@@ -94,6 +95,15 @@ function Board(o: Options) {
             if (x < -55 || x > 415) return null;
             return (
               <g key={i} transform={`translate(${x} 254)`}>
+                {s.mode !== 2 && i > 0 && i % 12 === 0 && (
+                  <path
+                    transform="translate(-52 0)"
+                    d="M0 0V-100L27 -91L0 -82"
+                    fill="#efb73b"
+                    stroke="#1b3148"
+                    strokeWidth="3"
+                  />
+                )}
                 {v === "1" && ready && (
                   <path d="M-10 -52L0 -41L11 -52" stroke="#fff1cd" strokeWidth={5} fill="none" />
                 )}

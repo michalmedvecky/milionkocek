@@ -702,3 +702,16 @@
   outline: 4px solid #ffdb68;
   transform: translateY(-8px);
 }
+
+.session[data-game="G22"] .playfield > label {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  width: min(250px, 100%);
+  align-items: center;
+  padding-block: 0;
+}
+.session[data-game="G22"] .playfield > label input {
+  width: 100%;
+  margin: 0;
+  height: 44px;
+}

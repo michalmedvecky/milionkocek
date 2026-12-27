@@ -29,9 +29,9 @@ export function step(s: Run, d: Reaction) {
         const median = sorted.length
           ? Math.round((sorted[mid] + sorted[Math.floor((sorted.length - 1) / 2)]) / 2)
           : 0;
-        s.winner = median ? `${median} ms` : "—";
-        s.score = median ? Math.max(1, 10000 - median) : 0;
-        s.end = median ? "done" : "loss";
+        s.winner = sorted.length ? `${median} ms` : "—";
+        s.score = sorted.length ? Math.max(1, 10000 - median) : 0;
+        s.end = sorted.length ? "done" : "loss";
       } else {
         s.winner = d.points.join(" – ");
         s.score = Math.max(...d.points);
@@ -83,7 +83,10 @@ function Board(o: Options) {
         {d.times.map((v, i) => (
           <button
             key={i}
-            style={{ backgroundColor: ["#99c9c1", "#ea9a89", "#c1cf82", "#f6ca72"][i] }}
+            style={{
+              boxShadow: v === -1 ? undefined : `inset 0 0 0 6px ${v === -2 ? "#a82d22" : "#17544c"}`,
+              backgroundColor: ["#99c9c1", "#ea9a89", "#c1cf82", "#f6ca72"][i],
+            }}
             onPointerDown={() => act((d) => tap(d, i))}
             onClick={(e) => {
               if (!e.detail) act((d) => tap(d, i));

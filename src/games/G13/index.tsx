@@ -103,7 +103,7 @@ function Board({ run, t, change }: Options) {
       </div>
       <p>
         {detail < 0
-          ? t("Rezerva", "Reserve")
+          ? `${t("Rezerva", "Reserve")} · ${(run.mode === 2 ? 3 : 5) - d.held.length} ${t("volných", "free")}`
           : `${t("Pod šroubem", "Underneath")} · ${["–", "+", "−", "×", "▲", "◆", "●"][d.stacks[detail].at(-2) ?? 0]}`}
       </p>
       <div className="choices">
@@ -125,7 +125,15 @@ function Board({ run, t, change }: Options) {
         <Undo2 />
         {t("Krok zpět", "Undo")}
       </button>
-      <small>{t("Vybírej šrouby se znakem na krabičce.", "Pick screws with the symbol on the box.")}</small>
+      <small>
+        {detail < 0
+          ? t("Podrž šroub a uvidíš, co je pod ním.", "Hold a screw to peek underneath.")
+          : d.stacks[detail].at(-1) === d.order[0]
+            ? t("Do krabičky", "Into the box")
+            : d.held.length === (run.mode === 2 ? 3 : 5)
+              ? t("Rezerva je plná", "Reserve full")
+              : t("Do rezervy", "Into reserve")}
+      </small>
     </>
   );
 }

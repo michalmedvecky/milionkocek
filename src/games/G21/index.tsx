@@ -103,15 +103,17 @@ function Board(o: Options) {
             }}
           >
             <span>
-              {i % 2 ? "→" : "←"} {symbols[i]} {keys[i]}
+              {d.frame - d.last[i] < 9 ? "✓" : i % 2 ? "→" : "←"} {symbols[i]} {keys[i]}
             </span>
           </button>
         ))}
       </div>
       <small>
-        {o.run.event?.quick
-          ? o.t("Jedno kolo na 15 sekund.", "One 15-second round.")
-          : o.t("První tým se dvěma body vítězí.", "First side to two wins.")}
+        {o.run.mode === 2
+          ? o.t("Táhni při zlatém záblesku.", "Pull on the golden flash.")
+          : o.run.event?.quick
+            ? o.t("Jedno kolo na 15 sekund.", "One 15-second round.")
+            : o.t("První tým se dvěma body vítězí.", "First side to two wins.")}
       </small>
     </>
   );

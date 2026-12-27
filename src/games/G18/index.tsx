@@ -8,6 +8,7 @@ const direction = z.int().min(0).max(3);
 const snake = z.strictObject({
   dir: direction,
   next: direction,
+  queued: direction.optional(),
   alive: z.boolean(),
   body: z.array(z.int().min(0).max(767)).min(1).max(768),
 });
@@ -19,8 +20,10 @@ const schema = z.strictObject({
 export type Field = z.infer<typeof schema>;
 export function turn(d: Field, i: number, side: number, abs = false) {
   const v = d.snakes[i],
-    dir = abs ? side : (v.dir + side + 4) % 4;
-  if ((v.dir + 2) % 4 !== dir) v.next = dir;
+    dir = abs ? side : (v.next + side + 4) % 4;
+  if (v.next % 2 === dir % 2 || v.queued !== undefined) return;
+  if (v.next === v.dir) v.next = dir;
+  else v.queued = dir;
 }
 export function advance(s: Run, d: Field) {
   const occupied = new Set(d.snakes.filter((v) => v.alive).flatMap((v) => v.body));
@@ -37,6 +40,8 @@ export function advance(s: Run, d: Field) {
       v.next = dirs.sort((a, b) => cost(a) - cost(b))[0];
     }
     v.dir = v.next;
+    v.next = v.queued ?? v.dir;
+    delete v.queued;
     return ahead(v.body[0], v.dir);
   });
   const oldFood = d.food;
