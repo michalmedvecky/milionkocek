@@ -146,9 +146,14 @@ function Board({ run, t, paused, change }: Options) {
       <p>
         {t("Hráč ", "Player ")}
         {playerNumber(run, k)} ·{" "}
-        {d.deploy
-          ? `${t("Délka ", "Length ") + (lengths[p.ships.length] ?? "✓")} · ${p.ships.length}/4`
-          : d.results.join(" – ")}
+        {d.deploy ? (
+          `${t("Délka ", "Length ") + (lengths[p.ships.length] ?? "✓")} · ${p.ships.length}/4`
+        ) : (
+          <>
+            {d.results.join(" – ")} · {t("Potopeno", "Sunk")}{" "}
+            {enemy.ships.filter((ship) => ship.every((i) => p.shots.includes(i))).length}/4
+          </>
+        )}
         {!d.deploy &&
           !defending &&
           target >= 0 &&

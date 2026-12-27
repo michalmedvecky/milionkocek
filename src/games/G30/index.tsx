@@ -36,7 +36,7 @@ export function move(s: Run, d: Ring, pads: Control[]) {
     d.frame >= (s.event?.quick ? 1800 : 3600) ||
     d.p.filter((v) => !v.out).length <= Number(s.players > 1)
   ) {
-    s.end = "done";
+    s.end = s.players === 1 && !d.p[0].out ? "win" : "done";
     s.winner = d.results.map((n) => `${(n / 60).toFixed(1)} s`).join(" / ");
   }
 }

@@ -10,11 +10,23 @@ export function setup(s: Run) {
   const columns: number[][] = Array.from({ length: 9 }, () => []);
   const path: number[] = [];
   const groups = 6 + Math.floor(((s.level - 1) * 18) / 23);
-  for (let i = 0; i < groups; i++)
-    for (const k of shuffle(s, [0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 3)) {
-      columns[k].unshift(i % 12);
+  // Deal two of each toy first. Bury each third toy under its neighbour.
+  // The recorded order needs at most four slots before the first match.
+  const span = s.mode === 0 ? 1 : s.mode === 2 && s.level >= 5 ? 3 : 2;
+  for (let i = 0; i < groups; i += span) {
+    const count = Math.min(span, groups - i);
+    const slots = shuffle(s, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    function put(j: number, k: number) {
+      columns[k].unshift((i + j) % 12);
       path.push(k);
     }
+    for (let j = 0; j < count; j++) {
+      put(j, slots[2 * j]);
+      put(j, slots[2 * j + 1]);
+      if (j > 0) put(j - 1, slots[2 * j]);
+    }
+    put(count - 1, slots[count === 1 ? 2 : 0]);
+  }
   return { columns, path };
 }
 export function collect(s: Run, i: number) {
@@ -108,8 +120,8 @@ export const attic: Game = {
     "Clear the table. Triples disappear from the tray.",
   ],
   hint: ["Klepni na vrchní hračku. Podržením zjistíš její jméno.", "Tap the top toy. Hold to see its name."],
-  easy: ["Zásobník má sedm míst.", "Seven tray slots."],
-  hard: ["Jen šest míst.", "Only six slots."],
+  easy: ["Celé trojice jsou nahoře.", "Complete triples on top."],
+  hard: ["Překryté trojice a šest míst.", "Overlapping triples and six slots."],
   init: (s) => ({ columns: setup(s).columns, tray: [] }),
   valid: (d) => schema.safeParse(d).success,
   Board,

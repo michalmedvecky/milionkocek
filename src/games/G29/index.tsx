@@ -30,7 +30,9 @@ export function course(n: number) {
     x: 60 + ((n * 73) % 165),
     y: 36 + ((n * 13) % 47),
     water: 30 + ((n * 43) % 168),
-    wall: 45 + ((n * 49) % 135),
+    wall: n < 9 ? 45 + ((n * 49) % 135) : n % 3 === 0 ? 0 : n % 3 === 1 ? 184 : 92,
+    width: n < 9 ? 57 : 96,
+    wallY: n < 9 ? 129 : 119 + ((n * 19) % 39),
   };
 }
 export function strike(d: Golf, x: number, y: number) {
@@ -64,12 +66,12 @@ function advance(b: Ball, h: ReturnType<typeof course>) {
     b.y = Math.max(7, Math.min(353, b.y));
     b.vy *= -0.85;
   }
-  if (b.x > h.wall - 7 && b.x < h.wall + 64 && b.y > 122 && b.y < 146) {
-    if (oldX <= h.wall - 7 || oldX >= h.wall + 64) {
-      b.x = oldX <= h.wall - 7 ? h.wall - 7 : h.wall + 64;
+  if (b.x > h.wall - 7 && b.x < h.wall + h.width + 7 && b.y > h.wallY - 7 && b.y < h.wallY + 17) {
+    if (oldX <= h.wall - 7 || oldX >= h.wall + h.width + 7) {
+      b.x = oldX <= h.wall - 7 ? h.wall - 7 : h.wall + h.width + 7;
       b.vx *= -0.8;
     } else {
-      b.y = b.vy > 0 ? 122 : 146;
+      b.y = b.vy > 0 ? h.wallY - 7 : h.wallY + 17;
       b.vy *= -0.8;
     }
   }
@@ -212,7 +214,13 @@ function Board(o: Options) {
           drag.current = undefined;
           if (a) shoot(a);
           else if (start.moved || Math.hypot(start.x - b.x, start.y - b.y) < 10) draw(undefined);
-          else draw({ angle: Math.atan2(start.y - b.y, start.x - b.x), power: base.power });
+          else {
+            const distance = Math.hypot(start.x - b.x, start.y - b.y);
+            // Estimate the roll-out for short putts. Respect manual power adjustments.
+            const power =
+              aim?.power ?? (b.shots && distance < 100 ? Math.max(6, Math.round((distance + 6) * 0.24)) : 55);
+            draw({ angle: Math.atan2(start.y - b.y, start.x - b.x), power });
+          }
         }}
       >
         <circle cx={h.x} cy={h.y} r="12" fill="#144c3d" />
@@ -225,7 +233,7 @@ function Board(o: Options) {
           strokeWidth="3"
           fill="none"
         />
-        <rect x={h.wall} y="129" width="57" height="10" rx="4" fill="#a16b41" />
+        <rect x={h.wall} y={h.wallY} width={h.width} height="10" rx="4" fill="#a16b41" />
         {d.balls.map(
           (v, i) =>
             !v.done && (

@@ -119,7 +119,12 @@ export function move(s: Run, d: Match, pads: Control[]) {
       const target = field ? attack(d, p) : (d.p.find((v) => !v.out && v !== p) ?? disc(160, 120));
       x = target.x - p.x;
       y = target.y - p.y;
-      dash = Math.hypot(x, y) < 40;
+      const distance = Math.hypot(x, y);
+      dash = distance < [36, 44, 48][s.mode];
+      if (!field && s.mode === 2 && distance > 48 && Math.hypot(d.p[0].vx, d.p[0].vy) > 0.5) {
+        // Approach from a flank and line up the shove, instead of always charging head-on.
+        y += (d.results[0] % 2 ? 1 : -1) * Math.min(22, (distance - 48) * 0.8);
+      }
     }
     const l = Math.max(1, Math.hypot(x, y)),
       friction = field ? 0.8 : 0.96,
@@ -174,6 +179,11 @@ export function move(s: Run, d: Match, pads: Control[]) {
       d.wait = 45;
       d.ball = disc(160, 120);
       d.p = init(s).p;
+      // The conceding side takes the next kickoff from closer to midfield.
+      if (d.p.length === 2 && s.mode !== 0) {
+        const receiving = Number(b.x > 0);
+        d.p[receiving].x += (receiving ? -1 : 1) * (s.mode === 1 ? 10 : 12);
+      }
       if (d.p.length === 2 && (d.results[0] + d.results[1]) % 2)
         for (const player of d.p) player.y = 240 - player.y;
     }
@@ -197,8 +207,10 @@ export function move(s: Run, d: Match, pads: Control[]) {
     s.end =
       d.results.filter((v) => v === best).length > 1
         ? "draw"
-        : s.players === 1 && s.score !== best
-          ? "loss"
+        : s.players === 1
+          ? s.score === best
+            ? "win"
+            : "loss"
           : "done";
     s.winner = d.results.join(" – ");
   }

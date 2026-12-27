@@ -175,6 +175,9 @@ export function LineBoard({ run, t, paused, change }: Options) {
     return () => clearTimeout(token);
   }, [solo, paused, run, change]);
   const preview = hover >= 0 && !solo ? target(run, hover) : ghost;
+  const need = dims(run)[2];
+  const finish = preview >= 0 && run.mode !== 2 && line(d.cells, w, preview, d.turn).length >= need;
+  const block = preview >= 0 && run.mode !== 2 && line(d.cells, w, preview, 3 - d.turn).length >= need;
   function tap(i: number) {
     if (solo || paused || run.end) return;
     const k = target(run, i);
@@ -200,11 +203,15 @@ export function LineBoard({ run, t, paused, change }: Options) {
             ? t("Tvůj tah", "Your move")
             : t("Hráč ", "Player ") + playerNumber(run, d.turn - 1)}
         <span>
-          {preview >= 0
-            ? gravity
-              ? `${t("Sloupec", "Column")} ${(preview % w) + 1}`
-              : `${String.fromCharCode(65 + (preview % w))}${1 + Math.floor(preview / w)}`
-            : `${t("Tah", "Move")} ${run.steps + 1}`}
+          {finish
+            ? t("Výhra!", "Win!")
+            : block
+              ? t("Blok!", "Block!")
+              : preview >= 0
+                ? gravity
+                  ? `${t("Sloupec", "Column")} ${(preview % w) + 1}`
+                  : `${String.fromCharCode(65 + (preview % w))}${1 + Math.floor(preview / w)}`
+                : `${t("Tah", "Move")} ${run.steps + 1}`}
         </span>
       </p>
       <div className={`lineWrap${zoom ? " zoom" : ""}`}>
