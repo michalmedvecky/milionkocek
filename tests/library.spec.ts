@@ -172,7 +172,13 @@ test("all published games open first time offline", async ({ page, context }) =>
         [...urls].map(async (src) => {
           const img = new Image();
           img.src = src;
-          await img.decode();
+          try {
+            await img.decode();
+          } catch {
+            throw Error(
+              `Failed to decode ${new URL(src, location.href).pathname} in ${field.closest("[data-game]")?.getAttribute("data-game")}`,
+            );
+          }
         }),
       );
       await new Promise<void>((resolve) =>

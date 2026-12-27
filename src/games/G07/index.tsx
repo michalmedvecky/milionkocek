@@ -14,6 +14,7 @@ const schema = z.strictObject({
   score: z.array(z.int().min(0).max(5)).length(2),
   timer: z.int().nonnegative(),
   pinned: z.int().nonnegative().optional(),
+  restarts: z.int().nonnegative().optional(),
 });
 export type Ice = z.infer<typeof schema>;
 const limit = (v: number, a: number, b: number) => Math.max(a, Math.min(v, b));
@@ -63,12 +64,14 @@ export function step(s: Run, d: Ice) {
     }
     if (d.x < 11 || d.x > 289) {
       d.x = limit(d.x, 11, 289);
-      d.vx *= -1;
+      // High-speed rebounds lose a little energy at the rail. A perfectly elastic
+      // bounce at the speed cap can repeat the very same diagonal indefinitely.
+      d.vx *= Math.abs(d.vx) > 4 ? -0.97 : -1;
     }
     if (d.x < 102 || d.x > 198) {
       if (d.y < 11 || d.y > 469) {
         d.y = limit(d.y, 11, 469);
-        d.vy *= -1;
+        d.vy *= Math.abs(d.vy) > 4 ? -0.97 : -1;
       }
     }
     if (d.y < -11 || d.y > 491) {
@@ -94,8 +97,11 @@ export function step(s: Run, d: Ice) {
   d.pinned = Math.hypot(d.x - startX, d.y - startY) < 0.18 ? (d.pinned ?? 0) + 1 : 0;
   if (d.pinned >= 30) {
     const side = d.y < 240 ? -1 : 1;
-    d.vx = d.x < 150 ? 2.5 : -2.5;
-    d.vy = side * 4;
+    // A fixed angle can recreate the same corner trap on every faceoff.
+    d.restarts = (d.restarts ?? 0) + 1;
+    const angle = 0.24 + ((d.restarts * 37) % 71) / 100;
+    d.vx = (d.x < 150 ? 1 : -1) * Math.sin(angle) * 4.7;
+    d.vy = side * Math.cos(angle) * 4.7;
     d.x = 150;
     d.y = 240;
     d.pinned = 0;

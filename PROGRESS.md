@@ -227,3 +227,14 @@ Prošlo 88 jednotkových testů, 35 scénářů v Chromu, 29 ve WebKitu, kontrol
 [Ovládání všech her a výsledky měření](docs/iphone.md) doplňují krátké automatizované partie ve WebKitu. Prošlo 94 jednotkových testů, 38 scénářů ve WebKitu a 45 v Chromu, kontrola typů, lint i produkční sestavení. V každém prohlížeči prošlo všech 574 kontrol rozložení. Soukromý náhled na novém sestavení ověřil 143 offline souborů a spuštění všech 58 her bez sítě. Na předchozím sestavení jeden průchod skončil chybou dekódování obrázku. Kontrola nově hlásí konkrétní hru a soubor. Příčina tohoto jednotlivého výpadku zůstala neověřená.
 
 Zbývá zkouška v Safari a z plochy na skutečném iPhonu, zejména přerušení dotyku systémovým gestem, ovládání dvěma palci a čitelnost drobných polí. Automatizace nepokrývá dohrání všech úrovní ani hodnocení hráči ve věku 13–15 let.
+
+## Partie do konce · a4b65d966c605b2f
+
+[Výsledky všech 58 her](docs/partie.md) rozlišují simulace pravidel, přehrání řešení a testy v mobilním prohlížeči. U her na rekord je výsledkem konec pokusu, u tvorby uložené dílo nebo dokončená aktivita.
+
+- Nápověda pro Vodopád drahokamů a Zahradu přání bere v úvahu dílčí cíle. Na Pohodu dokončila všech 48 map.
+- Polární hokej po uvolnění puku mění úhel vhazování. Devadesát testovacích partií skončilo pátým gólem. V Papírových tancích umí soupeř najít střelu odrazem.
+- Řízení stačí na všech šest tratí Kapesních závodů a všech 20 Spirálových věží v každé obtížnosti. Obrana sadů prošla 45 kampaněmi od prvního sázení až po poslední mrak.
+- Přibyly testy vybarvení, tvorby, matu, početního kvízu a deseti tras robota v mobilním rozložení. Na Macu prošlo 124 jednotkových testů, 47 scénářů ve WebKitu a 54 v Chromu. Přes soukromé HTTPS se ověřilo 143 souborů a offline spuštění všech 58 her ve WebKitu.
+
+Na fyzickém iPhonu zbývá ověřit přesnost gest, chování při přerušení a délku zápasů s hráči ve věku 13–15 let.
