@@ -48,6 +48,29 @@ const npc = [8, 12],
 const coast = [0, 1, 5, 6, 7, 13, 35, 41, 42, 43, 47, 48];
 const adjacent = (a: number, b: number) =>
   Math.abs((a % 7) - (b % 7)) + Math.abs(Math.floor(a / 7) - Math.floor(b / 7)) === 1;
+// The player can walk to any land tile. Find the first push for the current crate,
+// including the empty tile the player needs to stand on.
+export function crateHint(box: number, at: number) {
+  const queue = [{ box, first: 0 }],
+    seen = new Set([box]);
+  for (const node of queue) {
+    if (node.box === 25) return node.first ? (at === box - node.first ? box : box - node.first) : -1;
+    for (const dir of [-7, -1, 1, 7]) {
+      const dest = node.box + dir,
+        stand = node.box - dir;
+      if (
+        seen.has(dest) ||
+        [dest, stand].some((i) => i < 0 || i > 48 || coast.includes(i) || !adjacent(node.box, i)) ||
+        npc.includes(dest) ||
+        treasure.includes(dest)
+      )
+        continue;
+      seen.add(dest);
+      queue.push({ box: dest, first: node.first || dir });
+    }
+  }
+  return -1;
+}
 export function interact(d: Journey, i: number) {
   const l = d.island;
   if (i < 0 || i > 48 || coast.includes(i)) return;
@@ -110,7 +133,7 @@ function Board({ run, t, change }: Options) {
     const Resident = people[k + j],
       Item = goods[k + m];
     const at = i === d.at;
-    const guide = tip && !helped && i === (d.quest[k + task] === 1 ? npc : treasure)[task];
+    const guide = tip && !d.lens[l] && i === destination;
     const scene =
       j >= 0 ? (
         <>
@@ -169,6 +192,21 @@ function Board({ run, t, change }: Options) {
   }
   const task = d.quest[k] === 2 ? 1 : 0,
     helped = d.quest[k] === 2 && d.quest[k + 1] === 2;
+  const destination = !helped
+    ? (d.quest[k + task] === 1 ? npc : treasure)[task]
+    : !tip || d.lens[l]
+      ? -1
+      : l === 0
+        ? crateHint(d.box, d.at)
+        : l === 1
+          ? !d.mirror[0]
+            ? 17
+            : 31
+          : !d.bridge[0]
+            ? 23
+            : !d.bridge[2]
+              ? 25
+              : 24;
   return (
     <>
       <div className="choices">
@@ -258,10 +296,19 @@ function Board({ run, t, change }: Options) {
           {tip && (
             <small>
               {helped
-                ? t(tips[l][0], tips[l][1])
+                ? l !== 0
+                  ? t(tips[l][0], tips[l][1])
+                  : destination < 0
+                    ? t("Bedna uvízla. Obnov místnost.", "Crate stuck. Reset the room.")
+                    : destination === d.box
+                      ? t("Klepnutím posuň bednu.", "Tap to push the crate.")
+                      : t(
+                          "Stoupni si na označené pole u bedny.",
+                          "Stand on the marked tile beside the crate.",
+                        )
                 : t(
-                    "Klepni na předmět dole a pak na jeho majitele v protějším horním rohu.",
-                    "Tap a lower item, then its owner in the opposite upper corner.",
+                    "Klepni na označený předmět, potom na majitele a předej mu ho.",
+                    "Tap the marked item, then its owner, and hand it over.",
                   )}
             </small>
           )}

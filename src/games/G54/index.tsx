@@ -147,13 +147,15 @@ export function proceed(run: Run, t: Text, pick = -1) {
 }
 function Board({ run, t, change, paused }: Options) {
   const d = run.data as Secret | null;
-  const [held, hold] = useState(false),
+  const [vote, choose] = useState(-1),
+    [held, hold] = useState(false),
     [seen, mark] = useState(false),
     [ready, open] = useState(false);
   useEffect(() => {
     if (paused) {
       hold(false);
       open(false);
+      choose(-1);
       mark(false);
     }
   }, [paused]);
@@ -172,6 +174,7 @@ function Board({ run, t, change, paused }: Options) {
     hold(false);
     mark(false);
     open(false);
+    choose(-1);
     change(proceed(run, t, i));
   }
   const player = (d.turn % run.players) + 1;
@@ -239,10 +242,13 @@ function Board({ run, t, change, paused }: Options) {
               {d.pool
                 .filter((i) => i !== d.turn)
                 .map((i) => (
-                  <button key={i} onClick={() => next(i)}>
+                  <button key={i} aria-pressed={vote === i} onClick={() => choose(i)}>
                     {t("Hráč", "Player")} {i + 1}
                   </button>
                 ))}
+              <button disabled={vote < 0} onClick={() => next(vote)}>
+                {t("Potvrdit hlas", "Confirm vote")}
+              </button>
             </div>
           ) : (
             <button onClick={() => open(true)}>{t("Hlasovat", "Vote")}</button>

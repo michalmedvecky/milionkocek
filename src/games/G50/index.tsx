@@ -273,6 +273,7 @@ function Board({ run, t, change }: Options) {
   const d = run.data as Quiz,
     k = d.list[d.index] ?? 0,
     q = question(run, k, t);
+  const [wrong, mark] = useState<number[]>([]);
   const [path, set] = useState<number[]>([0]),
     [failed, warn] = useState(false);
   const { n, blocked } = robot(k, run.mode),
@@ -301,6 +302,7 @@ function Board({ run, t, change }: Options) {
       next.winner = v.points.join(" – ");
     }
     set([0]);
+    mark([]);
     warn(false);
     change(next);
   }
@@ -360,6 +362,16 @@ function Board({ run, t, change }: Options) {
               >
                 {t("Znovu", "Reset")}
               </button>
+              <button
+                disabled={path.length < 2}
+                onClick={() => {
+                  set(path.slice(0, -1));
+                  warn(false);
+                }}
+                aria-label={t("Vrátit krok", "Undo step")}
+              >
+                ↶
+              </button>
               <button onClick={() => answer(path.at(-1) === n * n - 1)}>{t("Spustit", "Run")}</button>
             </div>
           )}
@@ -372,8 +384,11 @@ function Board({ run, t, change }: Options) {
               <button
                 key={j}
                 data-correct={d.correct && j === q.index}
-                disabled={d.correct}
-                onClick={() => answer(j === q.index)}
+                disabled={d.correct || wrong.includes(j)}
+                onClick={() => {
+                  if (j !== q.index) mark([...wrong, j]);
+                  answer(j === q.index);
+                }}
               >
                 {q.label(j)}
               </button>
@@ -391,7 +406,7 @@ function Board({ run, t, change }: Options) {
       )}
       {d.correct && (
         <button className="primary" onClick={advance}>
-          {t("Správně! Dál", "Correct! Next")}
+          {d.miss ? t("Opraveno · Dál", "Corrected · Next") : t("Správně! Dál", "Correct! Next")}
         </button>
       )}
     </>

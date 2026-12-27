@@ -12,8 +12,8 @@ export const springs: Game = {
     "Carry ten drops home or lead after 120 seconds. Easy pairs two players on one team.",
   ],
   hint: [
-    "Táhni k vodě a zpět. Střely míří samy, puštění spustí štít nebo skok.",
-    "Drag to water and back. Shots aim automatically. Release for shield or jump.",
+    "Táhni k vodě a zpět. Střely míří samy, klepnutí na páčku spustí štít nebo skok.",
+    "Drag to water and back. Shots aim automatically. Tap the stick for shield or jump.",
   ],
   easy: ["Spolupráce a pomalejší boti.", "Co-op and slower bots."],
   hard: ["Rychlejší soupeři.", "Faster opponents."],

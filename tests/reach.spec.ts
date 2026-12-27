@@ -79,3 +79,25 @@ test("cloud accepts drag and a full wash circle", async ({ page }) => {
   await page.mouse.up();
   await expect(page.getByLabel("Vykoupat")).toHaveAttribute("aria-pressed", "true");
 });
+
+test("wall stroke is a single undoable edit", async ({ page }) => {
+  await play(page, 57);
+  const blocks = page.locator('.draft button[aria-label*="Stěna"]');
+  await aim(page, ".draft button", 1);
+  await page.mouse.down();
+  await aim(page, ".draft button", 5);
+  await page.mouse.up();
+  await expect(blocks).toHaveCount(5);
+  await page.getByLabel("Vrátit úpravu").tap();
+  await expect(blocks).toHaveCount(0);
+});
+test("deployment can be cancelled outside the lane", async ({ page }) => {
+  await play(page, 52);
+  const r = await page.locator(".tankmap").boundingBox();
+  if (!r) throw Error("Forts");
+  await page.mouse.move(r.x + r.width * 0.27, r.y + r.height * 0.82);
+  await page.mouse.down();
+  await aim(page, ".tankmap");
+  await page.mouse.up();
+  await expect(page.locator(".tankmap image")).toHaveCount(6);
+});

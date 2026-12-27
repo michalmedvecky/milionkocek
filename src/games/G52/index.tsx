@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Stamp, Ink } from "../../shared/ink";
 import { z } from "zod";
 import { random, type Run, type Options, type Game } from "../../core/rules";
@@ -83,6 +84,35 @@ export function step(s: Run, d: War) {
 }
 function Board(o: Options) {
   const { d, act } = useLive<War>(o, step);
+  const fingers = useRef(new Map<number, { side: Side; lane: Side | null }>());
+  function aim(e: React.PointerEvent<SVGSVGElement>, start = false) {
+    const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+      e.currentTarget.getScreenCTM()?.inverse(),
+    );
+    const side = y < 150 ? 1 : 0;
+    if (
+      start &&
+      e.button === 0 &&
+      side < o.run.players &&
+      ![...fingers.current.values()].some((p) => p.side === side)
+    ) {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      fingers.current.set(e.pointerId, { side, lane: null });
+    }
+    const p = fingers.current.get(e.pointerId);
+    if (p)
+      p.lane =
+        side === p.side &&
+        y >= 0 &&
+        y <= 300 &&
+        Math.abs(y - 150) > 24 &&
+        Math.min(Math.abs(x - 80), Math.abs(x - 220)) < 48
+          ? x < 150
+            ? 0
+            : 1
+          : null;
+    return p;
+  }
   function bar(i: Side) {
     return (
       <div className="fortbar" style={{ transform: i ? "rotate(180deg)" : "" }}>
@@ -132,13 +162,18 @@ function Board(o: Options) {
         aria-label={o.t("Pevnosti", "Forts")}
         viewBox="0 0 300 300"
         className="tankmap"
-        onPointerDown={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          const x = ((e.clientX - r.left) * 300) / r.width,
-            y = ((e.clientY - r.top) * 300) / r.height;
-          if (Math.min(Math.abs(x - 80), Math.abs(x - 220)) < 34 && Math.abs(y - 150) > 24)
-            act((v) => deploy(v, o.run.players === 2 && y < 150 ? 1 : 0, x < 150 ? 0 : 1));
+        onPointerDown={(e) => aim(e, true)}
+        onPointerMove={(e) => aim(e)}
+        onPointerUp={(e) => {
+          const p = aim(e);
+          fingers.current.delete(e.pointerId);
+          if (p && p.lane !== null) {
+            const { lane, side } = p;
+            act((v) => deploy(v, side, lane));
+          }
         }}
+        onPointerCancel={(e) => fingers.current.delete(e.pointerId)}
+        onLostPointerCapture={(e) => fingers.current.delete(e.pointerId)}
         style={{
           touchAction: "none",
           maxHeight: o.run.players === 2 ? "var(--fort-height,36dvh)" : "48dvh",
@@ -147,6 +182,21 @@ function Board(o: Options) {
         {[80, 220].map((x) => (
           <path key={x} d={`M${x} 20v260`} stroke="#ead19e" strokeWidth="54" strokeDasharray="8 1" />
         ))}
+        {[...fingers.current.values()].map(
+          ({ side, lane }) =>
+            lane !== null && (
+              <rect
+                key={side}
+                x={lane ? 188 : 48}
+                y={side ? 8 : 174}
+                width={64}
+                height={118}
+                fill={d.energy[side] >= units[d.selected[side]].cost ? "#1c986377" : "#ec4d3477"}
+                stroke="#192a29"
+                strokeDasharray="5 4"
+              />
+            ),
+        )}
         {d.hp.map((hp, i) => (
           <g
             key={i}

@@ -97,6 +97,15 @@ export function valid(d: unknown, s: Run) {
   const v = schema.safeParse(d);
   return v.success && v.data.p.length === (battle(s) ? 8 : 4);
 }
+function wallTarget(d: Island) {
+  const v = d.p[0],
+    w = { x: cap(v.x + v.dx * 31), y: cap(v.y + v.dy * 31), left: 360 };
+  return d.p.every((p) => !p.life || dist(p, w) > 24) &&
+    d.walls.length < 32 &&
+    d.walls.every((p) => dist(p, w) > 28)
+    ? w
+    : null;
+}
 export function step(s: Run, d: Island, pads: Control[], pulse: boolean, wall: boolean) {
   d.frame++;
   const free = battle(s),
@@ -125,8 +134,9 @@ export function step(s: Run, d: Island, pads: Control[], pulse: boolean, wall: b
       y = bot ? target.y - v.y : pads[i].y,
       len = Math.max(1, Math.hypot(x, y));
     if (x || y) {
-      v.dx = x / len;
-      v.dy = y / len;
+      const norm = Math.hypot(x, y);
+      v.dx = x / norm;
+      v.dy = y / norm;
     }
     const speed = (bot ? [0.62, 0.82, 1][s.mode] : 1.39) * (v.slow > 0 ? 0.5 : 1);
     if (v.shield > 0) v.shield--;
@@ -161,8 +171,8 @@ export function step(s: Run, d: Island, pads: Control[], pulse: boolean, wall: b
       v.shot = bot ? [90, 66, 45][s.mode] : 39;
     }
     if (free && i === 0 && wall && v.load >= 2) {
-      const w = { x: cap(v.x + v.dx * 31), y: cap(v.y + v.dy * 31), left: 360 };
-      if (d.p.every((p) => dist(p, w) > 24)) {
+      const w = wallTarget(d);
+      if (w) {
         d.walls.push(w);
         v.load -= 2;
       }
@@ -220,15 +230,15 @@ export function Arena(o: Options) {
   const free = battle(o.run),
     pads = usePads();
   const keys = useRef([false, false]);
-  const pulse = useRef(false);
+  const pulse = useRef<number | null>(null);
   useEffect(() => {
     if (o.paused) {
-      pulse.current = false;
+      pulse.current = null;
       keys.current.fill(false);
     }
   }, [o.paused]);
   const { d } = useLive<Island>(o, (s, d) => {
-    step(s, d, pads, keys.current[0] || pulse.current, keys.current[1]);
+    step(s, d, pads, keys.current[0] || pulse.current !== null, keys.current[1]);
     keys.current.fill(false);
   });
   function skill(wall: boolean) {
@@ -291,7 +301,7 @@ export function Arena(o: Options) {
             y={cap(d.p[0].y + 31 * d.p[0].dy) - 14}
             width={28}
             height={28}
-            stroke="#fff1cd"
+            stroke={wallTarget(d) ? "#fff1cd" : "#ee4f39"}
             strokeWidth="2"
             strokeDasharray="4 3"
             fill="none"
@@ -350,36 +360,50 @@ export function Arena(o: Options) {
           <circle key={i} cx={p.x} cy={p.y} r="4" fill="#ffffbf" />
         ))}
       </svg>
-      <Pads players={o.run.players} pads={pads} paused={o.paused} />
+      <Pads gesture={free ? "move" : "tap"} players={o.run.players} pads={pads} paused={o.paused} />
       {free ? (
         <div className="choices">
           <button
             onPointerDown={(e) => {
-              if (!e.isPrimary) return;
+              if (pulse.current !== null || e.button !== 0) return;
               e.currentTarget.setPointerCapture(e.pointerId);
-              pulse.current = true;
+              pulse.current = e.pointerId;
               skill(false);
             }}
+            onPointerUp={(e) => {
+              if (pulse.current === e.pointerId) pulse.current = null;
+            }}
+            onPointerCancel={(e) => {
+              if (pulse.current === e.pointerId) pulse.current = null;
+            }}
             onLostPointerCapture={(e) => {
-              if (e.isPrimary) pulse.current = false;
+              if (pulse.current === e.pointerId) pulse.current = null;
             }}
             onClick={(e) => {
               if (!e.detail) skill(false);
             }}
           >
-            {o.t("Drž puls", "Hold pulse")}
+            {pulse.current !== null ? o.t("Pulsuje", "Pulsing") : o.t("Drž puls", "Hold pulse")}
           </button>
-          <button disabled={d.p[0].load < 2} onClick={() => skill(true)}>
+          <button disabled={d.p[0].load < 2 || !wallTarget(d)} onClick={() => skill(true)}>
             {o.t("Zeď", "Wall")} · 2
           </button>
         </div>
       ) : (
-        <small>
-          {o.t(
-            "Pusť páčku pro schopnost. Kruh ukazuje nabití.",
-            "Release to use your skill. The ring shows charge.",
-          )}
-        </small>
+        <div className="choices">
+          {d.p.slice(0, o.run.players).map((v, i) => (
+            <button
+              key={i}
+              disabled={v.cool > 0 || v.life <= 0}
+              onClick={() => {
+                pads[i].dash = true;
+              }}
+            >
+              {i === 0 ? o.t("Štít", "Shield") : o.t("Skok", "Jump")}
+              {v.cool > 0 && ` · ${Math.ceil(v.cool / 60)} s`}
+            </button>
+          ))}
+        </div>
       )}
     </>
   );

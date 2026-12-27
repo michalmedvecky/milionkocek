@@ -1,6 +1,16 @@
 import { Ink } from "../../shared/ink";
 import { useEffect, useRef, useState } from "react";
-import { Eraser, Flag, KeyRound, BrickWall, DoorClosed, MoveHorizontal, Play, ZoomIn } from "lucide-react";
+import {
+  Undo2,
+  Eraser,
+  Flag,
+  KeyRound,
+  BrickWall,
+  DoorClosed,
+  MoveHorizontal,
+  Play,
+  ZoomIn,
+} from "lucide-react";
 import { z } from "zod";
 import type { Game, Options, Run } from "../../core/rules";
 import { Grid } from "../../shared/grid";
@@ -85,6 +95,7 @@ export function verified(d: Workshop) {
 }
 function Board({ run, t, change, paused }: Options) {
   const data = run.data as Workshop;
+  const history = useRef<Workshop[]>([]);
   const paper = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(false);
   const start = useRef(0),
@@ -175,7 +186,13 @@ function Board({ run, t, change, paused }: Options) {
         <Grid
           n={n}
           style="draft"
-          press={input}
+          press={(i) => {
+            if (!testing) {
+              history.current.push(structuredClone(data));
+              if (history.current.length > 24) history.current.shift();
+            }
+            input(i);
+          }}
           drag={
             testing || zoom
               ? undefined
@@ -205,7 +222,11 @@ function Board({ run, t, change, paused }: Options) {
                   : v === 6 || (testing && data.keys.includes(i))
                     ? null
                     : ["", "perch", "flag1", "wall", "room30", "gate"][v];
-            return piece ? <Ink name={piece} /> : null;
+            return piece ? (
+              <Ink name={piece} />
+            ) : testing && danger(data, i, data.moves + 1) ? (
+              <b style={{ color: "#a52e22" }}>!</b>
+            ) : null;
           }}
         />
       </div>
@@ -219,6 +240,18 @@ function Board({ run, t, change, paused }: Options) {
         </div>
       )}
       <div className="choices">
+        {!testing && (
+          <button
+            aria-label={t("Vrátit úpravu", "Undo edit")}
+            disabled={!history.current.length}
+            onClick={() => {
+              const prev = history.current.pop();
+              if (prev) change({ ...run, data: { ...prev, tool } });
+            }}
+          >
+            <Undo2 />
+          </button>
+        )}
         <button
           aria-pressed={zoom}
           aria-label={t("Přiblížit", "Zoom")}
@@ -275,8 +308,8 @@ function Board({ run, t, change, paused }: Options) {
       )}
       <small>
         {t(
-          "Hlídka střídá pole s volným sousedem vpravo. Tečka čeká. Koncept se ukládá průběžně.",
-          "Patrols move to an empty tile on the right and back. Dot waits. Draft autosaves.",
+          "Vykřičník značí příští krok hlídky. Tečkou počkáš.",
+          "An exclamation mark shows the next patrol step. Tap the dot to wait.",
         )}
       </small>
     </>

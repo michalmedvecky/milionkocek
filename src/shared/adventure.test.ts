@@ -9,7 +9,7 @@ import { collection, museum, proceed, type Secret } from "../games/G54";
 import { relay, course, step as race, type Race } from "../games/G55";
 import { orchard, plan, plantAt, waves, step as grow, type Orchard } from "../games/G56";
 import { design, edit, walk, verified } from "../games/G57";
-import { beacon, earn, interact, type Journey } from "../games/G58";
+import { crateHint, beacon, earn, interact, type Journey } from "../games/G58";
 const pads = () => Array.from({ length: 4 }, () => ({ x: 0, y: 0, dash: false }));
 it("rocks block a shot and a drop only counts once", () => {
   expect(clear({ x: 0, y: 0 }, { x: 70, y: 0 }, [{ x: 35, y: 1 }])).toBe(false);
@@ -164,4 +164,13 @@ it("lights the beacon once for each of the six island orders", () => {
     }
     expect(d.lens.every(Boolean)).toBe(true);
   }
+});
+
+it("leads the player back to the target after a misplaced crate push", () => {
+  const d = create(beacon, 1).data as Journey;
+  interact(d, 30);
+  interact(d, 23);
+  expect(d.box).toBe(16);
+  for (let n = 0; n < 12 && d.box !== 25; n++) interact(d, crateHint(d.box, d.at));
+  expect(d.box).toBe(25);
 });

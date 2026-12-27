@@ -186,7 +186,7 @@ function Board(o: Options) {
         )}
       </svg>
       {d.ready ? (
-        <Pads players={trial ? 1 : o.run.players} paused={o.paused} pads={pads} />
+        <Pads gesture="tap" players={trial ? 1 : o.run.players} paused={o.paused} pads={pads} />
       ) : (
         <button
           className="primary"
@@ -214,8 +214,8 @@ export const relay: Game = {
     "Lead on points across three races. Human numbers start at one. Take turns in Easy.",
   ],
   hint: [
-    "Táhni do stran, pusť pro skok přes růžové a oranžové překážky.",
-    "Drag sideways and release to jump over pink and orange obstacles.",
+    "Tahem řiď. Klepni na páčku pro skok přes překážku.",
+    "Drag sideways to steer. Tap the stick to jump.",
   ],
   easy: ["Střídavá časovka proti pomalejším botům.", "Take turns racing slower bots."],
   hard: ["Rychlejší boti.", "Faster bots."],

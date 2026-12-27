@@ -135,7 +135,14 @@ function Board(o: Options) {
         ))}
       </div>
       <small>
-        {names[d.tool]} · {o.t("» rychlý · ◆ silný", "» fast · ◆ strong")}
+        {names[d.tool]} ·{" "}
+        {costs[d.tool] > d.water
+          ? `${o.t("Chybí", "Need")} ${costs[d.tool] - d.water} ◇`
+          : hover >= 0 && d.plants[hover]
+            ? d.tool === 4
+              ? o.t("Pusť pro odebrání", "Release to remove")
+              : o.t("Obsazeno", "Occupied")
+            : o.t("» rychlý · ◆ silný", "» fast · ◆ strong")}
       </small>
       <div className="terrace">
         <Grid
@@ -155,7 +162,7 @@ function Board(o: Options) {
               ) : null;
             return (
               <>
-                <Ink name={`plant${p.kind}`} />
+                {hover === i && d.tool === 4 ? <Shovel color="#b63422" /> : <Ink name={`plant${p.kind}`} />}
                 <i className="health" style={{ width: `${(80 * p.life) / (p.kind === 3 ? 14 : 3)}%` }} />
               </>
             );

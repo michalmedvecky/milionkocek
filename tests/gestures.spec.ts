@@ -72,3 +72,27 @@ test("multitouch drag, cancellation and release", async ({ page, context }) => {
   await touch("touchEnd");
   await expect(page.locator(".moves")).toContainText("e4");
 });
+
+test("multitouch pulse while steering and cancellation", async ({ page, context }) => {
+  await page.goto("/");
+  await page.locator(".game").nth(52).tap();
+  await page.getByRole("button", { name: "Hrát", exact: true }).tap();
+  await page.locator(".countdown").waitFor({ state: "hidden" });
+  const cdp = await context.newCDPSession(page);
+  const pad = page.locator(".pads button"),
+    pulse = page.locator(".playfield .choices button").first();
+  const a = await pad.boundingBox(),
+    b = await pulse.boundingBox();
+  if (!a || !b) throw Error("Missing controls");
+  const left = { id: 1, x: a.x + a.width / 2, y: a.y + a.height / 2 },
+    right = { id: 2, x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [left] });
+  left.x += 24;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [left] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [left, right] });
+  await expect(pad).toHaveAttribute("data-drag", "true");
+  await expect(pulse).toHaveText("Pulsuje");
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+  await expect(pad).not.toHaveAttribute("data-drag", "true");
+  await expect(pulse).toHaveText("Drž puls");
+});
