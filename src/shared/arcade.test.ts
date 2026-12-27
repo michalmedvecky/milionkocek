@@ -1,8 +1,8 @@
 import { it, expect } from "vitest";
 import { create } from "../core/rules";
-import { city, step as roll, type Skyline } from "../games/G35";
-import { spiral, step as fall, type Helix } from "../games/G36";
-import { pond, hop, safeForward, step as frog, type Pond } from "../games/G37";
+import { city, center, step as roll, type Skyline } from "../games/G35";
+import { spiral, gap, step as fall, type Helix } from "../games/G36";
+import { pond, crossing, hop, safeForward, step as frog, type Pond } from "../games/G37";
 import { paint, stroke, type Paint } from "../games/G38";
 import { lantern, flap, step as fly, type Night } from "../games/G39";
 import { jumper, step as bounce, type Forest } from "../games/G40";
@@ -85,4 +85,43 @@ it("predicts the frog's landing, including motion during flight", () => {
     for (let f = 0; f < 10; f++) frog(s, d);
     expect(!s.end).toBe(safe);
   }
+});
+
+const clamp = (x: number) => Math.max(-1, Math.min(1, x));
+it("steers through all checkpoints on every skyline course", () => {
+  for (const mode of [0, 1, 2] as const)
+    for (let l = 1; l <= 12; l++) {
+      const s = create(city, mode, l),
+        d = s.data as Skyline;
+      let x = 0;
+      for (let f = 0; f < 3000 && !s.end; f++) {
+        if (f % 6 === 0) x = clamp((center(l, d.y + d.vy * 12, f + 12) - d.x - d.vx * 10) / 14);
+        roll(s, d, x, -0.62);
+      }
+      expect(s.end).toBe("win");
+      expect(d.gate).toBe(5);
+    }
+});
+it("can steer all the way down each tower without teleporting between gaps", () => {
+  for (const mode of [0, 1, 2] as const)
+    for (let l = 1; l <= 20; l++) {
+      const s = create(spiral, mode, l),
+        d = s.data as Helix;
+      let x = 0;
+      for (let f = 0; f < 6000 && !s.end; f++) {
+        const a = d.angle + gap(s, d.floor + Number(d.chain >= 3));
+        if (f % 3 === 0) x = clamp(-Math.atan2(Math.sin(a), Math.cos(a)) / 0.255);
+        fall(s, d, x);
+      }
+      expect(s.end).toBe("win");
+    }
+});
+it("leaves a second tap window for reaching the leaf after crossing the path", () => {
+  const s = create(pond, 0),
+    d = s.data as Pond;
+  for (let f = 0; f < 3000 && !s.end && s.score < 60; f++) {
+    if (f % 18 === 0 && crossing(s, d)) hop(d, 0, 1);
+    frog(s, d);
+  }
+  expect(s.score).toBe(60);
 });

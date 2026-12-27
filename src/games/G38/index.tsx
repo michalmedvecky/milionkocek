@@ -31,9 +31,18 @@ export function stroke(s: Run, d: Paint, [x, y]: Pt, [u, v]: Pt) {
   return count;
 }
 export function step(s: Run, d: Paint) {
-  if (d.frame % [41, 30, 22][s.mode] === 0) {
+  const interval = [41, 30, 22][s.mode];
+  const burst = d.frame % (interval * 8);
+  // A fast group every eighth launch creates a short chance for a three-ball stroke.
+  if (d.frame % interval === 0 || burst === 6 || burst === 12) {
     const x = 30 + random(s, 240);
-    d.balls.push({ x, y: 430, vx: (150 - x) * 0.01, vy: -5 - random(s, 26) / 10, c: random(s, 5) });
+    d.balls.push({
+      x,
+      y: 430,
+      vx: (150 - x) * 0.01,
+      vy: -5 - random(s, 26) / 10,
+      c: burst <= 12 ? 1 + random(s, 4) : random(s, 5),
+    });
   }
   d.balls = d.balls.filter((b) => {
     b.vy += 0.067;

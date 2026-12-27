@@ -25,7 +25,10 @@ export function step(s: Run, d: Night) {
     return;
   }
   for (const g of d.gates) {
-    g.x -= 1.7 + 0.17 * Math.sin(d.frame * 0.013);
+    g.x -=
+      1.7 +
+      0.17 * Math.sin(d.frame * 0.013) +
+      Math.min(0.32, Math.floor(s.score / 10) * [0, 0.04, 0.08][s.mode]);
     if (Math.abs(g.x - 68) < 27 && Math.abs(g.y - d.y) + 14 >= gap(s)) {
       s.end = "done";
       return;

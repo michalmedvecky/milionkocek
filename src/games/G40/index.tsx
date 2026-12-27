@@ -57,7 +57,9 @@ function Board(o: Options) {
   const offset = Math.max(360, d.top + 140);
   return (
     <>
-      <p>{s.score} m</p>
+      <p>
+        {s.score} m · {o.t("Další cíl", "Next goal")} {50 * (1 + Math.floor(s.score / 50))} m
+      </p>
       <svg
         role="img"
         aria-label={o.t("Koruny", "Canopy")}

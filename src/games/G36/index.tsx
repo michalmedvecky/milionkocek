@@ -12,7 +12,12 @@ const schema = z.strictObject({
 export type Helix = z.infer<typeof schema>;
 const tau = Math.PI * 2;
 export const floors = (s: Run) => 10 + Math.round(((s.level - 1) * 30) / 19);
-const gap = (s: Run, i: number) => (s.level * 0.74 + i * 1.41 + Math.sin(i * 3)) % tau;
+// Give each tower its own turns. Keep adjacent gaps within reach after a fast descent.
+export const gap = (s: Run, i: number) => {
+  const phase = s.level * 0.74;
+  const direction = s.level % 2 ? 1 : -1;
+  return (phase + direction * (i * (0.89 + s.level * 0.014) + 0.43 * Math.sin(i * 1.53 + phase))) % tau;
+};
 function delta(a: number) {
   return Math.atan2(Math.sin(a), Math.cos(a));
 }
@@ -23,7 +28,11 @@ export function step(s: Run, d: Helix, x: number) {
   while (d.y >= 0 && d.vy > 0) {
     const a = delta(d.angle + gap(s, d.floor));
     if (Math.abs(a) < [0.85, 0.64, 0.48][s.mode] || d.chain >= 3) {
-      d.chain = d.chain >= 3 ? 0 : d.chain + 1;
+      if (d.chain >= 3) {
+        // The shattered floor absorbs speed, leaving time to aim for the next opening.
+        d.chain = 0;
+        d.vy = Math.min(d.vy, 3);
+      } else d.chain++;
       d.floor++;
       d.y -= 65;
       s.score++;

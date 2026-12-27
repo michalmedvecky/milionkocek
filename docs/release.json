@@ -1,11 +1,11 @@
 {
-  "release": "db598a4d5925ccde",
+  "release": "19a5f6a6b7ef8823",
   "files": {
     "/icon-180.png": "b8abbcea1defd5909f6da9568864508ee8a1ba89f4991766b1ac3c48d58524ac",
     "/icon-192.png": "cd39853f3396cc9ad01cd1cda3d6b1735bcd68fd42da7d2a7ef44e07495faf62",
     "/icon-512.png": "3d6d3394babdee934db7a64e03e69548bf0dab202d471285d5e6c734b97d0fb3",
     "/icon-mask.png": "b206aa9634c62daaf9af1b0ec5b96ebe29be368c0450d744d649f13417d08370",
-    "/index.html": "05aa4776fb8a4cc0bf1e0827eab0c258422f827b315e8d79ce6a85caff36a4ea",
+    "/index.html": "be663805d86d557c68ab8d0e3965dccb2db466981e07b6a0d89395abff1d90db",
     "/manifest.webmanifest": "cbf7346575a487fc559a6e35ed6e7450f889244f7195d4bd65f40d78c4509a06",
     "/assets/G01.webp": "139edebbad2ad07c7b3b79568fb33b9246e6dcb3874249761f872dedbdf49005",
     "/assets/G02.webp": "435a1f657d15158b4580bf9a694433c5b22552168c80226f7cffeaa0d84dad5a",
@@ -70,7 +70,7 @@
     "/assets/fraunces-latin-ext-wght-normal-Dsj5qaSl.woff2": "796c57884391977b8bceadd1193180e36d5f974ace6f9a0e7c57fc4129fa7ee1",
     "/assets/fraunces-latin-wght-normal-C_9eyBM5.woff2": "108c2482d472df275a8e92064d6cb0e8bc60e15d89c36b87f42c9172ee98ec51",
     "/assets/fraunces-vietnamese-wght-normal-DnVBDsxX.woff2": "195028910eb9cbc47e71c5856faad8f93b0b46ab063e7a31ae8bc516e772a6b0",
-    "/assets/index-YG9KjOW_.js": "42fc1cbd67d49e9be4964886ef362e1a0a2ebf662df582283ce755e8ac833755",
+    "/assets/index-E-vF7C5Y.js": "75b59fdb383ebd270cc3dffe28ff52e09d18b09e398895ffd66ccf66617e2b64",
     "/assets/index-ePxvrr6D.css": "1ae8a5ab63ab2821ce9e1263270b01015b81e8cfcbf52c6f2b0662d647da6cd3",
     "/assets/kocky.webp": "1a8b256d10f4f851eeba0432fa4b0e38389e86acd8172f45c0c4c12c23b8f565",
     "/assets/nunito-cyrillic-ext-wght-normal-D4X5GqEv.woff2": "88985ca614d50fbe06bf527b0d67703d01cab729d744e41c1b5b6bf67c3a08e5",

@@ -52,7 +52,8 @@ function Board(o: Options) {
   return (
     <>
       <p>
-        {((d.frame + d.penalty) / 60).toFixed(1)} s · {d.gate}/5 · {Math.floor(d.y / 10)}%
+        {((d.frame + d.penalty) / 60).toFixed(1)} s · {d.gate}/5 · {Math.floor(d.y / 10)}%{" "}
+        {d.penalty > 0 && <> · +{d.penalty / 60} s</>}
       </p>
       <svg role="img" aria-label={o.t("Trať", "Track")} className="stage" viewBox="0 0 300 420" {...handlers}>
         {Array.from({ length: 14 }, (_, i) => (

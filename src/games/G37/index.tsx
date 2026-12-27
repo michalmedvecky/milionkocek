@@ -14,7 +14,7 @@ const schema = z.strictObject({
 });
 export type Pond = z.infer<typeof schema>;
 export function hop(d: Pond, x: number, y: number) {
-  if (d.jump || d.y + y < 0 || d.x + x < 0 || d.x + x > 6) return;
+  if (d.jump || d.y + y < 0 || (x !== 0 && (d.x + x < 0 || d.x + x > 6))) return;
   d.dx = x;
   d.dy = y;
   d.jump = 10;
@@ -30,6 +30,17 @@ export function safeForward(s: Run, d: Pond) {
   const { kind, xs } = row(s, d.y + 1, d.frame + 10);
   const dist = Math.min(...xs.map((x) => Math.abs(x - d.x)));
   return !kind || (kind === 1 ? dist >= 0.5 : dist <= 0.9);
+}
+export function crossing(s: Run, d: Pond) {
+  if (!safeForward(s, d)) return false;
+  if (d.y % 3 !== 0) return true;
+  // The player needs time to make the second tap and land on the moving leaf.
+  const next = { ...d, y: d.y + 1 };
+  return [12, 18, 24].every((delay) => {
+    const traffic = row(s, next.y, d.frame + delay);
+    next.frame = d.frame + delay;
+    return traffic.xs.every((x) => Math.abs(x - d.x) > 0.52) && safeForward(s, next);
+  });
 }
 export function step(s: Run, d: Pond) {
   d.frame++;
@@ -81,7 +92,7 @@ function Board(o: Options) {
     window.addEventListener("keydown", fn);
     return () => window.removeEventListener("keydown", fn);
   });
-  const safe = safeForward(s, d);
+  const safe = s.mode === 0 ? crossing(s, d) : safeForward(s, d);
   return (
     <>
       <p>
@@ -147,7 +158,7 @@ export const pond: Game = {
     "Travel as far as you can on grass, trails and floating leaves.",
   ],
   hint: ["Klepni pro krok vpřed. Přejeď do jiného směru.", "Tap to go forward. Swipe for other directions."],
-  easy: ["Pomalejší proud.", "Slower current."],
+  easy: ["Šipka počká na cestu až k listu.", "The arrow waits for an opening all the way to a leaf."],
   hard: ["Rychlejší překážky.", "Faster obstacles."],
   init: () => ({ x: 3, y: 0, frame: 0, jump: 0, dx: 0, dy: 0 }),
   valid: (d) => schema.safeParse(d).success,
