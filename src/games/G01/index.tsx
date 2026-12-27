@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { RotateCw } from "lucide-react";
 import type { Game, Options } from "../../core/rules";
 import { Grid } from "../../shared/grid";
-import { type Garden, batch, schema, move, targets, rotate } from "./rules";
+import { type Garden, batch, fits, schema, move, targets, rotate } from "./rules";
 function Tile({ c, wood, ready = false }: { wood: boolean; c: number; ready?: boolean }) {
   return (
     <span className={`tile c${c}`} data-ready={ready}>
@@ -16,6 +16,7 @@ function Board({ run: s, t, change, paused }: Options) {
     [choice, choose] = useState(-1),
     [ghost, preview] = useState<number[]>([]),
     [bloom, flower] = useState(new Set<number>());
+  const stranded = s.id === "G34" && s.mode === 0 && !d.swapped && !fits(d, s);
   const ready = new Set<number>();
   if (ghost.length)
     for (const i of ghost) {
@@ -143,7 +144,9 @@ function Board({ run: s, t, change, paused }: Options) {
           disabled={d.swapped}
           onClick={() => {
             const v = structuredClone(s);
-            v.data = { ...d, pieces: batch(v), swapped: true };
+            const fresh = { ...d, pieces: batch(v), swapped: true };
+            if (!fits(fresh, s)) fresh.pieces[0].shape = "1";
+            v.data = fresh;
             choose(-1);
             change(v);
           }}
@@ -168,12 +171,14 @@ function Board({ run: s, t, change, paused }: Options) {
         </button>
       )}
       <small>
-        {ready.size
-          ? t(`Sklidíš políček: ${ready.size}`, `Cleared cells: ${ready.size}`)
-          : t(
-              "Táhni dílek nebo vyber dílek a pak místo pro levý horní roh.",
-              "Choose a piece, then its top left corner.",
-            )}
+        {stranded
+          ? t("Nic se nevejde. Vyměň sadu!", "Out of space. Swap the set!")
+          : ready.size
+            ? t(`Sklidíš políček: ${ready.size}`, `Cleared cells: ${ready.size}`)
+            : t(
+                "Táhni dílek nebo vyber dílek a pak místo pro levý horní roh.",
+                "Choose a piece, then its top left corner.",
+              )}
       </small>
     </>
   );

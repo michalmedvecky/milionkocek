@@ -13,19 +13,23 @@ const schema = z.strictObject({
   wait: z.int().nonnegative(),
   score: z.array(z.int().min(0).max(5)).length(2),
   timer: z.int().nonnegative(),
+  pinned: z.int().nonnegative().optional(),
 });
 export type Ice = z.infer<typeof schema>;
 const limit = (v: number, a: number, b: number) => Math.max(a, Math.min(v, b));
 export function step(s: Run, d: Ice) {
   d.timer++;
-  if (s.players === 1 && d.timer % [19, 11, 6][s.mode] === 0) {
-    d.p[1].tx = d.x;
-    d.p[1].ty = d.y < 245 ? d.y - 12 : 48;
+  if (s.players === 1 && d.timer % [23, 11, 6][s.mode] === 0) {
+    const defending = d.y > 160 && d.vy < 0;
+    const lead = s.mode === 2 && d.vy < 0 ? limit((d.y - 76) / -d.vy, 0, 4) : 0;
+    const line = d.x + d.vx * lead;
+    d.p[1].tx = s.mode === 2 && defending ? limit(line, 62, 238) : d.x;
+    d.p[1].ty = d.y < 245 && (!defending || s.mode !== 2) ? d.y - 12 : 48;
   }
   const speeds = d.p.map((p, i) => {
     const x = limit(p.tx, 23, 277) - p.x,
       y = limit(p.ty, i ? 23 : 265, i ? 215 : 457) - p.y;
-    const k = Math.min(1, (s.players === 1 && i ? [3, 5, 7][s.mode] : 9) / Math.max(0.1, Math.hypot(x, y)));
+    const k = Math.min(1, (s.players === 1 && i ? [2.6, 5, 6][s.mode] : 9) / Math.max(0.1, Math.hypot(x, y)));
     p.x += x * k;
     p.y += y * k;
     return [x * k, y * k];
@@ -34,6 +38,8 @@ export function step(s: Run, d: Ice) {
     d.wait--;
     return;
   }
+  const startX = d.x,
+    startY = d.y;
   for (let k = 0; k < 4; k++) {
     d.x += d.vx / 4;
     d.y += d.vy / 4;
@@ -75,12 +81,25 @@ export function step(s: Run, d: Ice) {
         s.winner = d.score.join(" – ");
       }
       d.wait = 60;
+      d.pinned = 0;
       d.x = 150;
       d.y = scorer ? 375 : 105;
       d.vx = 1.5;
       d.vy = scorer ? 4 : -4;
       return;
     }
+  }
+  // A paddle can wedge the puck between two rails. Judge actual travel
+  // because the collision solver keeps reversing its velocity in place.
+  d.pinned = Math.hypot(d.x - startX, d.y - startY) < 0.18 ? (d.pinned ?? 0) + 1 : 0;
+  if (d.pinned >= 30) {
+    const side = d.y < 240 ? -1 : 1;
+    d.vx = d.x < 150 ? 2.5 : -2.5;
+    d.vy = side * 4;
+    d.x = 150;
+    d.y = 240;
+    d.pinned = 0;
+    d.wait = 24;
   }
 }
 function Board(o: Options) {
@@ -197,7 +216,11 @@ function Board(o: Options) {
         )}
         <circle cx={d.x} cy={d.y} r="11" fill="#1d264e" stroke="#8794ad" strokeWidth="2" />
       </svg>
-      <small>{o.t("Táhni na své polovině · Šipky / WASD", "Drag on your side · Arrows / WASD")}</small>
+      <small>
+        {d.wait && d.y === 240
+          ? o.t("Vhazování", "Face-off")
+          : o.t("Táhni na své polovině · Šipky / WASD", "Drag on your side · Arrows / WASD")}
+      </small>
     </>
   );
 }

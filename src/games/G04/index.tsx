@@ -76,7 +76,13 @@ function Board({ run, t, change, paused }: Options) {
   return (
     <>
       <p>
-        {t("Spoj čísla do", "Merge to")} {target}
+        {won
+          ? t("Cíl splněn!", "Target reached!")
+          : d.continued
+            ? t("Největší kámen", "Highest tile")
+            : t("Spoj čísla do", "Merge to")}{" "}
+        {d.continued ? Math.max(...d.cells) : target}
+        {!won && !d.continued && ` · ${t("Další", "Next")} ${Math.min(target, 2 * Math.max(...d.cells))}`}
       </p>
       <div
         className="board numbers"

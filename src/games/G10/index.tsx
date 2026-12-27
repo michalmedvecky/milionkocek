@@ -13,6 +13,7 @@ const schema = z.strictObject({
   off: z.number().min(-120).max(120),
   sign: z.literal([-1, 1]),
   perfect: z.boolean(),
+  streak: z.int().nonnegative().optional(),
 });
 export type Tower = z.infer<typeof schema>;
 export function step(s: Run, d: Tower) {
@@ -28,6 +29,7 @@ export function stop(d: Tower, s: Run) {
     return;
   }
   d.perfect = Math.abs(d.off) <= Math.max(s.mode === 0 ? 3 : 1, b[size] * [0.06, 0.03, 0.02][s.mode]);
+  d.streak = d.perfect ? (d.streak ?? 0) + 1 : 0;
   if (!d.perfect) {
     b[axis] += Math.max(0, d.off);
     b[size] -= Math.abs(d.off);
@@ -59,7 +61,7 @@ function Board(o: Options) {
       <p>
         {o.t("Patro", "Floor")} {s.steps} · {s.score} ·{" "}
         {Math.round(100 * Math.max(0, 1 - Math.abs(d.off) / block[s.steps % 2 ? "h" : "w"]))}%{" "}
-        {d.perfect ? "★" : ""}
+        {d.perfect ? `★ ×${d.streak ?? 1}` : ""}
       </p>
       <button
         className="tower"
@@ -103,7 +105,11 @@ function Board(o: Options) {
           })}
         </svg>
       </button>
-      <small>{o.t("Klepni na věž nebo stiskni mezerník.", "Tap the tower or press space.")}</small>
+      <small>
+        {s.steps
+          ? o.t("Přesné patro dá dva body.", "Perfect floors score two.")
+          : o.t("Klepni na věž nebo stiskni mezerník.", "Tap the tower or press space.")}
+      </small>
     </>
   );
 }

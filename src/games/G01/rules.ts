@@ -87,17 +87,17 @@ export function move(s: Run, index: number, i: number) {
   d.lines += lines;
   d.pieces[index] = null;
   if (!d.pieces.some(Boolean)) d.pieces = batch(next);
-  if (
-    !d.pieces.some((piece) => {
-      if (!piece) return false;
-      let shape = piece.shape;
-      for (let k = 0; k < (s.mode === 0 && s.id === "G01" ? 4 : 1); k++) {
-        if (d.cells.some((_, j) => targets(d.cells, shape, j).length)) return true;
-        shape = rotate(shape);
-      }
-      return false;
-    })
-  )
-    next.end = "done";
+  if (!fits(d, s) && !(s.id === "G34" && s.mode === 0 && !d.swapped)) next.end = "done";
   return { next, cleared };
+}
+export function fits(d: Garden, s: Run) {
+  return d.pieces.some((piece) => {
+    if (!piece) return false;
+    let shape = piece.shape;
+    for (let k = 0; k < (s.mode === 0 && s.id === "G01" ? 4 : 1); k++) {
+      if (d.cells.some((_, j) => targets(d.cells, shape, j).length)) return true;
+      shape = rotate(shape);
+    }
+    return false;
+  });
 }

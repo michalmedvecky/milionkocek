@@ -115,7 +115,11 @@ function Board(o: Options) {
           )}
         </div>
       </div>
-      <small>{o.t("Klepni, až květ rozkvete.", "Tap when the flower opens.")}</small>
+      <small>
+        {o.run.players === 1 && d.history.length
+          ? `${o.t("Nejrychleji", "Fastest")} · ${Math.min(...d.history)} ms`
+          : o.t("Klepni, až květ rozkvete.", "Tap when the flower opens.")}
+      </small>
     </>
   );
 }

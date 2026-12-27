@@ -130,3 +130,23 @@ export function exchange(s: Run, a: number, b: number) {
   }
   return { next, frames };
 }
+
+// Evaluate only the current swap and its automatic cascades. The player
+// decides what to do next, even when the previous suggestion was ignored.
+export function suggest(s: Run) {
+  const d = s.data as Gems;
+  let best: number[] = [],
+    high = -Infinity;
+  for (const pair of legal(d.cells)) {
+    const result = exchange(s, pair[0], pair[1]);
+    if (!result) continue;
+    const v = result.next.data as Gems;
+    const rows = (v.pots ?? []).reduce((sum, i) => sum + Math.floor(i / 7), 0);
+    const value = (d.need - v.need) * 100000 + rows * 1000 + Math.min(999, result.next.score - s.score);
+    if (value >= high) {
+      high = value;
+      best = pair;
+    }
+  }
+  return best;
+}

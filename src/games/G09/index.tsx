@@ -165,6 +165,7 @@ function Board({ run, t, paused, change }: Options) {
       />
       <p>
         {t("Dvojice", "Pairs")} {d.pairs.length}/{d.deck.length / 2}
+        {run.players === 1 && ` · ${t("Omyly", "Misses")} ${run.steps - d.pairs.length}`}
       </p>
     </>
   );

@@ -1,10 +1,10 @@
 import { Ink, Stamp } from "../../shared/ink";
 import levels from "./levels.json";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import type { Game, Options } from "../../core/rules";
 import { Grid } from "../../shared/grid";
-import { init, exchange, adjacent, legal, type Gems } from "./rules";
+import { init, exchange, adjacent, suggest, type Gems } from "./rules";
 function Gem({ n }: { n: number }) {
   if (!n) return null;
   return (
@@ -68,7 +68,8 @@ function Board({ run, t, paused, reduced, change }: Options) {
     const timer = setTimeout(() => wait(true), 14000);
     return () => clearTimeout(timer);
   }, [run.mode, paused, choice, frame]);
-  const hint = (run.mode === 0 || idle) && !frame ? legal(d.cells)[0] : [];
+  const help = (run.mode === 0 || idle) && !frame && !paused && choice < 0;
+  const hint = useMemo(() => (help ? suggest(run) : []), [run, help]);
   const names = [
     t("Duha", "Rainbow"),
     t("Modrý", "Blue"),
@@ -120,7 +121,9 @@ function Board({ run, t, paused, reduced, change }: Options) {
       />
       <p aria-live="polite">
         {frame
-          ? t("Kameny padají…", "Gems falling…")
+          ? step >= 3
+            ? t(`Kaskáda ×${Math.ceil(step / 2)}`, `Cascade ×${Math.ceil(step / 2)}`)
+            : t("Kameny padají…", "Gems falling…")
           : bad
             ? t("Zkus jinou dvojici. Tah ti zůstal.", "Try another pair. No move lost.")
             : t("Spoj tři stejné kameny v řadě.", "Line up three matching gems.")}

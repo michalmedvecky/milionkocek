@@ -46,6 +46,8 @@ function Board({ run, t, change }: Options) {
   const { n, solution } = paths(run.level, run.mode),
     d = run.data as Sky;
   const end = (i: number) => solution.findIndex((p) => p[0] === i || p.at(-1) === i);
+  const filled = d.trails.flat().length;
+  const connected = d.trails.filter((path, i) => path.length > 1 && end(path.at(-1) ?? -1) === i).length;
   function tap(i: number, drag = false) {
     if (i < 0 || i >= n * n) return;
     const next = structuredClone(run),
@@ -85,7 +87,10 @@ function Board({ run, t, change }: Options) {
   return (
     <>
       <p>
-        {t("Vyplň celou oblohu", "Fill the sky")} · {d.trails.flat().length}/{n * n}
+        {connected === solution.length && filled < n * n
+          ? t("Prodluž některou cestu", "Extend a path")
+          : `${t("Spojeno", "Connected")} ${connected}/${solution.length}`}{" "}
+        · {filled}/{n * n}
       </p>
       <Grid
         style="sky"

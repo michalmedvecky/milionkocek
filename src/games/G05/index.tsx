@@ -43,6 +43,7 @@ export function step(s: Run, d: Bowl) {
   const w = s.mode === 2 ? 255 : 300;
   const gone = new Set<Fruit>(),
     born: Fruit[] = [];
+  const positions = d.balls.map((b) => [b.x, b.y]);
   for (const b of d.balls) {
     const r = radius(b.kind);
     b.vy = Math.min(b.vy + 0.21, 7);
@@ -93,8 +94,12 @@ export function step(s: Run, d: Bowl) {
           v.vy += k * impulse * ny;
         }
       }
+  // Contacts cancel gravity through position corrections, not just velocity.
+  d.balls.forEach((b, i) => {
+    const [x, y] = positions[i];
+    b.rest = Math.hypot(b.x - x, b.y - y) < 0.65 ? b.rest + 1 : 0;
+  });
   d.balls = d.balls.filter((v) => !gone.has(v)).concat(born);
-  for (const b of d.balls) b.rest = Math.hypot(b.vx, b.vy) < 0.65 ? b.rest + 1 : 0;
   d.over = d.balls.some((b) => b.rest > 10 && b.y - radius(b.kind) < 76) ? d.over + 1 : 0;
   if (d.over >= 120) s.end = "done";
 }
@@ -192,9 +197,14 @@ function Board(o: Options) {
         ))}
       </svg>
       <small>
-        {d.can
-          ? o.t("Pusť v míse pro shoz, mimo ni pro zrušení.", "Release inside to drop, outside to cancel.")
-          : o.t("Počkej na dopad…", "Wait for landing…")}
+        {d.over > 0
+          ? o.t(
+              `Nad čárou · ${((120 - d.over) / 60).toFixed(1)} s`,
+              `Above the line · ${((120 - d.over) / 60).toFixed(1)} s`,
+            )
+          : d.can
+            ? o.t("Pusť v míse pro shoz, mimo ni pro zrušení.", "Release inside to drop, outside to cancel.")
+            : o.t("Počkej na dopad…", "Wait for landing…")}
       </small>
     </>
   );

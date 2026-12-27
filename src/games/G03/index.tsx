@@ -93,12 +93,22 @@ function Board({ run, t, change }: Options) {
     pick(-1);
     change(next);
   }
+  const stuck = d.tubes.every(
+    (tube, i) =>
+      !tube.length ||
+      d.tubes.every(
+        (target, j) =>
+          i === j || target.length === cap || (target.at(-1) !== tube.at(-1) && target.length > 0),
+      ),
+  );
   return (
     <>
       <p>
-        {one
-          ? t("Jedna barva v každé věži", "One color per tower")
-          : t("Jedna barva v každé baňce", "One color per flask")}{" "}
+        {stuck
+          ? t("Slepá ulička. Vrať tah.", "Dead end. Undo a move.")
+          : one
+            ? t("Jedna barva v každé věži", "One color per tower")
+            : t("Jedna barva v každé baňce", "One color per flask")}{" "}
         · {run.steps}
       </p>
       <div className={one ? "lab marble" : "lab"}>
