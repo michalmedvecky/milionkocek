@@ -20,6 +20,7 @@ export function panel(level: number) {
 }
 type WindowArt = { paint: number[]; free: boolean };
 function Board({ run, t, change }: Options) {
+  const [lens, focus] = useState<{ i: number; x: number; y: number }>();
   const { sheet, resize } = usePaperZoom();
   const d = run.data as WindowArt,
     parts = panel(run.level),
@@ -55,6 +56,17 @@ function Board({ run, t, change }: Options) {
               onKeyDown={(e) => {
                 if (e.key === "Enter") fill(i);
               }}
+              onPointerDown={(e) => {
+                if (e.isPrimary)
+                  focus({
+                    i,
+                    x: Math.min(innerWidth - 40, Math.max(40, e.clientX)),
+                    y: e.clientY > 124 ? e.clientY - 80 : e.clientY + 80,
+                  });
+              }}
+              onPointerLeave={() => focus(undefined)}
+              onPointerCancel={() => focus(undefined)}
+              onPointerUp={() => focus(undefined)}
               onClick={() => fill(i)}
             >
               <polygon
@@ -79,8 +91,42 @@ function Board({ run, t, change }: Options) {
           ))}
         </svg>
       </div>
+      {lens && (
+        <span
+          aria-hidden="true"
+          className="lens"
+          style={{ left: lens.x, top: lens.y, display: "block", background: "#fff1cd" }}
+        >
+          <svg aria-hidden="true" viewBox={`${parts[lens.i].x - 30} ${parts[lens.i].y - 30} 60 60`}>
+            {parts.map(({ corners, target }, i) => (
+              <polygon
+                key={i}
+                points={corners.join(" ")}
+                stroke="#192a29"
+                strokeWidth="1.5"
+                fill={i === lens.i ? palette[d.free ? color : target] : (palette[d.paint[i]] ?? "#fff1cd")}
+              />
+            ))}
+            {!d.free && (
+              <text
+                x={parts[lens.i].x}
+                y={parts[lens.i].y + 5}
+                stroke="white"
+                strokeWidth="3"
+                paintOrder="stroke"
+                textAnchor="middle"
+                fill="#192a29"
+              >
+                {parts[lens.i].target + 1}
+              </text>
+            )}
+          </svg>
+        </span>
+      )}
       <Palette t={t} n={d.free ? 24 : 7} color={color} pick={pick} />
-      <button onClick={() => resize(() => scale(zoom === 1 ? 2 : 1))}>{zoom === 1 ? "2×" : "1×"}</button>
+      <button onClick={() => resize(() => scale(zoom === 1 ? 2 : 1))}>
+        {zoom === 1 ? "2×" : "1×"} · {d.paint.filter((v) => v >= 0).length}/{parts.length}
+      </button>
       {complete && !d.free && (
         <button onClick={() => change({ ...run, data: { ...d, free: true } })}>
           {t("Volná paleta", "Free palette")}

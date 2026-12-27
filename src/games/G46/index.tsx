@@ -24,6 +24,7 @@ function Board({ run, t, change, paused }: Options) {
   const d = run.data as Toys,
     n = [4, 5, 6][run.mode],
     held = useRef(new Map<number, number>());
+  const swipe = useRef<{ x: number; y: number; at: number } | undefined>(undefined);
   const popped = useRef(new Set<number>());
   const current = useRef(d);
   current.current = d;
@@ -114,11 +115,33 @@ function Board({ run, t, change, paused }: Options) {
             aria-label={names[1]}
             className="spinner"
             style={{ transform: `rotate(${d.spin}deg)` }}
-            onClick={() =>
+            onPointerDown={(e) => {
+              if (!e.isPrimary) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              swipe.current = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+            }}
+            onLostPointerCapture={() => {
+              swipe.current = undefined;
+            }}
+            onPointerUp={(e) => {
+              const a = swipe.current;
+              if (!a || !e.isPrimary) return;
+              swipe.current = undefined;
+              const dx = e.clientX - a.x,
+                dy = e.clientY - a.y;
+              const speed = Math.hypot(dx, dy) / Math.max(30, e.timeStamp - a.at);
+              const turns = Math.hypot(dx, dy) < 10 ? 3 + run.mode : Math.min(8, 1 + Math.round(speed * 3));
+              const dir = Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : Math.sign(dy);
               edit((v) => {
-                v.spin += 1080 + run.mode * 360;
-              })
-            }
+                v.spin += 360 * turns * (dir || 1);
+              });
+            }}
+            onClick={(e) => {
+              if (!e.detail)
+                edit((v) => {
+                  v.spin += 1080 + run.mode * 360;
+                });
+            }}
           >
             <Ink name="gear" />
           </button>

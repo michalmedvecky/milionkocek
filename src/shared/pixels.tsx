@@ -161,6 +161,10 @@ export function PixelBoard({ run, t, change }: Options) {
       data: { image, past: [...d.past.slice(-29), d.image], future: [] },
       steps: run.steps + 1,
     };
+    if (numbered && image.every((v, i) => v >= 0 || template(i, n, run.level) !== color)) {
+      const next = image.indexOf(-1);
+      if (next >= 0) pick(template(next, n, run.level));
+    }
     if (numbered && !image.includes(-1)) {
       next.end = "win";
       next.score = n * n;
@@ -174,7 +178,10 @@ export function PixelBoard({ run, t, change }: Options) {
       return;
     }
     if (tool === 3) {
-      if (image[i] >= 0) pick(image[i]);
+      if (image[i] >= 0) {
+        pick(image[i]);
+        set(0);
+      }
       return;
     }
     if (tool === 2) fill(image, n, i, color);
@@ -199,6 +206,11 @@ export function PixelBoard({ run, t, change }: Options) {
       x: Math.min(window.innerWidth - 38, Math.max(38, e.clientX)),
       y: e.clientY > 124 ? e.clientY - 80 : e.clientY + 80,
     });
+    // Sample a single cell for bucket and eyedropper, even when the finger slides.
+    if (!numbered && tool >= 2) {
+      active.last = x + y * n;
+      return;
+    }
     const start = active.last < 0 ? x + y * n : active.last,
       dx = x - (start % n),
       dy = y - Math.floor(start / n),
@@ -301,6 +313,9 @@ export function PixelBoard({ run, t, change }: Options) {
             const a = drawing.current;
             if (a?.id === e.pointerId) {
               draw(e);
+              if (!numbered && tool >= 2 && a.last >= 0) {
+                ink(a.image, a.last);
+              }
               drawing.current = undefined;
               preview(undefined);
               commit(a.image);
@@ -366,7 +381,8 @@ export function PixelBoard({ run, t, change }: Options) {
       {numbered ? (
         <button
           onClick={() => {
-            const i = d.image.indexOf(-1);
+            const same = d.image.findIndex((v, i) => v < 0 && template(i, n, run.level) === color);
+            const i = same >= 0 ? same : d.image.indexOf(-1);
             if (i >= 0) {
               pick(template(i, n, run.level));
               select(i);

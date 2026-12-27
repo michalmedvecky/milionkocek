@@ -35,6 +35,13 @@ function Board({ run, t, change }: Options) {
   const d = run.data as Scene,
     [selected, pick] = useState(-1),
     [ghost, preview] = useState<number[]>();
+  const partner =
+    ghost &&
+    d.items.findIndex(
+      (q) =>
+        Math.hypot(q.x - ghost[0], q.y - ghost[1]) < 13 &&
+        combos.some(([a, b]) => d.items[selected]?.kind === a && q.kind === b),
+    );
   function edit(fn: (draft: Scene) => void) {
     const draft = structuredClone(d);
     fn(draft);
@@ -58,7 +65,9 @@ function Board({ run, t, change }: Options) {
   return (
     <>
       <p>
-        {t("Postavy a pokoj", "Characters and rooms")} · {d.items.length}/100
+        {partner !== undefined && partner >= 0
+          ? `${labels[d.items[selected].kind]} + ${labels[d.items[partner].kind]}`
+          : `${t("Postavy a pokoj", "Characters and rooms")} · ${d.items.length}/100`}
       </p>
       <div className="house">
         {d.items.map((v, i) => {
@@ -73,6 +82,7 @@ function Board({ run, t, change }: Options) {
                 top: `${(i === selected && ghost?.[1]) || v.y}%`,
                 transform: `translate(-50%,-50%) rotate(${v.angle}deg)`,
                 zIndex: i === selected && ghost ? 1 : 0,
+                outline: i === partner ? "4px dashed #efb73b" : undefined,
               }}
               onPointerDown={(e) => {
                 if (!e.isPrimary) return;
@@ -92,6 +102,17 @@ function Board({ run, t, change }: Options) {
               onLostPointerCapture={() => preview(undefined)}
               onPointerUp={(e) => {
                 if (!e.isPrimary || selected !== i) return;
+                const box = e.currentTarget.parentElement?.getBoundingClientRect();
+                if (
+                  box &&
+                  (e.clientX < box.left ||
+                    e.clientY < box.top ||
+                    e.clientX > box.right ||
+                    e.clientY > box.bottom)
+                ) {
+                  preview(undefined);
+                  return;
+                }
                 const [x, y] = ghost ? at(e) : [v.x, v.y];
                 edit((a) => {
                   const target = a.items[i];

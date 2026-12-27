@@ -49,3 +49,33 @@ for (const id of [26, 27]) {
     await expect(page.locator(".lineWrap [data-ghost=true]")).toHaveCount(0);
   });
 }
+
+test("top view finds the right material and layer and undo restores the template", async ({ page }) => {
+  await play(page, 44);
+  const find = page.getByRole("button", { name: /Najít kostku/ });
+  await find.tap();
+  await expect(page.getByLabel("Půdorys")).toHaveAttribute("aria-pressed", "true");
+  await page.locator(".cubes [data-next=true]").tap();
+  await expect(find).toContainText("1/");
+  await page.getByLabel("Zpět", { exact: true }).tap();
+  await expect(find).toContainText("0/");
+});
+test("cloud accepts drag and a full wash circle", async ({ page }) => {
+  await play(page, 45);
+  await aim(page, ".choices button", 1);
+  await page.mouse.down();
+  await aim(page, ".cloud");
+  await page.mouse.up();
+  await expect(page.getByLabel("Nakrmit")).toHaveAttribute("aria-pressed", "true");
+  const r = await page.locator(".cloud svg").first().boundingBox();
+  if (!r) throw Error("cloud");
+  for (let i = 0; i <= 16; i++) {
+    await page.mouse.move(
+      r.x + r.width / 2 + 45 * Math.cos((Math.PI * i) / 8),
+      r.y + r.height / 2 + 45 * Math.sin((Math.PI * i) / 8),
+    );
+    if (!i) await page.mouse.down();
+  }
+  await page.mouse.up();
+  await expect(page.getByLabel("Vykoupat")).toHaveAttribute("aria-pressed", "true");
+});

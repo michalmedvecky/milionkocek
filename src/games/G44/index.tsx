@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RotateCw, Undo2, Hammer, ZoomIn } from "lucide-react";
+import { RotateCw, Undo2, Hammer, ZoomIn, Grid2X2 } from "lucide-react";
 import { z } from "zod";
 import { Palette, palette, usePaperZoom } from "../../shared/pixels";
 import type { Run, Options, Game } from "../../core/rules";
@@ -38,10 +38,28 @@ function Board({ run, t, change }: Options) {
     [color, pick] = useState(3),
     [layer, set] = useState(0),
     [rot, rotate] = useState(0),
+    [plan, flatten] = useState(false),
     [zoom, scale] = useState(false),
     [remove, toggle] = useState(false);
   const target = run.mode === 1 ? model(run.level) : [],
     blocks = new Map(d.blocks);
+  const next = target.find(([i, v]) => blocks.get(i) !== v);
+  function locate() {
+    if (!next) return;
+    const [i, v] = next;
+    pick(v);
+    set(Math.floor(i / 576));
+    toggle(false);
+    rotate(0);
+    flatten(true);
+    scale(true);
+    requestAnimationFrame(() => {
+      const el = sheet.current;
+      if (!el) return;
+      el.scrollLeft = (((i % 24) + 0.5) / 24) * el.scrollWidth - el.clientWidth / 2;
+      el.scrollTop = (((Math.floor(i / 24) % 24) + 0.5) / 24) * el.scrollHeight - el.clientHeight / 2;
+    });
+  }
   const match = target.every(([k, v]) => blocks.get(k) === v);
   function index(x: number, y: number) {
     for (let i = 0; i < rot; i++) [x, y] = [y, 23 - x];
@@ -74,8 +92,15 @@ function Board({ run, t, change }: Options) {
             while (z > 0 && !blocks.has(base + 576 * z)) z--;
             const v = blocks.get(base + 576 * z);
             return (
-              <g key={i} transform={`translate(${250 + (x - y) * 10} ${140 + (x + y) * 6 - z * 10})`}>
-                {v !== undefined && (
+              <g
+                key={i}
+                transform={
+                  plan
+                    ? `translate(${((x + 0.5) * 500) / 24} ${((y + 0.5) * 500) / 24})`
+                    : `translate(${250 + (x - y) * 10} ${140 + (x + y) * 6 - z * 10})`
+                }
+              >
+                {!plan && v !== undefined && (
                   <>
                     <path d="M-10 0V10L0 16 10 10V0Z" fill={palette[v]} stroke="#192a29" />
                     <path d="M10 0V10L0 16V6Z" fill="#192b2a66" pointerEvents="none" />
@@ -90,11 +115,13 @@ function Board({ run, t, change }: Options) {
                     if (e.key === "Enter") place(k);
                   }}
                   onClick={() => place(k)}
-                  d="M0 -6 10 0 0 6 -10 0Z"
-                  fill={palette[v ?? -1] ?? (guide ? "#fff1cd" : "#8cbaad")}
+                  data-next={next?.[0] === k}
+                  d={plan ? "M-10 -10H10V10H-10Z" : "M0 -6 10 0 0 6 -10 0Z"}
+                  fill={palette[(plan ? c : v) ?? -1] ?? (guide ? "#fff1cd" : "#8cbaad")}
                   stroke={
                     guide && guide[1] !== c ? palette[guide[1]] : v !== undefined ? "#192b2a" : "#fff1cd"
                   }
+                  strokeDasharray={plan && next?.[0] === k ? "4 2" : undefined}
                   strokeWidth={guide ? 2 : 0.6}
                 />
               </g>
@@ -103,6 +130,9 @@ function Board({ run, t, change }: Options) {
         </svg>
       </div>
       <div className="choices">
+        <button aria-pressed={plan} aria-label={t("Půdorys", "Top view")} onClick={() => flatten(!plan)}>
+          <Grid2X2 />
+        </button>
         <button aria-label={t("Otočit", "Rotate")} onClick={() => rotate((rot + 1) % 4)}>
           <RotateCw />
         </button>
@@ -129,23 +159,24 @@ function Board({ run, t, change }: Options) {
           toggle(false);
         }}
       />
-      {target.length > 0 && (
-        <small>
-          {t("Předloha", "Template")} · {target.filter(([k, v]) => blocks.get(k) === v).length}/
-          {target.length}
-        </small>
-      )}
-      <button
-        onClick={() =>
-          change({
-            ...run,
-            score: target.length && match ? 1 : 0,
-            end: target.length && match ? "win" : "saved",
-          })
-        }
-      >
-        {t("Uložit stavbu", "Save build")}
-      </button>
+      <div className="choices">
+        {target.length > 0 && (
+          <button disabled={!next} onClick={locate} aria-label={t("Najít kostku", "Find block")}>
+            {t("Najít", "Find")} · {target.filter(([k, v]) => blocks.get(k) === v).length}/{target.length}
+          </button>
+        )}
+        <button
+          onClick={() =>
+            change({
+              ...run,
+              score: target.length && match ? 1 : 0,
+              end: target.length && match ? "win" : "saved",
+            })
+          }
+        >
+          {t("Uložit stavbu", "Save build")}
+        </button>
+      </div>
     </>
   );
 }

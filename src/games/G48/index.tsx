@@ -22,13 +22,15 @@ function Board({ run, t, change }: Options) {
   const sand = ["#fae3aa", "#f1c382", "#b8a297"][run.mode];
   function draw(e: React.PointerEvent<SVGSVGElement>) {
     if (!e.isPrimary || !current.current) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    if (tool === 1 || tool === 2) current.current.points = [];
-    if (current.current.points.length < 1024)
-      current.current.points.push([
-        ((e.clientX - r.left) * 320) / r.width,
-        ((e.clientY - r.top) * 400) / r.height,
-      ]);
+    const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+      e.currentTarget.getScreenCTM()?.inverse(),
+    );
+    const points = current.current.points;
+    if (tool === 1 || tool === 2) points.length = 0;
+    const prev = points.at(-1);
+    if (prev && Math.hypot(x - prev[0], y - prev[1]) < 1.3) return;
+    if (points.length >= 1024) current.current.points = points.filter((_, i) => i % 2 === 0);
+    current.current.points.push([x, y]);
     set({ ...current.current });
   }
   return (
@@ -61,7 +63,10 @@ function Board({ run, t, change }: Options) {
         onPointerUp={(e) => {
           if (!e.isPrimary) return;
           draw(e);
-          if (current.current)
+          const r = e.currentTarget.getBoundingClientRect();
+          const outside =
+            e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          if (current.current && (!(tool === 1 || tool === 2) || !outside))
             change({
               ...run,
               steps: run.steps + 1,
@@ -100,6 +105,9 @@ function Board({ run, t, change }: Options) {
             );
           return (
             <g key={i} fill="none" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round">
+              {points.length === 1 && (
+                <circle cx={x} cy={y} r={w / 2} fill={tool === 3 ? "url(#eraseSand)" : "#a96735"} />
+              )}
               {tool !== 3 && (
                 <polyline points={points.join(" ")} stroke="#fff2c4" transform="translate(0 2)" />
               )}

@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { Ink } from "../../shared/ink";
 import { Apple, Bath, Shirt, Sun } from "lucide-react";
 import { z } from "zod";
@@ -12,11 +13,17 @@ const schema = z.strictObject({
 type Cloud = z.infer<typeof schema>;
 function Board({ run, t, change }: Options) {
   const d = run.data as Cloud;
+  const cloud = useRef<HTMLDivElement>(null),
+    wash = useRef({ angle: 0, total: 0 });
+  const [item, show] = useState<{ i: number; x: number; y: number }>();
+  const tools = [Shirt, Apple, Bath],
+    IconInHand = item && tools[item.i];
+  const task = [0, 1, 2, 3].find((i) => !d.acts.includes(i)) ?? 4;
   function doIt(i: number) {
     const next = structuredClone(run),
       v = next.data as Cloud;
     if (i === 0) v.hat = (v.hat + 1) % 8;
-    if (i === 3) v.stars = (v.stars % 5) + 1;
+    if (i === 3) v.stars = Math.min(5, v.stars + 1);
     if ((i !== 3 || v.stars === 5) && !v.acts.includes(i)) v.acts.push(i);
     v.face = i === 3 && v.stars === 5 ? 5 : i + 1;
     next.steps++;
@@ -25,10 +32,60 @@ function Board({ run, t, change }: Options) {
   return (
     <>
       <p>
-        {d.acts.length}/4 · {d.stars}/5 ★
+        {t(
+          ["Obleč mě", "Mám hlad", "Umyj mě kroužením", "Chyť hvězdy", "Hotovo!"][task],
+          ["Dress me", "Feed me", "Rub in circles", "Catch the stars", "All done!"][task],
+        )}{" "}
+        · {d.acts.length}/4 · {d.stars}/5 ★
       </p>
-      <div className={`cloud ${d.night ? "night" : ""}`}>
-        <svg viewBox="0 0 300 300" aria-hidden="true">
+      {item && IconInHand && (
+        <span
+          className="lens"
+          style={{
+            left: item.x,
+            top: item.y - 34,
+            display: "grid",
+            gridTemplateColumns: "1fr",
+            gridTemplateRows: "1fr",
+            placeItems: "center",
+            color: "white",
+            borderRadius: "50%",
+          }}
+        >
+          <IconInHand size={32} />
+        </span>
+      )}
+      <div ref={cloud} className={`cloud ${d.night ? "night" : ""}`}>
+        <svg
+          viewBox="0 0 300 300"
+          aria-hidden="true"
+          style={{ touchAction: "none" }}
+          onPointerDown={(e) => {
+            if (!e.isPrimary) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            const r = e.currentTarget.getBoundingClientRect();
+            wash.current = {
+              total: 0,
+              angle: Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2),
+            };
+          }}
+          onPointerMove={(e) => {
+            if (!e.currentTarget.hasPointerCapture(e.pointerId) || !e.isPrimary) return;
+            const r = e.currentTarget.getBoundingClientRect(),
+              x = e.clientX - r.left - r.width / 2,
+              y = e.clientY - r.top - r.height / 2;
+            if (Math.hypot(x, y) < 12 || Math.hypot(x, y) > r.width * 0.48) return;
+            const w = wash.current,
+              angle = Math.atan2(y, x),
+              delta = angle - w.angle;
+            w.angle = angle;
+            w.total += Math.atan2(Math.sin(delta), Math.cos(delta));
+            if (Math.abs(w.total) > Math.PI * 1.65) {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+              doIt(2);
+            }
+          }}
+        >
           <path
             d="M80 225C13 226 13 135 72 135C66 30 227 24 231 137C297 137 286 225 226 225Z"
             fill="#fff1cd"
@@ -53,6 +110,7 @@ function Board({ run, t, change }: Options) {
           <Ink name={`hat${d.hat}`} />
         </span>
         <button
+          disabled={d.stars === 5}
           aria-label={t("Chytit hvězdu", "Catch star")}
           style={{ top: `${[6, 75, 12, 72, 5][d.stars % 5]}%`, left: `${[7, 50, 73, 4, 43][d.stars % 5]}%` }}
           onClick={() => doIt(3)}
@@ -61,12 +119,41 @@ function Board({ run, t, change }: Options) {
         </button>
       </div>
       <div className="choices">
-        {[Shirt, Apple, Bath].map((Icon, i) => (
+        {tools.map((Icon, i) => (
           <button
             key={i}
             aria-label={t(["Obléct", "Nakrmit", "Vykoupat"][i], ["Dress", "Feed", "Bathe"][i])}
             aria-pressed={d.acts.includes(i)}
-            onClick={() => doIt(i)}
+            style={{ touchAction: "none" }}
+            onPointerDown={(e) => {
+              if (!e.isPrimary) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              show({ i, x: e.clientX, y: e.clientY });
+            }}
+            onPointerMove={(e) => {
+              if (e.isPrimary && e.currentTarget.hasPointerCapture(e.pointerId))
+                show({ i, x: e.clientX, y: e.clientY });
+            }}
+            onLostPointerCapture={() => show(undefined)}
+            onPointerUp={(e) => {
+              if (!e.isPrimary) return;
+              show(undefined);
+              const r = cloud.current?.getBoundingClientRect();
+              if (
+                [r, e.currentTarget.getBoundingClientRect()].some(
+                  (b) =>
+                    b &&
+                    e.clientX >= b.left &&
+                    e.clientX <= b.right &&
+                    e.clientY >= b.top &&
+                    e.clientY <= b.bottom,
+                )
+              )
+                doIt(i);
+            }}
+            onClick={(e) => {
+              if (!e.detail) doIt(i);
+            }}
           >
             <Icon />
           </button>
