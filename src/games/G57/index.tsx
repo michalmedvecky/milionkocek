@@ -118,6 +118,10 @@ function Board({ run, t, change, paused }: Options) {
       (s.data as Workshop).elapsed = time.current + performance.now() - start.current;
     change(s);
   }
+  function remember() {
+    history.current.push(structuredClone(data));
+    if (history.current.length > 24) history.current.shift();
+  }
   function input(i: number) {
     update((d) => {
       if (!d.testing) edit(d, i);
@@ -164,8 +168,10 @@ function Board({ run, t, change, paused }: Options) {
               value={n}
               onChange={(e) => {
                 const size = +e.target.value;
-                if (confirm(t("Nahradit mřížku novou?", "Replace grid?")))
+                if (confirm(t("Nahradit mřížku novou?", "Replace grid?"))) {
+                  remember();
                   update((d) => Object.assign(d, design(size)));
+                }
               }}
             >
               {Array.from({ length: 17 }, (_, i) => (
@@ -187,10 +193,7 @@ function Board({ run, t, change, paused }: Options) {
           n={n}
           style="draft"
           press={(i) => {
-            if (!testing) {
-              history.current.push(structuredClone(data));
-              if (history.current.length > 24) history.current.shift();
-            }
+            if (!testing) remember();
             input(i);
           }}
           drag={

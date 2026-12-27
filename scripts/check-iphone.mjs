@@ -56,10 +56,12 @@ try {
         [...images].map((src) => {
           let im = new Image();
           im.src = src;
-          return im.decode();
+          return im.decode().catch(() => {
+            throw Error("Image decoding failed for " + new URL(src, location.href).pathname);
+          });
         }),
       );
-    });
+    }).catch((error) => { throw Error(id + " · " + error.message); });
     if (!deployment && [1, 16, 43, 58].includes(n + 1)) await page.screenshot({ path: ".iphone/" + id + ".png" });
     await page.getByLabel("Pauza").tap();
     await page.getByRole("button", { name: "Domů", exact: true }).tap();

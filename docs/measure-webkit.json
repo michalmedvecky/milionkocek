@@ -1,5 +1,5 @@
 {
-  "build": "d86df1c0cd791dea",
+  "build": "cc8c719fa9b6a27a",
   "system": [
     "darwin",
     "27.0.0",
@@ -11,8 +11,8 @@
     "width": 390,
     "height": 844
   },
-  "openMs": 148,
-  "verifiedMs": 233,
+  "openMs": 131,
+  "verifiedMs": 159,
   "frames": 90,
   "averageFps": 60,
   "p95FrameMs": 18,

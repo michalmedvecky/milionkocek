@@ -59,6 +59,14 @@ test("top view finds the right material and layer and undo restores the template
   await expect(find).toContainText("1/");
   await page.getByLabel("Zpět", { exact: true }).tap();
   await expect(find).toContainText("0/");
+  for (let i = 0; i < 18; i++) {
+    if (i === 12) await find.tap();
+    await page.locator(".cubes [data-next=true]").tap();
+  }
+  await expect(find).toContainText("18/18");
+  await expect(find).toBeDisabled();
+  await page.getByText("Uložit stavbu").tap();
+  await expect(page.locator("dialog")).toBeVisible();
 });
 test("cloud accepts drag and a full wash circle", async ({ page }) => {
   await play(page, 45);
@@ -87,6 +95,11 @@ test("wall stroke is a single undoable edit", async ({ page }) => {
   await page.mouse.down();
   await aim(page, ".draft button", 5);
   await page.mouse.up();
+  await expect(blocks).toHaveCount(5);
+  page.once("dialog", (d) => d.accept());
+  await page.locator(".playfield select").selectOption("8");
+  await expect(page.locator(".draft button")).toHaveCount(64);
+  await page.getByLabel("Vrátit úpravu").tap();
   await expect(blocks).toHaveCount(5);
   await page.getByLabel("Vrátit úpravu").tap();
   await expect(blocks).toHaveCount(0);

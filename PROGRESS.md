@@ -215,3 +215,15 @@ Sestavení `57f4a158e88f2ad4` prošlo kontrolou typů, lintem, 79 jednotkovými 
 - [Uhni překážce](docs/screens/G30.png) odděluje běh od skoku. Každý má vlastní tlačítko. Ve WebKitu se podařilo přeskočit první rameno a ověřit pruhované varování i zmizení podlahy.
 
 Prošlo 88 jednotkových testů, 35 scénářů v Chromu, 29 ve WebKitu, kontrola typů, lint i produkční sestavení. Soukromý náhled ověřil všech 143 souborů a spuštění všech 58 her bez sítě. Ovládání se testovalo na Macu s emulací mobilního prohlížeče. Zbývá hra více lidmi na fyzickém iPhonu.
+
+## Dotykové ovládání zbývajících 53 her · cc8c719fa9b6a27a
+
+- G01–G06, G09, G31, G32 a G34 dovolují před puštěním zkontrolovat zamýšlený tah nebo snáz opravit chybu.
+- G07, G08 a G10–G22 mají úpravy podle způsobu hraní. Hadí louka a Ostrovy vlajek zpracují dvě zatáčky po sobě. V Papírových tancích lze měnit sílu bez posunu směru.
+- G26–G28, G33, G35–G40 a G49 ukazují cíl tahu, možnosti pohybu nebo načasování. Ve Spirálové věži určuje otočení délka tahu. Test kontroluje začátek všech dvaceti věží.
+- G41–G48 usnadňují práci s drobnými detaily. V půdorysu Kostkového světa lze postupovat po vrstvách. První předloha prošla testem od prvního bloku po uložení.
+- G50–G58 rozlišují krátká klepnutí, tažení a souběžné dotyky podle hry. Na Ostrově posledního světla lze řídit a držet puls zároveň. Stavitel tratí vrátí celou čáru i výměnu mřížky. Rada u majáku reaguje na polohu bedny.
+
+[Ovládání všech her a výsledky měření](docs/iphone.md) doplňují krátké automatizované partie ve WebKitu. Prošlo 94 jednotkových testů, 38 scénářů ve WebKitu a 45 v Chromu, kontrola typů, lint i produkční sestavení. V každém prohlížeči prošlo všech 574 kontrol rozložení. Soukromý náhled na novém sestavení ověřil 143 offline souborů a spuštění všech 58 her bez sítě. Na předchozím sestavení jeden průchod skončil chybou dekódování obrázku. Kontrola nově hlásí konkrétní hru a soubor. Příčina tohoto jednotlivého výpadku zůstala neověřená.
+
+Zbývá zkouška v Safari a z plochy na skutečném iPhonu, zejména přerušení dotyku systémovým gestem, ovládání dvěma palci a čitelnost drobných polí. Automatizace nepokrývá dohrání všech úrovní ani hodnocení hráči ve věku 13–15 let.

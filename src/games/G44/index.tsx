@@ -43,7 +43,8 @@ function Board({ run, t, change }: Options) {
     [remove, toggle] = useState(false);
   const target = run.mode === 1 ? model(run.level) : [],
     blocks = new Map(d.blocks);
-  const next = target.find(([i, v]) => blocks.get(i) !== v);
+  // Finish a layer before moving the view to the next floor.
+  const next = target.filter(([i, v]) => blocks.get(i) !== v).sort(([a], [b]) => a - b)[0];
   function locate() {
     if (!next) return;
     const [i, v] = next;
@@ -60,7 +61,7 @@ function Board({ run, t, change }: Options) {
       el.scrollTop = (((Math.floor(i / 24) % 24) + 0.5) / 24) * el.scrollHeight - el.clientHeight / 2;
     });
   }
-  const match = target.every(([k, v]) => blocks.get(k) === v);
+  const match = !next;
   function index(x: number, y: number) {
     for (let i = 0; i < rot; i++) [x, y] = [y, 23 - x];
     return y * 24 + x;
@@ -121,9 +122,28 @@ function Board({ run, t, change }: Options) {
                   stroke={
                     guide && guide[1] !== c ? palette[guide[1]] : v !== undefined ? "#192b2a" : "#fff1cd"
                   }
-                  strokeDasharray={plan && next?.[0] === k ? "4 2" : undefined}
+                  strokeDasharray={plan && guide && guide[1] !== c ? "4 2" : undefined}
                   strokeWidth={guide ? 2 : 0.6}
                 />
+                {plan && guide && guide[1] !== c && (
+                  <g pointerEvents="none">
+                    <rect
+                      x={-8}
+                      y={-8}
+                      width={16}
+                      height={16}
+                      fill="#fff1cd"
+                      stroke="#192a29"
+                      strokeWidth={0.75}
+                      strokeDasharray="2 2"
+                    />
+                    {next?.[0] === k ? (
+                      <path d="M-5 0H5M0 -5V5" stroke="#b63422" strokeWidth={2.25} />
+                    ) : (
+                      <circle r={3.5} fill={palette[guide[1]]} stroke="#192a29" strokeWidth={0.7} />
+                    )}
+                  </g>
+                )}
               </g>
             );
           })}

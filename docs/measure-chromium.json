@@ -1,5 +1,5 @@
 {
-  "build": "d86df1c0cd791dea",
+  "build": "cc8c719fa9b6a27a",
   "system": [
     "darwin",
     "27.0.0",
@@ -11,13 +11,13 @@
     "width": 390,
     "height": 844
   },
-  "openMs": 106,
-  "verifiedMs": 186,
+  "openMs": 95,
+  "verifiedMs": 175,
   "frames": 90,
   "averageFps": 60,
   "p95FrameMs": 16.7,
   "transitions": 20,
   "activeAudioNodes": 0,
-  "heapBefore": 6888946,
-  "heapAfter": 8463429
+  "heapBefore": 7029417,
+  "heapAfter": 8669674
 }
