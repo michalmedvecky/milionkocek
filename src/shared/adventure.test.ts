@@ -174,3 +174,83 @@ it("leads the player back to the target after a misplaced crate push", () => {
   for (let n = 0; n < 12 && d.box !== 25; n++) interact(d, crateHint(d.box, d.at));
   expect(d.box).toBe(25);
 });
+
+it("starts all eight island players clear of cover and shares an exact tie", () => {
+  for (let l = 1; l <= 3; l++) {
+    const s = create(lastLight, 1, l, 1, 42),
+      d = s.data as Island;
+    for (const p of d.p) expect(clear(p, p, d.walls, 25)).toBe(true);
+    d.frame = 8999;
+    d.items = [];
+    for (const p of d.p) Object.assign(p, { x: 160, y: 160, shield: 100, life: 5 });
+    play(s, d, pads(), false, false);
+    expect(s.end).toBe("draw");
+  }
+});
+it("can defend and counter on both bridges on every map", () => {
+  for (const mode of [0, 1, 2] as const)
+    for (let l = 1; l <= 3; l++) {
+      const s = create(castles, mode, l, 1, 42),
+        d = s.data as War;
+      while (!s.end && d.frame < 10800) {
+        if (d.frame % 30 === 0) {
+          const threat = d.army.filter((a) => a.side === 1).sort((a, b) => b.y - a.y)[0];
+          d.selected[0] = threat && threat.y > 178 ? 1 : 4;
+          deploy(d, 0, threat?.lane ?? 0);
+        }
+        war(s, d);
+      }
+      expect(s.end).toBe("win");
+    }
+});
+it("can clear the red gates by steering through them in challenge heats", () => {
+  for (let l = 1; l <= 6; l++) {
+    const s = create(relay, 2, l),
+      d = s.data as Race;
+    const controls = pads();
+    for (let f = 0; !s.end && f < 17000; f++) {
+      d.ready = true;
+      const p = d.p[0],
+        obstacles = course(l, d.heat);
+      const gate = obstacles.find((b) => b.y > p.distance && b.type === 1);
+      controls[0].x = gate ? Math.sign(gate.x - p.x) : 0;
+      controls[0].dash = obstacles.some((b) => b.y > p.distance && b.y - p.distance < 6);
+      race(s, d, controls);
+    }
+    expect(s.score).toBe(24);
+    expect(s.end).toBe("win");
+  }
+});
+it("survives all 45 orchard campaigns with a mixed defence", () => {
+  for (const mode of [0, 1, 2] as const)
+    for (let level = 1; level <= 15; level++) {
+      const s = create(orchard, mode, level),
+        d = s.data as Orchard;
+      for (let f = 0; !s.end && f < 70000; f++) {
+        if (d.planning || f % 90 === 0) {
+          const lanes = plan(s, d.wave).map((e) => e.lane);
+          for (const [x, kind] of [
+            [0, 0],
+            [1, 1],
+            [2, 2],
+            [3, 1],
+            [5, 3],
+            [4, 1],
+          ]) {
+            d.tool = kind;
+            for (const lane of kind === 0 ? lanes.slice(-2).reverse() : lanes) plantAt(d, lane * 7 + x);
+          }
+          d.planning = false;
+        }
+        grow(s, d);
+      }
+      expect(s.end, `mode ${mode}, orchard ${level}`).toBe("win");
+      expect(d.wave).toBe(waves(s));
+    }
+}, 15000);
+it("guides the longer crate path around a corner", () => {
+  const d = create(beacon, 2).data as Journey;
+  expect(d.box).toBe(16);
+  for (let i = 0; i < 16 && d.box !== 25; i++) interact(d, crateHint(d.box, d.at));
+  expect(d.box).toBe(25);
+});

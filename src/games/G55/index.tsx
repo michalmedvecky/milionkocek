@@ -59,6 +59,7 @@ export function step(s: Run, d: Race, pads: Control[]) {
     }
     if (v.air) v.air--;
     const obstacle = blocks.find((b) => b.y > v.distance);
+    const slalom = s.mode === 2 && obstacle?.type === 1;
     if (
       bot &&
       obstacle &&
@@ -67,12 +68,16 @@ export function step(s: Run, d: Race, pads: Control[]) {
       ((i + obstacle.y / 50 + d.heat) % (s.mode === 2 ? 7 : 4) !== 0 || v.falls > 1)
     )
       v.air = 42;
-    const move = bot ? (obstacle ? Math.sign(obstacle.x - v.x) * 0.59 : 0) : input.x * 2;
+    const move = bot
+      ? obstacle
+        ? Math.sign(obstacle.x - v.x) * (s.mode === 2 ? 1.12 : 0.59)
+        : 0
+      : input.x * 2;
     v.x = Math.min(286, Math.max(14, v.x + move));
     const speed = bot ? 0.22 + ((i * 3) % 7) * 0.006 + s.mode * 0.018 : 0.315;
     const last = v.distance;
     v.distance += speed;
-    if (obstacle && last < obstacle.y && v.distance >= obstacle.y && !v.air) {
+    if (obstacle && last < obstacle.y && v.distance >= obstacle.y && (!v.air || slalom)) {
       if (obstacle.type === 0) v.x = Math.max(14, Math.min(286, v.x + (obstacle.x < 145 ? 54 : -54)));
       else if (
         obstacle.type === 1
@@ -80,6 +85,7 @@ export function step(s: Run, d: Race, pads: Control[]) {
           : Math.abs(v.x - (150 + 95 * Math.sin(d.frame / 50))) < 56
       ) {
         v.distance = v.checkpoint;
+        v.air = 0;
         v.delay = 52;
         v.falls++;
         return;
@@ -141,12 +147,17 @@ function Board(o: Options) {
                 {(b.x < 145 ? "▶ " : "◀ ").repeat(12)}
               </text>
             ) : b.type === 1 ? (
-              <path
-                d={`M0 0H${b.x - 35}M300 0H${b.x + 35}`}
-                stroke="#b63422"
-                strokeWidth="13"
-                strokeLinecap="round"
-              />
+              <g>
+                {o.run.mode === 2 && (
+                  <path d={`M${b.x - 8} 6l8 -12 8 12`} fill="none" stroke="#1b6658" strokeWidth="5" />
+                )}
+                <path
+                  d={`M0 0H${b.x - 35}M300 0H${b.x + 35}`}
+                  stroke="#b63422"
+                  strokeWidth="13"
+                  strokeLinecap="round"
+                />
+              </g>
             ) : (
               <rect
                 x={94 + 95 * Math.sin(d.frame / 50)}
@@ -167,9 +178,9 @@ function Board(o: Options) {
               {!p.delay &&
                 !p.air &&
                 i < o.run.players &&
-                course(o.run.level, d.heat).some((b) => b.y > p.distance && b.y - p.distance <= 13) && (
-                  <circle r="16" stroke="#ffed75" strokeWidth="4" fill="none" />
-                )}
+                course(o.run.level, d.heat).some(
+                  (b) => (o.run.mode !== 2 || b.type !== 1) && b.y > p.distance && b.y - p.distance <= 13,
+                ) && <circle r="16" stroke="#ffed75" strokeWidth="4" fill="none" />}
               <Stamp name="runner" x={-2} y={p.air ? -27 : -14} size={27} />
               <circle
                 cy={p.air ? -13 : 0}
@@ -218,7 +229,10 @@ export const relay: Game = {
     "Drag sideways to steer. Tap the stick to jump.",
   ],
   easy: ["Střídavá časovka proti pomalejším botům.", "Take turns racing slower bots."],
-  hard: ["Rychlejší boti.", "Faster bots."],
+  hard: [
+    "Rychlejší boti. Červenou brankou musíš proběhnout i ve skoku.",
+    "Faster bots. Steer between the red posts even when jumping.",
+  ],
   init: () => ({ p: Array.from({ length: 8 }, (_, i) => fresh(i)), frame: 0, heat: 0, turn: 0, ready: true }),
   valid: (x, s) => {
     const a = schema.safeParse(x);

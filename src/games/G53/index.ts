@@ -7,8 +7,8 @@ export const lastLight: Game = {
   action: true,
   title: ["Ostrov posledního světla", "Last Light"],
   goal: [
-    "Zůstaň uvnitř kruhu a zachovej světlo proti sedmi botům.",
-    "Stay inside the ring and keep your light against seven bots.",
+    "Přežij sedm soupeřů. Za každého máš 100 bodů, za zbylý článek bod.",
+    "Outlast seven rivals for 100 points each, plus one per remaining cell.",
   ],
   hint: [
     "Táhni pro pohyb, použij puls na viditelného soupeře nebo postav zeď za dva články.",

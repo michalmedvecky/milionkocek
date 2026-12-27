@@ -48,6 +48,15 @@ export function plantAt(d: Orchard, i: number) {
   d.water -= costs[d.tool];
   d.plants[i] = { kind: d.tool, life: d.tool === 3 ? 14 : 3, flash: 0, target: 0 };
 }
+export function cloudStats(s: Run, wave: number, kind: number) {
+  const pressure =
+    s.mode === 0
+      ? 0
+      : Math.min(4, wave, Math.max(0, wave - 2) + Math.floor((s.level - 1) / 6) + (s.mode === 2 ? 1 : 0));
+  const life = kind === 2 ? 9 + pressure * 5 : 5 + pressure * 2;
+  const speed = kind === 1 ? 0.009 + pressure * 0.003 : 0.005 + pressure * 0.0015;
+  return { life, speed };
+}
 export function step(s: Run, d: Orchard) {
   if (d.planning) return;
   d.frame++;
@@ -55,7 +64,7 @@ export function step(s: Run, d: Orchard) {
   if (d.frame % 300 === 0) d.water += 25 * (1 + d.plants.filter((p) => p?.kind === 0).length);
   if (d.sent < next.length && (d.frame - 1) % [270, 220, 170][s.mode] === 0) {
     const e = next[d.sent++];
-    d.clouds.push({ ...e, x: 7, life: e.kind === 2 ? 9 : 5, slow: 0 });
+    d.clouds.push({ ...e, x: 7, life: cloudStats(s, d.wave, e.kind).life, slow: 0 });
   }
   d.plants.forEach((p, i) => {
     if (!p) return;
@@ -82,7 +91,7 @@ export function step(s: Run, d: Orchard) {
       p = c.x < 7 ? d.plants[i] : null;
     if (p) {
       if (d.frame % 60 === 0 && --p.life <= 0) d.plants[i] = null;
-    } else c.x -= (c.kind === 1 ? 0.009 : 0.005) * (c.slow ? 0.38 : 1);
+    } else c.x -= cloudStats(s, d.wave, c.kind).speed * (c.slow ? 0.38 : 1);
     if (c.x < 0) {
       d.breaches++;
       return false;
@@ -142,7 +151,7 @@ function Board(o: Options) {
             ? d.tool === 4
               ? o.t("Pusť pro odebrání", "Release to remove")
               : o.t("Obsazeno", "Occupied")
-            : o.t("» rychlý · ◆ silný", "» fast · ◆ strong")}
+            : o.t("» rychlý · ◆ silný · číslo = životy", "» fast · ◆ strong · number = health")}
       </small>
       <div className="terrace">
         <Grid
@@ -196,7 +205,7 @@ function Board(o: Options) {
                 {plan(o.run, d.wave)
                   .slice(d.sent)
                   .filter((e) => e.lane === i)
-                  .map((e) => `←${signs[e.kind]}`)
+                  .map((e) => `←${signs[e.kind]}${cloudStats(o.run, d.wave, e.kind).life}`)
                   .join(" ")}
               </text>
             ))}
@@ -229,7 +238,10 @@ export const orchard: Game = {
     "Plant shooters on the left in threatened lanes. Collectors add drops every 5 seconds.",
   ],
   easy: ["Delší rozestupy mezi mraky.", "Longer gaps between clouds."],
-  hard: ["Kratší rozestupy.", "Shorter gaps."],
+  hard: [
+    "Rychlejší a odolnější mraky. Kombinuj mráz se střelci.",
+    "Faster, tougher clouds. Pair frost with shooters.",
+  ],
   init: () => ({
     plants: Array(35).fill(null),
     clouds: [],

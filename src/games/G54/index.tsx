@@ -230,7 +230,12 @@ function Board({ run, t, change, paused }: Options) {
       ) : d.phase === "talk" ? (
         <>
           <h3>
-            {t("Nápověda nahlas", "Speak a clue")} · {1 + Math.floor(d.turn / run.players)} / 2
+            {run.mode === 2
+              ? t("Předveď beze slov", "Mime your clue")
+              : run.mode === 0
+                ? t("Řekni jedno slovo", "Say one word")
+                : t("Řekni jednu větu", "Say one sentence")}{" "}
+            · {1 + Math.floor(d.turn / run.players)} / 2
           </h3>
           <button onClick={() => next()}>{t("Další", "Next")}</button>
         </>

@@ -40,12 +40,12 @@ function rocks(level: number) {
     { x: 237 - level * 6, y: 85 },
   ];
 }
-export function clear(a: Point, b: Point, walls: Point[]) {
+export function clear(a: Point, b: Point, walls: Point[], radius = 17) {
   const x = b.x - a.x,
     y = b.y - a.y;
   return !walls.some((w) => {
     const f = Math.min(1, Math.max(0, ((w.x - a.x) * x + (w.y - a.y) * y) / (x * x + y * y || 1)));
-    return Math.hypot(w.x - a.x - f * x, w.y - a.y - f * y) < 17;
+    return Math.hypot(w.x - a.x - f * x, w.y - a.y - f * y) < radius;
   });
 }
 const battle = (s: Run) => s.id === "G53";
@@ -72,7 +72,7 @@ export function init(s: Run): Island {
   };
   for (let i = 0; i < n; i++) {
     const team = battle(s) ? i : s.mode === 0 ? Math.floor(i / 2) : i % 2;
-    const a = (i * Math.PI) / 4,
+    const a = (i * Math.PI) / 4 + Math.PI / 8,
       b = battle(s)
         ? { x: 160 + 125 * Math.cos(a), y: 160 + 125 * Math.sin(a) }
         : { x: base(team).x, y: 130 + (s.mode === 0 ? i % 2 : Math.floor(i / 2)) * 60 };
@@ -82,7 +82,7 @@ export function init(s: Run): Island {
       life: battle(s) ? 5 : 3,
       load: 0,
       rest: 0,
-      shield: battle(s) ? 120 : 0,
+      shield: battle(s) ? 180 : 0,
       slow: 0,
       cool: 0,
       shot: 0,
@@ -100,7 +100,7 @@ export function valid(d: unknown, s: Run) {
 function wallTarget(d: Island) {
   const v = d.p[0],
     w = { x: cap(v.x + v.dx * 31), y: cap(v.y + v.dy * 31), left: 360 };
-  return d.p.every((p) => !p.life || dist(p, w) > 24) &&
+  return d.p.every((p) => !p.life || dist(p, w) > 25) &&
     d.walls.length < 32 &&
     d.walls.every((p) => dist(p, w) > 28)
     ? w
@@ -122,7 +122,9 @@ export function step(s: Run, d: Island, pads: Control[], pulse: boolean, wall: b
       .sort((a, b) => dist(v, a) - dist(v, b));
     const enemy = visible[0],
       bot = i >= s.players;
-    const closest = d.items.filter((p) => clear(v, p, d.walls)).sort((a, b) => dist(v, a) - dist(v, b))[0];
+    const closest = d.items
+      .filter((p) => clear(v, p, d.walls, 25))
+      .sort((a, b) => dist(v, a) - dist(v, b))[0];
     const target = free
       ? dist(v, mid) > radius - 20
         ? mid
@@ -144,9 +146,20 @@ export function step(s: Run, d: Island, pads: Control[], pulse: boolean, wall: b
     if (v.cool > 0) v.cool--;
     if (v.shot > 0) v.shot--;
     const next = { x: cap(v.x + (speed * x) / len), y: cap(v.y + (speed * y) / len) };
-    if (!d.walls.some((w) => dist(next, w) < 25)) Object.assign(v, next);
-    else if (bot) {
-      v.y = cap(v.y + Math.sign(160 - v.y) * speed);
+    // Slide along cover rather than losing all movement on a glancing contact.
+    const obstacle = d.walls.find((w) => dist(next, w) < 25);
+    if (!obstacle) Object.assign(v, next);
+    else if (x || y) {
+      const angle = Math.atan2(next.y - obstacle.y, next.x - obstacle.x);
+      const slide = { x: obstacle.x + 25.01 * Math.cos(angle), y: obstacle.y + 25.01 * Math.sin(angle) };
+      if (
+        slide.x >= 10 &&
+        slide.x <= 310 &&
+        slide.y >= 10 &&
+        slide.y <= 310 &&
+        d.walls.every((w) => dist(slide, w) >= 25)
+      )
+        Object.assign(v, slide);
     }
     const item = d.items.findIndex((p) => dist(p, v) < 14);
     if (item >= 0 && (free || !v.load)) {
@@ -158,7 +171,14 @@ export function step(s: Run, d: Island, pads: Control[], pulse: boolean, wall: b
       d.points[v.team] += v.load;
       v.load = 0;
     }
-    if ((!free || d.frame > 120) && enemy && dist(enemy, v) < 155 && !v.shot && (!free || bot || pulse)) {
+    if (
+      (!free || d.frame > 120) &&
+      enemy &&
+      !enemy.shield &&
+      dist(enemy, v) < (free ? 115 : 155) &&
+      !v.shot &&
+      (!free || bot || pulse)
+    ) {
       const n = dist(v, enemy) || 1;
       d.shots.push({
         x: v.x,
@@ -198,21 +218,25 @@ export function step(s: Run, d: Island, pads: Control[], pulse: boolean, wall: b
     if (!p) return true;
     if (!p.shield) {
       p.life--;
-      if (free) p.shield = 36;
+      if (free) p.shield = [108, 90, 72][s.mode];
       if (!p.life) {
         if (p.load && !free && d.items.length < 25) d.items.push({ x: p.x, y: p.y });
-        p.load = 0;
+        if (!free) p.load = 0;
         p.rest = 180;
       }
     }
     return false;
   });
-  s.score = free ? d.p[0].load : d.points[0];
+  // A barrier spends inventory, not points already earned for surviving rivals.
+  s.score = free ? d.p.slice(1).filter((p) => !p.life).length * 100 + d.p[0].load : d.points[0];
   if (free) {
     const live = d.p.filter((p) => p.life > 0);
     if (live.length <= 1 || !d.p[0].life || d.frame >= 9000) {
-      const rank = live.sort((a, b) => b.life - a.life || b.load - a.load);
-      s.end = rank[0] === d.p[0] ? "win" : "loss";
+      const best = live.sort((a, b) => b.life - a.life || b.load - a.load)[0];
+      const tied = live.filter((v) => v.life === best.life && v.load === best.load);
+      s.end = !live.length ? "draw" : !tied.includes(d.p[0]) ? "loss" : tied.length > 1 ? "draw" : "win";
+      if (s.end === "win") s.score = 700 + d.p[0].load;
+      s.winner = `${d.p[0].life} ♥ · ${d.p[0].load} ◆ · ${(d.frame / 60).toFixed(1)} s`;
     }
   } else if (Math.max(...d.points) >= 10 || d.frame >= 7200) {
     s.end =
@@ -248,8 +272,10 @@ export function Arena(o: Options) {
   return (
     <>
       <p>
-        {free ? `◆ ${d.p[0].load} · ${d.p[0].life} ♥` : d.points.join(" – ")} ·{" "}
-        {Math.ceil((free ? 150 : 120) - d.frame / 60)} s
+        {free
+          ? `◆ ${d.p[0].load} · ${d.p[0].life} ♥ · ${d.p.filter((p) => p.life).length}/8`
+          : d.points.join(" – ")}{" "}
+        · {Math.ceil((free ? 150 : 120) - d.frame / 60)} s
       </p>
       <svg
         role="img"

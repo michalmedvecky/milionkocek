@@ -37,7 +37,15 @@ export function step(s: Run, d: War) {
   if (d.frame % 120 === 0) d.energy = d.energy.map((n) => Math.min(10, n + 1));
   if (s.players === 1 && d.frame % [228, 137, 81][s.mode] === 0) {
     d.selected[1] = random(s, 6);
-    const lane = s.mode === 2 && d.hp[0] !== d.hp[1] ? Number(d.hp[1] < d.hp[0]) : random(s, 2);
+    let lane = s.mode === 2 && d.hp[0] !== d.hp[1] ? Number(d.hp[1] < d.hp[0]) : random(s, 2);
+    // Defend the more exposed bridge before the attackers reach a tower.
+    const danger = d.army
+      .filter((a) => a.side === 0 && a.y < 185 && !d.army.some((b) => b.side === 1 && a.lane === b.lane))
+      .sort((a, b) => a.y - b.y)[0];
+    if (s.mode === 2 && danger) {
+      lane = danger.lane;
+      d.selected[1] = danger.type === 2 ? 1 : 2;
+    }
     deploy(d, 1, lane ? 1 : 0);
   }
   const losses = d.hp.map(() => 0),
@@ -65,7 +73,7 @@ export function step(s: Run, d: War) {
       for (const lane of [0, 1]) {
         if (d.hp[side * 3 + lane] <= 0) continue;
         const i = d.army.findIndex(
-          (a) => a.side !== side && a.lane === lane && Math.abs(a.y - towerY(s, side)) <= 60,
+          (a) => a.side !== side && a.lane === lane && Math.abs(a.y - towerY(s, side)) <= 65,
         );
         if (i >= 0) hits[i] += 2;
       }
@@ -117,7 +125,8 @@ function Board(o: Options) {
     return (
       <div className="fortbar" style={{ transform: i ? "rotate(180deg)" : "" }}>
         <div>
-          {i ? "●" : "◆"} ⚡{d.energy[i]} · {o.t("Dosah", "Range")} {units[d.selected[i]].range}
+          {i ? "●" : "◆"} ⚡{d.energy[i]} · {o.t("Dosah", "Range")} {units[d.selected[i]].range} ·{" "}
+          {units[d.selected[i]].hp} ♥
         </div>
         <div>
           {units.map((u, j) => (

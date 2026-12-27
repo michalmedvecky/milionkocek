@@ -22,6 +22,7 @@ const schema = z.strictObject({
   tool: tile,
   testing: z.boolean(),
   elapsed: z.number().nonnegative().optional(),
+  best: z.int().nonnegative().optional(),
   at: index,
   keys: z.array(index).max(576),
   moves: z.int().nonnegative(),
@@ -35,7 +36,19 @@ export function design(n: number): Workshop {
   const map = Array(n * n).fill(0);
   map[0] = 1;
   map[n * n - 1] = 2;
-  return { n, map, testing: false, tool: 3, at: 0, keys: [], moves: 0, proof: [], path: [], times: [] };
+  return {
+    n,
+    map,
+    best: undefined,
+    testing: false,
+    tool: 3,
+    at: 0,
+    keys: [],
+    moves: 0,
+    proof: [],
+    path: [],
+    times: [],
+  };
 }
 export function edit(d: Workshop, i: number) {
   if (d.testing || i < 0 || i >= d.map.length || d.tool === d.map[i]) return;
@@ -45,6 +58,7 @@ export function edit(d: Workshop, i: number) {
   }
   d.map[i] = d.tool;
   d.times = [];
+  delete d.best;
   d.proof = [];
   d.path = [];
   d.moves = 0;
@@ -126,8 +140,10 @@ function Board({ run, t, change, paused }: Options) {
     update((d) => {
       if (!d.testing) edit(d, i);
       else if (walk(d, i)) {
+        const previous = Math.min(d.best ?? Infinity, ...d.times);
         if (d.times.length === run.players) d.times = [];
         d.times.push(Math.round(time.current + performance.now() - start.current));
+        d.best = Math.min(previous, ...d.times);
       }
     });
   }
@@ -184,8 +200,8 @@ function Board({ run, t, change, paused }: Options) {
         </>
       ) : (
         <b>
-          {t("Hráč", "Player")} {(times.length % run.players) + 1} · {data.keys.length}/
-          {map.filter((v) => v === 4).length} · {data.moves}
+          {t("Hráč", "Player")} {(times.length % run.players) + 1} · {t("Klíče", "Keys")} {data.keys.length}/
+          {map.filter((v) => v === 4).length} · {t("Kroky", "Steps")} {data.moves}
         </b>
       )}
       <div ref={paper} className={`lineWrap${zoom ? " zoom" : ""}`}>
@@ -302,6 +318,11 @@ function Board({ run, t, change, paused }: Options) {
       {!playable && <p>{t("Doplň start a cíl.", "Place start and finish.")}</p>}
       {!testing && times.length > 0 && (
         <b>
+          {data.best !== undefined && data.best < Math.min(...times) && (
+            <>
+              {t("Rekord", "Best")} {(data.best / 1000).toFixed(2)} s ·{" "}
+            </>
+          )}
           {times
             .map(
               (ms, i) => `${(Math.min(...times) === ms ? "★ " : "") + (i + 1)} · ${(ms / 1000).toFixed(2)} s`,

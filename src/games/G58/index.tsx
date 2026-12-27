@@ -270,7 +270,7 @@ function Board({ run, t, change }: Options) {
           : d.lens[l]
             ? t("Čočka je tvoje. Vyber jiný ostrov.", "Lens found. Pick another island.")
             : !helped
-              ? `${t("Pomoz obyvateli", "Help")} · ${names[k + task]}`
+              ? `${d.quest[k + task] === 1 ? t("Předej předmět", "Deliver item") : t("Pomoz obyvateli", "Help")} · ${names[k + task]}`
               : t(puzzles[l][0], puzzles[l][1])}
       </b>
       {!d.lens[l] && (
@@ -284,7 +284,7 @@ function Board({ run, t, change }: Options) {
               onClick={() =>
                 update((v) => {
                   v.at = 38;
-                  if (l === 0) v.box = 23;
+                  if (l === 0) v.box = run.mode === 2 ? 16 : 23;
                   if (l === 1) v.mirror.fill(false);
                   if (l === 2) v.bridge.fill(false);
                 })
@@ -332,16 +332,19 @@ export const beacon: Game = {
   variants: [
     ["S radou", "Guided"],
     ["Objevování", "Explore"],
-    ["Volná cesta", "Free journey"],
+    ["Delší cesta", "Longer journey"],
   ],
   easy: ["Rada se otevře sama.", "Hints open automatically."],
-  hard: ["Radu si můžeš kdykoli otevřít.", "Open hints at any time."],
-  init: () => ({
+  hard: [
+    "Bednu dostaň za roh. Kdykoliv si můžeš otevřít radu.",
+    "Push the crate around a corner. Hints are always available.",
+  ],
+  init: (s) => ({
     island: 0,
     at: 38,
     quest: Array(6).fill(0),
     lens: Array(3).fill(false),
-    box: 23,
+    box: s.mode === 2 ? 16 : 23,
     mirror: [false, false],
     bridge: [false, false, false],
   }),
