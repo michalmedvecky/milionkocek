@@ -13,7 +13,7 @@ const schema = z.strictObject({
 export type Rope = z.infer<typeof schema>;
 export function tug(s: Run, d: Rope, i: number) {
   if (d.rest || d.frame - d.last[i] < [18, 10, 10][s.mode]) return;
-  if (s.mode === 2 && d.frame % 30 > 11) return;
+  if (s.mode === 2 && (d.frame % 30 > 11 || d.last[i] >= d.frame - (d.frame % 30))) return;
   d.pull += (i % 2 ? 1 : -1) / (i % 2 ? Math.floor(s.players / 2) : Math.ceil(s.players / 2));
   d.last[i] = d.frame;
 }
@@ -53,7 +53,8 @@ function Board(o: Options) {
   return (
     <>
       <p>
-        {d.results.join(" – ")} · {Math.ceil(15 - d.frame / 60)} s
+        {d.results.join(" – ")} ·{" "}
+        {d.rest ? o.t("Další kolo", "Next round") : `${Math.ceil(15 - d.frame / 60)} s`}
       </p>
       <svg role="img" aria-label={o.t("Lano", "Rope")} viewBox="0 0 320 88" className="rope">
         <image
@@ -95,7 +96,7 @@ function Board(o: Options) {
             data-ready={
               !d.rest &&
               d.frame - d.last[i] >= [18, 10, 10][o.run.mode] &&
-              (o.run.mode !== 2 || d.frame % 30 <= 11)
+              (o.run.mode !== 2 || (d.frame % 30 <= 11 && d.last[i] < d.frame - (d.frame % 30)))
             }
             onPointerDown={() => hit(i)}
             onClick={(e) => {

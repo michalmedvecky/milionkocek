@@ -44,8 +44,11 @@ export function take(s: Run, k: number) {
   else d.filled++;
   while (d.filled === 3) {
     d.order.shift();
-    d.filled = d.held.filter((v) => v === d.order[0]).length;
-    d.held = d.held.filter((v) => v !== d.order[0]);
+    d.filled = 0;
+    while (d.filled < 3 && d.held.includes(d.order[0])) {
+      d.held.splice(d.held.indexOf(d.order[0]), 1);
+      d.filled++;
+    }
   }
   if (!d.order.length) next.end = "win";
   else if (d.held.length === (s.mode === 2 ? 3 : 5) && !d.stacks.some((stack) => stack.at(-1) === d.order[0]))
@@ -67,7 +70,13 @@ function Board({ run, t, change }: Options) {
   return (
     <>
       <div className="choices">
-        {t("Krabička", "Box")} <Bolt v={d.order[0]} /> {d.filled}/3
+        {t("Krabička", "Box")} <Bolt v={d.order[0]} /> {d.filled}/3{" "}
+        {run.mode < 2 && d.order[1] && (
+          <>
+            {" "}
+            → <Bolt v={d.order[1]} />
+          </>
+        )}
       </div>
       <div className="workshop">
         {d.stacks.map((stack, i) => (

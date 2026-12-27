@@ -72,12 +72,54 @@ export function fire(s: Run, a: number, power: number) {
     next.end =
       d.results.filter((x) => x === best).length > 1
         ? "draw"
-        : s.players === 1 && best !== d.results[0]
-          ? "loss"
+        : s.players === 1
+          ? best === d.results[0]
+            ? "win"
+            : "loss"
           : "done";
     next.winner = d.results.join(" – ");
   }
   return next;
+}
+export function counterShot(run: Run) {
+  const s = structuredClone(run),
+    d = s.data as Tanks;
+  const [x, y] = d.pos[d.turn],
+    [a, b] = d.pos[0];
+  const offset = random(s, 360);
+  let angle = Math.atan2(b - y, a - x);
+  // A blocked shot can open up after one legal move. Use the same collisions as the preview.
+  const moves = [
+    [0, 0],
+    [-30, 0],
+    [0, -30],
+    [30, 0],
+    [0, 30],
+  ].filter(([dx, dy]) => allowed(d, s.level, x + dx, y + dy));
+  const fallback = moves[random(s, moves.length)];
+  search: for (const [dx, dy] of moves) {
+    d.pos[d.turn] = [x + dx, y + dy];
+    for (let i = 0; i <= 180; i++) {
+      const candidate = i === 0 ? Math.atan2(b - y - dy, a - x - dx) : ((offset + i * 2) * Math.PI) / 180;
+      if (trace(d, s.level, candidate, 75).victim === 0) {
+        angle = candidate;
+        break search;
+      }
+    }
+    d.pos[d.turn] = [x + fallback[0], y + fallback[1]];
+  }
+  const drift = (random(s, 101) - 50) * [0.002, 0.0012, 0.0008][s.mode];
+  return fire(s, angle + drift, 75);
+}
+function allowed(d: Tanks, level: number, a: number, b: number) {
+  return (
+    a >= 15 &&
+    b >= 15 &&
+    a <= 285 &&
+    b <= 285 &&
+    !walls(level).some(([x, y, w, h]) => a > x - 15 && a < x + w + 15 && b > y - 15 && b < y + h + 15) &&
+    !d.pos.some(([x, y], i) => i !== d.turn && Math.hypot(x - a, y - b) < 30)
+  );
 }
 function Board({ run, t, paused, change }: Options) {
   const d = run.data as Tanks,
@@ -88,12 +130,10 @@ function Board({ run, t, paused, change }: Options) {
   useEffect(() => {
     if (!bot || paused) return;
     const token = setTimeout(() => {
-      const [a, b] = d.pos[0],
-        s = structuredClone(run);
-      change(fire(s, Math.atan2(b - y, a - x) + (random(s, 101) - 50) * [0.007, 0.003, 0.001][run.mode], 75));
+      change(counterShot(run));
     }, 700);
     return () => clearTimeout(token);
-  }, [bot, paused, run, d, change, x, y]);
+  }, [bot, paused, run, change]);
   function drag(e: React.PointerEvent<SVGSVGElement>) {
     if (!e.buttons || !e.isPrimary || bot) return;
     const r = e.currentTarget.getBoundingClientRect(),
@@ -103,22 +143,11 @@ function Board({ run, t, paused, change }: Options) {
     aim(Math.atan2(b, a));
     set(Math.min(100, Math.max(20, Math.round(Math.hypot(a, b) / 2))));
   }
-  function allowed(dx: number, dy: number) {
-    const a = x + dx,
-      b = y + dy;
-    if (
-      a < 15 ||
-      b < 15 ||
-      a > 285 ||
-      b > 285 ||
-      walls(run.level).some(([x, y, w, h]) => a > x - 15 && a < x + w + 15 && b > y - 15 && b < y + h + 15) ||
-      d.pos.some(([x, y], i) => i !== d.turn && Math.hypot(x - a, y - b) < 30)
-    )
-      return false;
-    return true;
+  function canMove(dx: number, dy: number) {
+    return allowed(d, run.level, x + dx, y + dy);
   }
   function move(dx: number, dy: number) {
-    if (!allowed(dx, dy)) return;
+    if (!canMove(dx, dy)) return;
     const a = x + dx,
       b = y + dy;
     const next = structuredClone(run),
@@ -195,6 +224,7 @@ function Board({ run, t, paused, change }: Options) {
           type="range"
           min={-3.15}
           max={3.15}
+          disabled={bot}
           step=".01"
           value={angle}
           onChange={(e) => aim(+e.target.value)}
@@ -218,7 +248,7 @@ function Board({ run, t, paused, change }: Options) {
           [30, 0],
           [0, 30],
         ].map(([x, y], i) => (
-          <button key={i} disabled={bot || d.moved || !allowed(x, y)} onClick={() => move(x, y)}>
+          <button key={i} disabled={bot || d.moved || !canMove(x, y)} onClick={() => move(x, y)}>
             {"↑←→↓"[i]}
           </button>
         ))}

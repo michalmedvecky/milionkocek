@@ -31,7 +31,9 @@ export function chart(s: Run): Song {
     notes = [];
   for (let i = 0; i < 112; i++) {
     if (s.mode === 0 && i % 2) continue;
-    const lane = (tunes[s.level - 1][i % 16] + 12 + i) % 4;
+    const phrase = Math.floor(i / 16);
+    const base = (tunes[s.level - 1][i % 16] + 12 + i) % 4;
+    const lane = phrase === 2 || phrase === 5 ? 3 - base : (base + [0, 0, 0, 1, 1, 0, 0][phrase]) % 4;
     notes.push({ lane, at: 1800 + i * beat, length: i % 16 === 12 ? beat * 0.65 : 0, hit: 0, held: false });
     if (s.mode === 2 && i % 4 === 0)
       notes.push({ lane: (lane + 2) % 4, at: 1800 + i * beat, length: 0, hit: 0, held: false });

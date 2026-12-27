@@ -56,7 +56,8 @@ function Board({ run, t, paused, change }: Options) {
   return (
     <>
       <p>
-        {t("Vyčisti zátoku", "Clear the bay")} · {d.miss}/{[7, 5, 4][run.mode]}
+        {t("Bubliny", "Bubbles")} {d.grid.filter(Boolean).length} · {t("Minutí do řady", "Misses to row")}{" "}
+        {[7, 5, 4][run.mode] - d.miss}
       </p>
       <svg
         role="img"

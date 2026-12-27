@@ -18,11 +18,11 @@ const schema = z.strictObject({
 export type Port = z.infer<typeof schema>;
 type Circle = z.infer<typeof circle>;
 const distance = (a: Circle, b: Circle) => Math.hypot(a.x - b.x, a.y - b.y);
-export function absorb(d: Port) {
+export function absorb(d: Port, solo = false) {
   const gains = [0, 0, 0, 0];
   d.items = d.items.filter((item) => {
-    const dist = d.p.map((p) =>
-      item.r < p.r && distance(item, p) + item.r <= p.r ? distance(item, p) : Infinity,
+    const dist = d.p.map((p, i) =>
+      (!solo || i === 0) && item.r < p.r && distance(item, p) + item.r <= p.r ? distance(item, p) : Infinity,
     );
     const best = Math.min(...dist);
     if (best === Infinity) return true;
@@ -49,15 +49,27 @@ export function step(s: Run, d: Port, dx: number, dy: number) {
       dx = nearest.x - p.x;
       dy = nearest.y - p.y;
     }
-    const factor = (i ? (s.mode === 2 ? 1.18 : 0.82) : 1.75) / Math.max(1, Math.hypot(dx, dy));
+    const factor = (i ? (s.mode === 2 ? 1.55 : 1.08) : 1.75) / Math.max(1, Math.hypot(dx, dy));
     p.x = Math.min(340, Math.max(0, p.x + dx * factor));
     p.y = Math.min(400, Math.max(0, p.y + dy * factor));
   }
-  absorb(d);
+  absorb(d, s.mode === 0);
   s.score = Math.round(d.p[0].points);
-  if (!d.items.length || (s.mode !== 0 && d.frame >= 7200)) {
+  if (s.mode !== 0 && d.items.length <= 5 && d.frame < 7200) {
+    // Leave space around the players so each fresh delivery is up for grabs.
+    for (let i = 0; i < 56; i++) {
+      const item = {
+        x: 20 + random(s, 300),
+        y: 20 + random(s, 360),
+        r: i < 30 ? 5 + random(s, 8) : 12 + random(s, 14),
+      };
+      if (d.p.every((p) => distance(p, item) > p.r)) d.items.push(item);
+    }
+    s.steps++;
+  }
+  if (s.mode === 0 ? !d.items.length : d.frame >= 7200) {
     s.end = d.p.every((p) => p.points <= d.p[0].points) ? "win" : "done";
-    s.winner = d.p.map((p) => Math.round(p.points)).join(" – ");
+    if (s.mode !== 0) s.winner = d.p.map((p) => Math.round(p.points)).join(" – ");
   }
 }
 function Board(o: Options) {
@@ -95,7 +107,14 @@ function Board(o: Options) {
     <>
       <p>
         {s.mode !== 0 && `${Math.ceil(120 - d.frame / 60)} s · `}
-        {s.score} · {d.items.length}
+        {s.score} ·{" "}
+        {s.mode === 0 ? (
+          d.items.length
+        ) : (
+          <>
+            {o.t("Pořadí", "Rank")} {1 + d.p.filter((p) => p.points > d.p[0].points).length}/4
+          </>
+        )}
       </p>
       <svg
         className="port"
@@ -126,24 +145,25 @@ function Board(o: Options) {
           if (e.isPrimary) vector.current = [0, 0];
         }}
       >
-        {d.p.slice(1).map((p, k) => {
-          const i = k + 1;
-          return (
-            <g key={i}>
-              <circle
-                cx={p.x}
-                cy={p.y}
-                r={p.r}
-                fill="#100f38"
-                stroke={["#fff1cd", "#ff8899", "#fed96b", "#eba3ff"][i]}
-                strokeWidth="4"
-              />
-              <text x={p.x} y={p.y + 4} fontSize={12} textAnchor="middle" fill="white">
-                {symbols[i]}
-              </text>
-            </g>
-          );
-        })}
+        {s.mode !== 0 &&
+          d.p.slice(1).map((p, k) => {
+            const i = k + 1;
+            return (
+              <g key={i}>
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={p.r}
+                  fill="#100f38"
+                  stroke={["#fff1cd", "#ff8899", "#fed96b", "#eba3ff"][i]}
+                  strokeWidth="4"
+                />
+                <text x={p.x} y={p.y + 4} fontSize={12} textAnchor="middle" fill="white">
+                  {symbols[i]}
+                </text>
+              </g>
+            );
+          })}
         {d.items.map((v, i) => (
           <g key={i} transform={`translate(${v.x} ${v.y}) scale(${v.r / 10})`}>
             <path
@@ -168,7 +188,14 @@ function Board(o: Options) {
         )}
       </svg>
       <small>
-        {o.t("Táhni ve směru pohybu nebo použij WASD.", "Drag in the direction of travel or use WASD.")}
+        {s.mode === 0 ? (
+          o.t("Táhni ve směru pohybu nebo použij WASD.", "Drag to steer or use WASD.")
+        ) : (
+          <>
+            {o.t("Vlna", "Wave")} {s.steps + 1} · {o.t("Nejlepší soupeř", "Best rival")}{" "}
+            {Math.round(Math.max(...d.p.slice(1).map((p) => p.points)))}
+          </>
+        )}
       </small>
       {s.mode === 0 && (
         <button

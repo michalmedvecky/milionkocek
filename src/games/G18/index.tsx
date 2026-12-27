@@ -14,6 +14,7 @@ const snake = z.strictObject({
 });
 const schema = z.strictObject({
   frame: z.int().nonnegative(),
+  elapsed: z.int().min(0).max(16).optional(),
   food: z.int().min(0).max(767),
   snakes: z.array(snake).min(1).max(4),
 });
@@ -74,18 +75,24 @@ export function advance(s: Run, d: Field) {
   if (live.length <= 1 || d.frame >= (s.event?.quick ? 2700 : 5400)) {
     const best = Math.max(...live.map((v) => v.n)),
       winners = live.filter((v) => v.n === best);
-    s.end = winners.length === 1 ? (winners[0].i === 0 ? "win" : "done") : "draw";
+    s.end = winners.length === 1 ? (winners[0].i === 0 ? "win" : s.players === 1 ? "loss" : "done") : "draw";
     s.winner = winners.map((v) => symbols[v.i]).join(" + ") || "—";
   }
 }
+export function tick(s: Run, d: Field) {
+  const speed = Math.max(
+    5,
+    [16, 12, 10][s.mode] - Math.floor((Math.max(...d.snakes.map((v) => v.body.length)) - 3) / 5),
+  );
+  d.frame++;
+  d.elapsed = (d.elapsed ?? 0) + 1;
+  if (d.elapsed >= speed) {
+    d.elapsed = 0;
+    advance(s, d);
+  }
+}
 function Board(o: Options) {
-  const { d, act } = useLive<Field>(o, (s, d) => {
-      const speed = Math.max(
-        5,
-        [16, 12, 10][s.mode] - Math.floor((Math.max(...d.snakes.map((v) => v.body.length)) - 3) / 5),
-      );
-      if (++d.frame % speed === 0) advance(s, d);
-    }),
+  const { d, act } = useLive<Field>(o, tick),
     swipe = useSwipe((dir) => {
       if (o.run.players === 1) act((d) => turn(d, 0, dir, true));
     });

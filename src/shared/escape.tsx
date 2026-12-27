@@ -121,6 +121,12 @@ export function Escape({ run: s, t, change }: Options) {
     <>
       <p>
         {t("Zbývá", "Left")} {d.left.length} · {t("Chyby", "Mistakes")} {d.wrong}
+        {s.mode === 0 && (
+          <>
+            {" "}
+            · {t("Volné", "Free")} {d.left.filter((k) => blocked(map, d, k) === undefined).length}
+          </>
+        )}
       </p>
       <div className="escape" data-zoom={zoom}>
         {/* biome-ignore lint/a11y/useSemanticElements: fieldset cannot describe an SVG coordinate system. */}

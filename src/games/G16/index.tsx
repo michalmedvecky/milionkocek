@@ -20,7 +20,11 @@ export function make(s: Run, d: Road) {
   const last = d.rows.at(-1),
     i = last?.safe ?? 1;
   const safe = i === 1 ? random(s, 3) : random(s, 2) ? i : 1;
-  d.rows.push({ at: (last?.at ?? 0) + 20, safe, type: random(s, 3) });
+  d.rows.push({
+    at: (last?.at ?? 0) + (s.mode && d.distance >= 100 ? 16 + random(s, 9) : 20),
+    safe,
+    type: random(s, 3),
+  });
 }
 export function step(s: Run, d: Road) {
   d.distance += Math.min(14, [6, 8, 10][s.mode] + Math.floor(d.distance / 100) * 0.7) / 60;
