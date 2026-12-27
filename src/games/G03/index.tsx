@@ -62,6 +62,17 @@ function Board({ run, t, change }: Options) {
   const [a, pick] = useState(-1),
     d = run.data as Lab;
   const drag = useRef(false);
+  const [carried, carry] = useState(-1);
+  const [over, hover] = useState(-1);
+  const source = carried < 0 ? a : carried;
+  function reset() {
+    carry(-1);
+    hover(-1);
+  }
+  function target(x: number, y: number, button: HTMLButtonElement) {
+    const dest = document.elementFromPoint(x, y)?.closest(".lab button");
+    return button.parentElement && dest ? [...button.parentElement.children].indexOf(dest) : -1;
+  }
   function tap(b: number, aSource = a) {
     const a = aSource;
     if (a < 0 || a === b) {
@@ -94,20 +105,33 @@ function Board({ run, t, change }: Options) {
         {d.tubes.map((tube, i) => (
           <button
             key={i}
-            aria-pressed={a === i}
+            aria-pressed={source === i}
+            data-over={over === i && source !== i}
             data-target={
-              a >= 0 && a !== i && tube.length < cap && (!tube.length || tube.at(-1) === d.tubes[a].at(-1))
+              source >= 0 &&
+              source !== i &&
+              tube.length < cap &&
+              (!tube.length || tube.at(-1) === d.tubes[source].at(-1))
             }
             onPointerDown={(e) => {
               if (!e.isPrimary) return;
               drag.current = false;
               e.currentTarget.setPointerCapture(e.pointerId);
             }}
+            onPointerMove={(e) => {
+              if (!e.isPrimary || !e.currentTarget.hasPointerCapture(e.pointerId) || !tube.length) return;
+              const j = target(e.clientX, e.clientY, e.currentTarget);
+              if (j !== i) carry(i);
+              hover(j);
+            }}
+            onLostPointerCapture={reset}
+            onPointerCancel={reset}
             onPointerUp={(e) => {
               if (!e.isPrimary) return;
               const dest = document.elementFromPoint(e.clientX, e.clientY)?.closest(".lab button");
               const parent = e.currentTarget.parentElement;
-              drag.current = dest !== e.currentTarget;
+              drag.current = dest !== e.currentTarget || carried >= 0;
+              reset();
               if (parent && dest && dest !== e.currentTarget && d.tubes[i].length) {
                 tap([...parent.children].indexOf(dest), i);
               }
@@ -116,7 +140,7 @@ function Board({ run, t, change }: Options) {
               if (!drag.current || !e.detail) tap(i);
               drag.current = false;
             }}
-            aria-label={`${t("Baňka ", "Flask ") + (i + 1)} · ${tube.join(" ")}`}
+            aria-label={`${(one ? t("Věž ", "Tower ") : t("Baňka ", "Flask ")) + (i + 1)} · ${tube.join(" ")}`}
           >
             <span>
               {tube.map((v, j) => (

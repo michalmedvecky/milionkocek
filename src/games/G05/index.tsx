@@ -35,6 +35,7 @@ export function drop(d: Bowl, s: Run) {
   });
   d.can = false;
   d.kind = d.next;
+  d.x = clamp(d.x, radius(d.kind), s.mode === 2 ? 255 : 300);
   d.next = 1 + random(s, 5);
   s.steps++;
 }
@@ -157,6 +158,8 @@ function Board(o: Options) {
         }}
         onPointerUp={(e) => {
           if (!e.isPrimary || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
           aim(e);
           act(drop);
         }}
@@ -188,7 +191,11 @@ function Board(o: Options) {
           <Slice key={i} x={b.x} y={b.y} v={b.kind} />
         ))}
       </svg>
-      <small>{o.t("Táhni a pusť · Šipky a mezerník", "Drag and release · Arrows and space")}</small>
+      <small>
+        {d.can
+          ? o.t("Pusť v míse pro shoz, mimo ni pro zrušení.", "Release inside to drop, outside to cancel.")
+          : o.t("Počkej na dopad…", "Wait for landing…")}
+      </small>
     </>
   );
 }

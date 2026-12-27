@@ -53,6 +53,7 @@ function Board({ run, t, change }: Options) {
       k = end(i),
       a = z.active,
       p = z.trails[a];
+    if (!drag && p?.length && p.at(-1) === i && p.length > 1) return;
     if (drag && p?.length) {
       const last = p[p.length - 1];
       if (last === i || (last % n !== i % n && Math.floor(last / n) !== Math.floor(i / n))) return;
@@ -115,6 +116,9 @@ function Board({ run, t, change }: Options) {
                     />
                   ),
               )}
+              {j === d.active && path?.at(-1) === i && k < 0 && (
+                <circle cx="20" cy="20" r="7" stroke="#fff1cd" strokeWidth="3" fill={color} />
+              )}
               {k >= 0 && (
                 <>
                   <circle
@@ -146,7 +150,11 @@ function Board({ run, t, change }: Options) {
           {t("Krok zpět", "Undo")}
         </button>
         <button
-          onClick={() => change({ ...run, score: 0, data: { trails: solution.map(() => []), active: -1 } })}
+          disabled={!d.trails.some((p) => p.length)}
+          onClick={() => {
+            if (confirm(t("Smazat všechny stezky?", "Clear all paths?")))
+              change({ ...run, score: 0, data: { trails: solution.map(() => []), active: -1 } });
+          }}
         >
           {t("Smazat stopy", "Clear paths")}
         </button>

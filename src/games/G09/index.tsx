@@ -1,5 +1,5 @@
 import { Ink } from "../../shared/ink";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { playerNumber, shuffle, type Options, type Game, type Run } from "../../core/rules";
 import { Grid } from "../../shared/grid";
@@ -124,6 +124,7 @@ function Animal({ v }: { v: number }) {
 }
 function Board({ run, t, paused, change }: Options) {
   const d = run.data as Cards;
+  const [aim, point] = useState(-1);
   useEffect(() => {
     if (d.open.length !== 2 || paused) return;
     const timer = setTimeout(
@@ -143,6 +144,7 @@ function Board({ run, t, paused, change }: Options) {
         n={[4, 5, 6][run.mode]}
         size={d.deck.length}
         style="cards"
+        preview={point}
         label={(i) =>
           `${i + 1} ${d.open.includes(i) || d.pairs.includes(d.deck[i]) ? t(animals[d.deck[i]], en[d.deck[i]]) : t("Karta", "Card")}`
         }
@@ -155,7 +157,9 @@ function Board({ run, t, paused, change }: Options) {
               <Animal v={d.deck[i]} />
             </span>
           ) : (
-            <Ink name="card" />
+            <span data-card={aim === i}>
+              <Ink name="card" />
+            </span>
           )
         }
       />

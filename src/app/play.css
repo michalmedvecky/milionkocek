@@ -677,3 +677,28 @@
     animation: none;
   }
 }
+
+.session .water [data-swap="true"] {
+  outline: 3px solid #fff4ad;
+  outline-offset: -3px;
+  border-radius: 20%;
+  background: #fff8cc4d;
+}
+.session .cards button span[data-card] {
+  border: none;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.session .cards button span[data-card="true"] {
+  background: var(--gold);
+  outline: 2px solid var(--ink);
+  transform: translateY(-5px);
+}
+.session .lab button[data-over="true"] span {
+  outline: 3px dashed #b63422;
+}
+.session .lab button[data-over="true"][data-target="true"] span {
+  outline: 4px solid #ffdb68;
+  transform: translateY(-8px);
+}

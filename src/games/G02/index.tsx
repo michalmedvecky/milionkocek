@@ -60,6 +60,7 @@ function Board({ run, t, paused, reduced, change }: Options) {
     paint(d.cells);
     advance(0);
   }
+  const [aim, point] = useState<number[]>([]);
   const [idle, wait] = useState(false);
   useEffect(() => {
     wait(false);
@@ -86,6 +87,9 @@ function Board({ run, t, paused, reduced, change }: Options) {
         n={7}
         style={d.thorns ? "water wishes" : "water"}
         label={(i) => `${names[d.cells[i] % 10]} ${i + 1}`}
+        track={(a, b) => {
+          if (!pending.current) point(a >= 0 && b >= 0 && adjacent(a, b) ? [a, b] : []);
+        }}
         swipe={pair}
         press={(i) => {
           if (pending.current) return;
@@ -96,7 +100,10 @@ function Board({ run, t, paused, reduced, change }: Options) {
           }
         }}
         render={(i) => (
-          <span className={choice === i ? "marked" : hint?.includes(i) ? "suggested" : ""}>
+          <span
+            data-swap={aim.includes(i)}
+            className={choice === i ? "marked" : hint?.includes(i) ? "suggested" : ""}
+          >
             <Gem n={(frame ?? d.cells)[i]} />
             {d.thorns?.includes(i) && (
               <b className="thorn">
@@ -112,9 +119,11 @@ function Board({ run, t, paused, reduced, change }: Options) {
         )}
       />
       <p aria-live="polite">
-        {bad
-          ? t("Zkus jinou dvojici. Tah ti zůstal.", "Try another pair. No move lost.")
-          : t("Spoj tři stejné kameny v řadě.", "Line up three matching gems.")}
+        {frame
+          ? t("Kameny padají…", "Gems falling…")
+          : bad
+            ? t("Zkus jinou dvojici. Tah ti zůstal.", "Try another pair. No move lost.")
+            : t("Spoj tři stejné kameny v řadě.", "Line up three matching gems.")}
       </p>
       <small>{t("Čtyři vytvoří paprsek, pět duhu.", "Four make a beam, five make a rainbow.")}</small>
     </>

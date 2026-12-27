@@ -44,6 +44,13 @@ function Board({ run, t, change, paused }: Options) {
   const d = run.data as Data,
     n = Math.sqrt(d.cells.length),
     target = run.mode === 2 ? 256 : 2048;
+  const [direction, show] = useState(-1);
+  function swipe(x: number, y: number) {
+    const dx = x - pointer.current[0],
+      dy = y - pointer.current[1];
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return -1;
+    return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 0) : dy > 0 ? 3 : 1;
+  }
   const [blocked, mark] = useState(false);
   const pointer = useRef<number[]>([]);
   const won = !d.continued && d.cells.includes(target);
@@ -75,7 +82,10 @@ function Board({ run, t, change, paused }: Options) {
         className="board numbers"
         data-blocked={blocked}
         onLostPointerCapture={(e) => {
-          if (pointer.current[2] === e.pointerId) pointer.current = [];
+          if (pointer.current[2] === e.pointerId) {
+            pointer.current = [];
+            show(-1);
+          }
         }}
         style={{ gridTemplateColumns: `repeat(${n},1fr)` }}
         onPointerDown={(e) => {
@@ -83,12 +93,15 @@ function Board({ run, t, change, paused }: Options) {
           e.currentTarget.setPointerCapture(e.pointerId);
           pointer.current = [e.clientX, e.clientY, e.pointerId];
         }}
+        onPointerMove={(e) => {
+          if (pointer.current[2] === e.pointerId) show(swipe(e.clientX, e.clientY));
+        }}
         onPointerUp={(e) => {
-          const [x, y, id] = pointer.current,
-            a = e.clientX - x,
-            b = e.clientY - y;
-          if (id === e.pointerId && Math.hypot(a, b) > 12)
-            go(Math.abs(a) > Math.abs(b) ? (a > 0 ? 2 : 0) : b > 0 ? 3 : 1);
+          if (pointer.current[2] !== e.pointerId) return;
+          const dir = swipe(e.clientX, e.clientY);
+          pointer.current = [];
+          show(-1);
+          if (dir >= 0) go(dir);
         }}
       >
         {d.cells.map((v, i) => (
@@ -119,6 +132,7 @@ function Board({ run, t, change, paused }: Options) {
             <button
               key={i}
               aria-label={t("Směr ", "Direction ") + ["←", "↑", "→", "↓"][i]}
+              aria-pressed={direction === i}
               onClick={() => go(i)}
             >
               <Icon />

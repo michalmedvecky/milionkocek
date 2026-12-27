@@ -56,7 +56,13 @@ function Board({ run: s, t, change, paused }: Options) {
           n={9}
           style={s.id === "G34" ? "soil wood" : "soil"}
           label={(i) => `${i + 1} ${d.cells[i] ? t("Obsazeno", "Filled") : t("Volno", "Empty")}`}
-          press={(i) => place(i)}
+          preview={(i) => {
+            const piece = d.pieces[choice];
+            if (piece && !drag.current) preview(i < 0 ? [] : targets(d.cells, piece.shape, i));
+          }}
+          press={(i) => {
+            if (!drag.current) place(i);
+          }}
           render={(i) =>
             bloom.has(i) ? (
               <span className="bloom">
@@ -90,8 +96,12 @@ function Board({ run: s, t, change, paused }: Options) {
             }}
             onPointerMove={(e) => {
               const p = drag.current;
-              if (!p || !piece || p.id !== e.pointerId || Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6)
+              if (!p || !piece || p.id !== e.pointerId) return;
+              if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) {
+                p.at = -1;
+                preview([]);
                 return;
+              }
               p.moving = true;
               if (!box.current) return;
               const rect = box.current.getBoundingClientRect(),
@@ -112,7 +122,8 @@ function Board({ run: s, t, change, paused }: Options) {
               preview([]);
               drag.current = null;
             }}
-            onLostPointerCapture={() => {
+            onLostPointerCapture={(e) => {
+              if (drag.current?.id !== e.pointerId) return;
               drag.current = null;
               preview([]);
             }}
@@ -157,10 +168,12 @@ function Board({ run: s, t, change, paused }: Options) {
         </button>
       )}
       <small>
-        {t(
-          "Táhni dílek nebo vyber dílek a pak místo pro levý horní roh.",
-          "Choose a piece, then its top left corner.",
-        )}
+        {ready.size
+          ? t(`Sklidíš políček: ${ready.size}`, `Cleared cells: ${ready.size}`)
+          : t(
+              "Táhni dílek nebo vyber dílek a pak místo pro levý horní roh.",
+              "Choose a piece, then its top left corner.",
+            )}
       </small>
     </>
   );
