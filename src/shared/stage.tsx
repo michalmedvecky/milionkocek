@@ -21,6 +21,9 @@ export function useMotion(paused: boolean, steer = false) {
       window.removeEventListener("keyup", fn);
     };
   }, [paused]);
+  function stop(e: React.PointerEvent<SVGSVGElement>) {
+    if (e.isPrimary) m.current.x = m.current.y = 0;
+  }
   return {
     m,
     handlers: {
@@ -28,7 +31,8 @@ export function useMotion(paused: boolean, steer = false) {
         if (!e.isPrimary) return;
         if (steer) {
           const b = e.currentTarget.getBoundingClientRect();
-          m.current.x = e.clientX > b.left + b.width / 2 ? 1 : -1;
+          const dx = e.clientX - b.left - b.width / 2;
+          m.current.x = Math.abs(dx) < b.width * 0.05 ? 0 : Math.sign(dx);
         }
         e.currentTarget.setPointerCapture(e.pointerId);
         m.current.sx = e.clientX;
@@ -38,7 +42,8 @@ export function useMotion(paused: boolean, steer = false) {
         if (!e.buttons || !e.isPrimary || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
         if (steer) {
           const b = e.currentTarget.getBoundingClientRect();
-          m.current.x = e.clientX > b.left + b.width / 2 ? 1 : -1;
+          const dx = e.clientX - b.left - b.width / 2;
+          m.current.x = Math.abs(dx) < b.width * 0.05 ? 0 : Math.sign(dx);
           return;
         }
         const x = e.clientX - m.current.sx,
@@ -51,10 +56,9 @@ export function useMotion(paused: boolean, steer = false) {
         m.current.x = x / n;
         m.current.y = y / n;
       },
-      onLostPointerCapture(e: React.PointerEvent<SVGSVGElement>) {
-        if (!e.isPrimary) return;
-        m.current.x = m.current.y = 0;
-      },
+      onPointerUp: stop,
+      onPointerCancel: stop,
+      onLostPointerCapture: stop,
     },
   };
 }

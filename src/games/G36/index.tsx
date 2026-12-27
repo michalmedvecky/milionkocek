@@ -42,13 +42,31 @@ export function step(s: Run, d: Helix, x: number) {
 }
 function Board(o: Options) {
   const { m, handlers } = useMotion(o.paused),
-    { s, d } = useLive<Helix>(o, (s, d) => step(s, d, m.current.x));
+    { s, d, act } = useLive<Helix>(o, (s, d) => step(s, d, m.current.x));
+  function rotate(e: React.PointerEvent<SVGSVGElement>) {
+    if (!e.isPrimary || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const delta =
+      ((e.clientX - m.current.sx) * tau) / Math.max(1, e.currentTarget.getBoundingClientRect().width);
+    m.current.sx = e.clientX;
+    act((v) => {
+      v.angle += delta;
+    });
+  }
+  const offset = delta(d.angle + gap(s, d.floor));
   return (
     <>
       <p>
         {d.floor} / {floors(s)} · {o.t("Průlet", "Streak")} {d.chain}
       </p>
-      <svg role="img" aria-label={o.t("Věž", "Tower")} className="stage" viewBox="0 0 300 420" {...handlers}>
+      <svg
+        role="img"
+        aria-label={o.t("Věž", "Tower")}
+        className="stage"
+        viewBox="0 0 300 420"
+        {...handlers}
+        onPointerMove={rotate}
+        onPointerUp={rotate}
+      >
         <rect x="130" width="40" height="420" fill="#fff1cd" stroke="#192b2a" strokeWidth={3} />
         <path d="M143 0L142 420" stroke="#dfbea0" strokeWidth="3" />
         {[4, 3, 2, 1, 0].map((j) => {
@@ -97,7 +115,17 @@ function Board(o: Options) {
         />
         <Marble x={150} y={139} />
       </svg>
-      <small>{o.t("Přesuň mezeru pod kuličku.", "Bring a gap below the marble.")}</small>
+      <small>
+        {d.chain >= 3
+          ? o.t("Prorazíš další patro!", "Break through the next floor!")
+          : Math.abs(offset) < [0.85, 0.64, 0.48][s.mode]
+            ? o.t("Drž směr", "Hold steady")
+            : s.mode === 2
+              ? o.t("Přesuň mezeru pod kuličku.", "Bring a gap below the marble.")
+              : offset > 0
+                ? o.t("← Táhni doleva", "← Drag left")
+                : o.t("Táhni doprava →", "Drag right →")}
+      </small>
     </>
   );
 }
@@ -114,7 +142,13 @@ export const spiral: Game = {
   hint: ["Táhni do stran nebo drž šipky.", "Drag sideways or hold an arrow key."],
   easy: ["Širší mezery.", "Wider gaps."],
   hard: ["Užší mezery.", "Narrower gaps."],
-  init: () => ({ angle: 0, y: -55, vy: 0, chain: 0, floor: 0 }),
+  init: (s) => ({
+    angle: Math.abs(delta(gap(s, 0) + 2.55)) < 0.6 ? 1.2 - gap(s, 0) : 0,
+    y: -55,
+    vy: 0,
+    chain: 0,
+    floor: 0,
+  }),
   valid: (d) => schema.safeParse(d).success,
   Board,
 };

@@ -179,6 +179,7 @@ export function LineBoard({ run, t, paused, change }: Options) {
     if (solo || paused || run.end) return;
     const k = target(run, i);
     if (k < 0) {
+      set(-1);
       change(run, -9);
       return;
     }
@@ -199,7 +200,11 @@ export function LineBoard({ run, t, paused, change }: Options) {
             ? t("Tvůj tah", "Your move")
             : t("Hráč ", "Player ") + playerNumber(run, d.turn - 1)}
         <span>
-          {t("Tah", "Move")} {run.steps + 1}
+          {preview >= 0
+            ? gravity
+              ? `${t("Sloupec", "Column")} ${(preview % w) + 1}`
+              : `${String.fromCharCode(65 + (preview % w))}${1 + Math.floor(preview / w)}`
+            : `${t("Tah", "Move")} ${run.steps + 1}`}
         </span>
       </p>
       <div className={`lineWrap${zoom ? " zoom" : ""}`}>
@@ -231,6 +236,13 @@ export function LineBoard({ run, t, paused, change }: Options) {
         <div className="choices">
           <button aria-pressed={zoom} aria-label={t("Lupa", "Zoom")} onClick={() => scale(!zoom)}>
             <ZoomIn />
+          </button>
+          <button
+            disabled={ghost < 0}
+            aria-label={t("Zrušit výběr", "Clear selection")}
+            onClick={() => set(-1)}
+          >
+            ×
           </button>
           <button disabled={ghost < 0} onClick={() => tap(ghost)}>
             {t("Potvrdit tah", "Confirm move")}

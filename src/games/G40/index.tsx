@@ -65,6 +65,13 @@ function Board(o: Options) {
         viewBox="0 0 300 420"
         {...handlers}
       >
+        <path
+          d="M135 404H165M41 397L32 404L41 411M259 397L268 404L259 411"
+          fill="none"
+          stroke="#192a29"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
         <path d={`M${d.x} ${offset - d.y}v70`} stroke="#192b2a80" strokeWidth="2" strokeDasharray="4 5" />
         {d.branches.map((b) => (
           <g key={b.y} transform={`translate(${xAt(b, d.frame)} ${offset - b.y})`}>
@@ -90,7 +97,7 @@ function Board(o: Options) {
           <Stamp name="mourek" size={35} />
         </g>
       </svg>
-      <small>{o.t("Drž levou nebo pravou stranu.", "Hold left or right.")}</small>
+      <small>{o.t("Drž vlevo či vpravo. Uprostřed zastavíš.", "Hold left or right. Center to stop.")}</small>
     </>
   );
 }

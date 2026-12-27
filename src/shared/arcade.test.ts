@@ -2,7 +2,7 @@ import { it, expect } from "vitest";
 import { create } from "../core/rules";
 import { city, step as roll, type Skyline } from "../games/G35";
 import { spiral, step as fall, type Helix } from "../games/G36";
-import { pond, hop, step as frog, type Pond } from "../games/G37";
+import { pond, hop, safeForward, step as frog, type Pond } from "../games/G37";
 import { paint, stroke, type Paint } from "../games/G38";
 import { lantern, flap, step as fly, type Night } from "../games/G39";
 import { jumper, step as bounce, type Forest } from "../games/G40";
@@ -64,4 +64,25 @@ it("only bounces from above", () => {
   d.v = -4;
   bounce(s, d, 0);
   expect(d.v).toBe(7.6);
+});
+
+it("starts all twenty towers on safe stone or a gap", () => {
+  for (let level = 1; level <= 20; level++) {
+    const s = create(spiral, 1, level),
+      d = s.data as Helix;
+    for (let f = 0; f < 25; f++) fall(s, d, 0);
+    expect(s.end).toBeUndefined();
+  }
+});
+it("predicts the frog's landing, including motion during flight", () => {
+  for (let i = 0; i < 120; i++) {
+    const s = create(pond, 1),
+      d = s.data as Pond;
+    d.frame = i;
+    d.y = i % 3;
+    const safe = safeForward(s, d);
+    hop(d, 0, 1);
+    for (let f = 0; f < 10; f++) frog(s, d);
+    expect(!s.end).toBe(safe);
+  }
 });

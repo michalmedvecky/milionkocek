@@ -46,10 +46,11 @@ export function step(s: Run, d: Paint) {
 const colors = ["#192a29", "#d94329", "#247565", "#efb73b", "#427e9d"];
 function Board(o: Options) {
   const { d, s, act } = useLive<Paint>(o, step);
+  const bonus = useRef({ n: 0, until: 0 });
   const points = useRef(new Map<number, { last: Pt; hits: number; trail: Pt[] }>());
   function point(e: React.PointerEvent<SVGSVGElement>): Pt {
-    const b = e.currentTarget.getBoundingClientRect();
-    return [((e.clientX - b.left) * 300) / b.width, ((e.clientY - b.top) * 420) / b.height];
+    const pos = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()?.inverse());
+    return [pos.x, pos.y];
   }
   function cut(e: React.PointerEvent<SVGSVGElement>) {
     const p = points.current.get(e.pointerId);
@@ -65,7 +66,8 @@ function Board(o: Options) {
   return (
     <>
       <p>
-        {s.score} · {Math.ceil(60 - d.frame / 60)} s
+        {s.score} · {Math.ceil(60 - d.frame / 60)} s{" "}
+        {d.frame < bonus.current.until && `★ +${bonus.current.n}`}
       </p>
       <svg
         role="img"
@@ -83,8 +85,10 @@ function Board(o: Options) {
           if (n >= 3)
             act((_, s) => {
               s.score += n;
+              bonus.current = { n, until: d.frame + 45 };
             });
         }}
+        onPointerCancel={(e) => points.current.delete(e.pointerId)}
         onLostPointerCapture={(e) => points.current.delete(e.pointerId)}
       >
         {d.paint.map((p, i) => (

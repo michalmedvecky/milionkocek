@@ -131,7 +131,7 @@ function Board({ run, t, paused, change }: Options) {
   function place(i: number) {
     if (defending) return;
     if (!d.deploy) {
-      if (!p.shots.includes(i)) pick(i);
+      pick(p.shots.includes(i) ? -1 : i);
       return;
     }
     const path = lay(p.ships, i, vertical);
@@ -140,12 +140,19 @@ function Board({ run, t, paused, change }: Options) {
     (next.data as Sea).p[k].ships.push(path);
     change(next);
   }
+  const target = hover >= 0 ? hover : selected;
   return (
     <>
       <p>
         {t("Hráč ", "Player ")}
         {playerNumber(run, k)} ·{" "}
-        {d.deploy ? t("Délka ", "Length ") + (lengths[p.ships.length] ?? "✓") : d.results.join(" – ")}
+        {d.deploy
+          ? `${t("Délka ", "Length ") + (lengths[p.ships.length] ?? "✓")} · ${p.ships.length}/4`
+          : d.results.join(" – ")}
+        {!d.deploy &&
+          !defending &&
+          target >= 0 &&
+          ` · ${String.fromCharCode(65 + (target % 8))}${1 + Math.floor(target / 8)}`}
       </p>
       <Grid
         n={8}
@@ -177,7 +184,7 @@ function Board({ run, t, paused, change }: Options) {
             if (enemy.shots.includes(i)) return ship ? <Ink name="cross" /> : "·";
             return ship ? <Ink name="steamer" /> : "";
           }
-          if (selected === i) return <b className="crosshair">⊕</b>;
+          if (target === i && !p.shots.includes(i)) return <b className="crosshair">⊕</b>;
           if (!p.shots.includes(i)) return "";
           const ship = enemy.ships.find((a) => a.includes(i));
           return ship ? (

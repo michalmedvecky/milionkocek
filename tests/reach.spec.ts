@@ -38,3 +38,14 @@ test("cards can be corrected before lifting the finger", async ({ page }) => {
   await expect(page.locator(".cards button").nth(2).locator("svg")).toHaveCount(1);
   await expect(page.locator(".cards button").first().locator("svg")).toHaveCount(0);
 });
+
+for (const id of [26, 27]) {
+  test(`G${id} clears the selected move before committing`, async ({ page }) => {
+    await play(page, id);
+    await page.locator(".lineWrap button").nth(2).tap();
+    await expect(page.locator(".lineTurn")).toContainText(id === 26 ? "C1" : "Sloupec 3");
+    await page.getByLabel("Zrušit výběr").tap();
+    await expect(page.getByText("Potvrdit tah")).toBeDisabled();
+    await expect(page.locator(".lineWrap [data-ghost=true]")).toHaveCount(0);
+  });
+}

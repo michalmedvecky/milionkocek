@@ -77,11 +77,13 @@ function Board({ run, t, paused, change }: Options) {
     }, 400);
     return () => clearTimeout(timer);
   }, [bot, paused, run, g, change]);
+  const last = useMemo(() => g.history({ verbose: true }).at(-1), [g]);
   const pos = (i: number) => square(d.rotated ? 63 - i : i);
   return (
     <>
       <p>
         {g.turn() === "w" ? t("Bílý", "White") : t("Černý", "Black")}
+        {last && ` · ${last.from}–${last.to}`}
         {g.inCheck() ? t(" · Šach", " · Check") : ""}
       </p>
       <Grid
@@ -112,7 +114,7 @@ function Board({ run, t, paused, change }: Options) {
           if (m) {
             select(undefined);
             change(move(run, m.san));
-          } else select(g.get(k)?.color === g.turn() ? k : undefined);
+          } else select(k !== from && g.get(k)?.color === g.turn() ? k : undefined);
         }}
         render={(i) => {
           const k = pos(i),
@@ -121,7 +123,16 @@ function Board({ run, t, paused, change }: Options) {
             <span
               className={p?.color === "w" ? "whitePiece" : ""}
               style={{
-                background: origin === k ? "#fcc951" : drag?.[1] === k ? "#f7b990" : "transparent",
+                background:
+                  origin === k
+                    ? "#fcc951"
+                    : drag?.[1] === k
+                      ? options.some((m) => m.to === k)
+                        ? "#94d4ac"
+                        : "#f7b990"
+                      : last && (k === last.from || k === last.to)
+                        ? "#efb73b80"
+                        : "transparent",
               }}
             >
               {p && <Ink name={p.color + p.type} />}

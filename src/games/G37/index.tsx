@@ -26,6 +26,11 @@ function row(s: Run, r: number, frame: number) {
   const xs = Array.from({ length: 4 }, (_, i) => ((((i * 2.7 + offset) % 10.8) + 10.8) % 10.8) - 2);
   return { kind, xs, speed };
 }
+export function safeForward(s: Run, d: Pond) {
+  const { kind, xs } = row(s, d.y + 1, d.frame + 10);
+  const dist = Math.min(...xs.map((x) => Math.abs(x - d.x)));
+  return !kind || (kind === 1 ? dist >= 0.5 : dist <= 0.9);
+}
 export function step(s: Run, d: Pond) {
   d.frame++;
   if (d.jump) {
@@ -76,6 +81,7 @@ function Board(o: Options) {
     window.addEventListener("keydown", fn);
     return () => window.removeEventListener("keydown", fn);
   });
+  const safe = safeForward(s, d);
   return (
     <>
       <p>
@@ -109,6 +115,16 @@ function Board(o: Options) {
             </g>
           );
         })}
+        {!d.jump && s.mode !== 2 && (
+          <path
+            transform={`translate(${20 + 40 * d.x} 260)`}
+            d={safe ? "M-9 5L0 -5L9 5" : "M-7 -7L7 7M-7 7L7 -7"}
+            fill="none"
+            stroke={safe ? "#173f32" : "#972d20"}
+            strokeWidth={4}
+            strokeLinecap="round"
+          />
+        )}
         <g
           transform={`translate(${20 + 40 * (d.x + (d.jump ? d.dx * (1 - d.jump / 10) : 0))} ${300 - (d.jump ? d.dy * (10 - d.jump) * 4 : 0)})`}
         >

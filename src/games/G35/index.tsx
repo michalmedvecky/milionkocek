@@ -22,8 +22,9 @@ export function center(l: number, y: number, f: number) {
 }
 export function step(s: Run, d: Skyline, x: number, y: number) {
   d.frame++;
-  d.vx = d.vx * 0.939 + x * 0.19;
-  d.vy = d.vy * 0.94 - y * 0.17 + (s.level >= 4 ? 0.024 * Math.sin(d.y / 80) : 0);
+  const braking = !x && !y;
+  d.vx = d.vx * (braking ? 0.86 : 0.939) + x * 0.19;
+  d.vy = d.vy * (braking ? 0.86 : 0.94) - y * 0.17 + (s.level >= 4 ? 0.024 * Math.sin(d.y / 80) : 0);
   d.x += d.vx;
   d.y = Math.max(0, d.y + d.vy);
   if (Math.abs(d.x - center(s.level, d.y, d.frame)) > [52, 43, 35][s.mode]) {
@@ -51,7 +52,7 @@ function Board(o: Options) {
   return (
     <>
       <p>
-        {((d.frame + d.penalty) / 60).toFixed(1)} s · {d.gate}/5
+        {((d.frame + d.penalty) / 60).toFixed(1)} s · {d.gate}/5 · {Math.floor(d.y / 10)}%
       </p>
       <svg role="img" aria-label={o.t("Trať", "Track")} className="stage" viewBox="0 0 300 420" {...handlers}>
         {Array.from({ length: 14 }, (_, i) => (
@@ -88,7 +89,10 @@ function Board(o: Options) {
         />
         <Marble x={d.x} y={340} />
       </svg>
-      <small>{o.t("Táhni nahoru pro jízdu. Pád přidá 3 s.", "Drag up to move. Falls add 3 s.")}</small>
+      <small>
+        {d.penalty ? `+${d.penalty / 60} s · ` : null}
+        {o.t("Táhni nahoru. Pusť a zabrzdíš.", "Drag up. Release to brake.")}
+      </small>
     </>
   );
 }

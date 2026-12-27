@@ -85,6 +85,18 @@ function Board(o: Options) {
               />
             </g>
           ))}
+          {!!d.frame &&
+            s.mode !== 2 &&
+            [8, 14, 20].map((n) => (
+              <circle
+                key={n}
+                cx={68 + 1.7 * n}
+                cy={d.y + n * d.vy + (0.135 * n * (n + 1)) / 2}
+                r={3}
+                fill="#fff1cd"
+                opacity={1 - n / 30}
+              />
+            ))}
           <g transform={`translate(68 ${d.y})`}>
             <Stamp name="lantern" size={36} />
             {!d.frame && (
@@ -93,7 +105,11 @@ function Board(o: Options) {
           </g>
         </svg>
       </button>
-      <small>{o.t("Klepnutí zvedá lampion.", "Tap to lift the lantern.")}</small>
+      <small>
+        {d.frame
+          ? o.t("Klepnutí zvedá lampion.", "Tap to lift the lantern.")
+          : o.t("Klepni pro vzlet", "Tap to launch")}
+      </small>
     </>
   );
 }
