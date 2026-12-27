@@ -85,6 +85,11 @@ function Board({ run, t, paused, change }: Options) {
         {g.turn() === "w" ? t("Bílý", "White") : t("Černý", "Black")}
         {last && ` · ${last.from}–${last.to}`}
         {g.inCheck() ? t(" · Šach", " · Check") : ""}
+        {bot
+          ? t(" · Přemýšlím…", " · Thinking…")
+          : run.mode === 0 && origin && options.some((m) => m.san.endsWith("#"))
+            ? t(" · Mat v tahu!", " · Mate in one!")
+            : ""}
       </p>
       <Grid
         n={8}

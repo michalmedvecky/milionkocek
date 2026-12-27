@@ -14,7 +14,8 @@ export function panel(level: number) {
     const j = k % count,
       r = Math.floor(k / count);
     const corners = [points(j, r), points(j + 1, r), points(j + 1, r + 1), points(j, r + 1)];
-    const [x, y] = points(j + 0.5, r + 0.55);
+    // Keep the tap target inside the actual straight-sided pane, even on the outer ring.
+    const [x, y] = [0, 1].map((axis) => corners.reduce((sum, c) => sum + c[axis], 0) / 4);
     return { corners, x, y, target: (r + (j % 3) + level) % 7 };
   });
 }
@@ -24,7 +25,7 @@ function Board({ run, t, change }: Options) {
   const { sheet, resize } = usePaperZoom();
   const d = run.data as WindowArt,
     parts = panel(run.level),
-    [color, pick] = useState(0),
+    [color, pick] = useState(() => (d.free ? 0 : (parts[d.paint.indexOf(-1)]?.target ?? 0))),
     [zoom, scale] = useState(1);
   function fill(i: number) {
     if (!d.free && parts[i].target !== color) {
@@ -34,6 +35,10 @@ function Board({ run, t, change }: Options) {
     if (d.paint[i] === color) return;
     const paint = [...d.paint];
     paint[i] = color;
+    if (!d.free && !paint.some((v, j) => v === -1 && parts[j].target === color)) {
+      const next = paint.indexOf(-1);
+      if (next >= 0) pick(parts[next].target);
+    }
     change({ ...run, data: { ...d, paint }, steps: run.steps + 1 });
   }
   const complete = !d.paint.includes(-1);

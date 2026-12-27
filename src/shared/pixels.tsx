@@ -119,7 +119,10 @@ export function PixelBoard({ run, t, change }: Options) {
   const d = run.data as Pixels,
     n = dimension(run),
     numbered = run.id === "G41";
-  const [color, pick] = useState(0),
+  const [color, pick] = useState(() => {
+      const first = d.image.indexOf(-1);
+      return numbered && first >= 0 ? template(first, n, run.level) : 0;
+    }),
     [tool, set] = useState(0),
     [mirror, flip] = useState(false),
     [zoom, scale] = useState(1),

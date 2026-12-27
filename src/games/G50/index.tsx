@@ -1,5 +1,5 @@
 import { Ink } from "../../shared/ink";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Apple,
   Bike,
@@ -185,14 +185,14 @@ export const sets = [
   ["Robot", "Robot"],
 ];
 export function robot(index: number, m: number) {
-  const n = 5 + m,
-    wall = 1 + (index % (n - 2)),
-    gap = Math.floor(index / (n - 2)) % n;
-  return {
-    n,
-    blocked: Array.from({ length: n }, (_, i) => i * n + wall).filter((k) => Math.floor(k / n) !== gap),
-    gap,
-  };
+  const n = 5 + m;
+  const wall = m === 2 ? 1 + (index % 2) : 1 + (index % (n - 2));
+  const gap = m === 2 ? 4 + (Math.floor(index / 2) % 3) : (wall * 2 + Math.floor(index / (n - 2))) % n;
+  const column = (x: number, open: number) =>
+    Array.from({ length: n }, (_, i) => i * n + x).filter((k) => Math.floor(k / n) !== open);
+  const blocked = column(wall, gap);
+  if (m === 2) blocked.push(...column(5, Math.floor(index / 6) + (index % 2)));
+  return { n, blocked, gap };
 }
 export function arithmetic(k: number, mode: number, t: Text) {
   const a = 2 + (k % 10),
@@ -269,7 +269,7 @@ export function question(s: Run, k: number, t: Text) {
     );
   return { options, index, label, prompt };
 }
-function Board({ run, t, change }: Options) {
+function Board({ run, t, change, paused }: Options) {
   const d = run.data as Quiz,
     k = d.list[d.index] ?? 0,
     q = question(run, k, t);
@@ -278,6 +278,16 @@ function Board({ run, t, change }: Options) {
     [failed, warn] = useState(false);
   const { n, blocked } = robot(k, run.mode),
     i = d.index % run.players;
+  const [position, walk] = useState<number>();
+  const walking = position !== undefined;
+  useEffect(() => {
+    if (paused || position === undefined) return;
+    const timer = setTimeout(() => {
+      if (position + 1 < path.length) walk(position + 1);
+      else walk(undefined);
+    }, 110);
+    return () => clearTimeout(timer);
+  }, [position, paused, path]);
   function answer(ok: boolean) {
     if (d.correct) return;
     const next = structuredClone(run),
@@ -320,6 +330,7 @@ function Board({ run, t, change }: Options) {
             style="robot"
             label={(i) => String(i + 1)}
             press={(i) => {
+              if (walking || d.correct) return;
               const prev = path[path.length - 1];
               if (path.at(-2) === i) {
                 warn(false);
@@ -338,7 +349,7 @@ function Board({ run, t, change }: Options) {
               set([...path, i]);
             }}
             render={(i) =>
-              path.at(-1) === i ? (
+              path[position ?? path.length - 1] === i ? (
                 <Ink name="robot" />
               ) : blocked.includes(i) ? (
                 "■"
@@ -352,7 +363,12 @@ function Board({ run, t, change }: Options) {
             }
           />
           {failed && <p>{t("Vyber sousední volné pole.", "Choose an adjacent free square.")}</p>}
-          {!d.correct && (
+          {walking && (
+            <p>
+              {t("Krok", "Step")} {position} / {path.length - 1}
+            </p>
+          )}
+          {!walking && !d.correct && (
             <div className="choices">
               <button
                 onClick={() => {
@@ -372,7 +388,15 @@ function Board({ run, t, change }: Options) {
               >
                 ↶
               </button>
-              <button onClick={() => answer(path.at(-1) === n * n - 1)}>{t("Spustit", "Run")}</button>
+              <button
+                disabled={path.length < 2}
+                onClick={() => {
+                  walk(0);
+                  answer(path.at(-1) === n * n - 1);
+                }}
+              >
+                {t("Spustit", "Run")}
+              </button>
             </div>
           )}
         </>
@@ -396,15 +420,16 @@ function Board({ run, t, change }: Options) {
           </div>
         </>
       )}
-      {d.miss && !d.correct && (
+      {!walking && d.miss && !d.correct && (
         <p>
           {run.level === 6
             ? t("Dojdi ke hvězdě.", "Reach the star.")
             : t("Zkus znovu. Hledej ", "Try again. Look for ")}
-          {run.level !== 6 && q.label(q.index)}
+          {run.level !== 6 &&
+            (run.mode === 2 && wrong.length < 2 ? t("jinou možnost.", "another choice.") : q.label(q.index))}
         </p>
       )}
-      {d.correct && (
+      {!walking && d.correct && (
         <button className="primary" onClick={advance}>
           {d.miss ? t("Opraveno · Dál", "Corrected · Next") : t("Správně! Dál", "Correct! Next")}
         </button>
