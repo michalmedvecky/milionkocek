@@ -259,7 +259,7 @@ test("all published games open first time offline", async ({ page, context }) =>
     if (i === 51) await page.getByText("↖").tap();
     if (i === 52) await page.getByText("Puls").tap();
     if (i === 53) {
-      await page.locator(".secretCard").tap();
+      await page.locator(".secretCard").click({ delay: 500 });
       await page.getByText("Předat").tap();
       page.once("dialog", (d) => d.accept());
     }

@@ -43,6 +43,14 @@ const tips = [
 ] as const;
 const people = ["mourek", "perch", "room4", "room2", "squirrel", "room5"],
   goods = ["shell", "anchor", "twig", "room11", "compass", "shine"];
+const items = [
+  ["mušli", "shell"],
+  ["kotvu", "anchor"],
+  ["pírko", "feather"],
+  ["květinu", "flower"],
+  ["kompas", "compass"],
+  ["hvězdu", "star"],
+] as const;
 const npc = [8, 12],
   treasure = [40, 36];
 const coast = [0, 1, 5, 6, 7, 13, 35, 41, 42, 43, 47, 48];
@@ -133,7 +141,8 @@ function Board({ run, t, change }: Options) {
     const Resident = people[k + j],
       Item = goods[k + m];
     const at = i === d.at;
-    const guide = tip && !d.lens[l] && i === destination;
+    const guide =
+      (tip || (!helped && run.mode === 1 && k === 0 && d.quest[0] === 0)) && !d.lens[l] && i === destination;
     const scene =
       j >= 0 ? (
         <>
@@ -190,7 +199,12 @@ function Board({ run, t, change }: Options) {
       </span>
     );
   }
-  const task = d.quest[k] === 2 ? 1 : 0,
+  const task =
+      person >= 0 && d.quest[who] !== 2
+        ? person
+        : d.quest[k] === 2 || (d.quest[k + 1] === 1 && d.quest[k] === 0)
+          ? 1
+          : 0,
     helped = d.quest[k] === 2 && d.quest[k + 1] === 2;
   const destination = !helped
     ? (d.quest[k + task] === 1 ? npc : treasure)[task]
@@ -270,7 +284,11 @@ function Board({ run, t, change }: Options) {
           : d.lens[l]
             ? t("Čočka je tvoje. Vyber jiný ostrov.", "Lens found. Pick another island.")
             : !helped
-              ? `${d.quest[k + task] === 1 ? t("Předej předmět", "Deliver item") : t("Pomoz obyvateli", "Help")} · ${names[k + task]}`
+              ? d.quest[k + task] === 1
+                ? person === task
+                  ? null
+                  : `${t("Klepni na postavu", "Tap the resident")} · ${names[k + task]}`
+                : `${names[k + task]} · ${t("Najdi ", "Find the ")}${t(items[k + task][0], items[k + task][1])}`
               : t(puzzles[l][0], puzzles[l][1])}
       </b>
       {!d.lens[l] && (

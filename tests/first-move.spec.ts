@@ -159,3 +159,24 @@ test("G50: first miss gives a comparison, then a correction", async ({ page }) =
   await buttons.nth(choices.indexOf(n)).tap();
   await expect(field).toContainText("Opraveno");
 });
+test("G52: choose a piece without losing time, then tap a bridge", async ({ page }) => {
+  const field = await open(page, 52);
+  await field.getByLabel(/Střelec/).tap();
+  await page.waitForTimeout(2400);
+  const board = field.locator(".tankmap");
+  await expect(board.locator("image")).toHaveCount(6);
+  const r = await board.boundingBox();
+  if (!r) throw Error("Forts missing");
+  await page.touchscreen.tap(r.x + r.width * 0.27, r.y + r.height * 0.5);
+  await expect(board.locator("image")).toHaveCount(7);
+  await expect(field).toContainText("Počkej");
+});
+test("G57: editor explains blocked walks", async ({ page }) => {
+  const field = await open(page, 57);
+  await field.locator(".draft button").nth(1).tap();
+  await field.getByText("Vyzkoušet", { exact: true }).tap();
+  await field.locator(".draft button").nth(1).tap();
+  await expect(field).toContainText("zeď");
+  await field.locator(".draft button").nth(3).tap();
+  await expect(field).toContainText("sousední");
+});

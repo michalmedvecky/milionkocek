@@ -159,6 +159,11 @@ function Board({ run, t, change, paused }: Options) {
       mark(false);
     }
   }, [paused]);
+  useEffect(() => {
+    if (!held || paused) return;
+    const timer = setTimeout(() => mark(true), 350);
+    return () => clearTimeout(timer);
+  }, [held, paused]);
   if (!d || paused) return null;
   const [cs, en, a, b, icons] = collection[run.level - 1];
   function exhibit(i: number) {
@@ -193,7 +198,6 @@ function Board({ run, t, change, paused }: Options) {
               if (!e.isPrimary || e.button !== 0) return;
               e.currentTarget.setPointerCapture(e.pointerId);
               hold(true);
-              mark(true);
             }}
             onPointerMove={(e) => {
               if (!e.isPrimary) return;
@@ -208,7 +212,6 @@ function Board({ run, t, change, paused }: Options) {
             onKeyDown={(e) => {
               if (e.key === " " || e.key === "Enter") {
                 hold(true);
-                mark(true);
               }
             }}
             onKeyUp={() => hold(false)}
@@ -220,7 +223,11 @@ function Board({ run, t, change, paused }: Options) {
                 exhibit(d.secret)
               )
             ) : (
-              <span>{t("Podrž kartu a přečti si ji", "Hold to reveal")}</span>
+              <span>
+                {seen
+                  ? t("Podrž znovu, nebo předej telefon", "Hold again or pass the phone")
+                  : t("Podrž kartu a přečti si ji", "Hold to reveal")}
+              </span>
             )}
           </button>
           <button disabled={!seen || held} onClick={() => next()}>
@@ -237,11 +244,17 @@ function Board({ run, t, change, paused }: Options) {
                 : t("Řekni jednu větu", "Say one sentence")}{" "}
             · {1 + Math.floor(d.turn / run.players)} / 2
           </h3>
+          <small>{t("Napověz ostatním, ale neprozraď název.", "Give a clue without saying the name.")}</small>
           <button onClick={() => next()}>{t("Další", "Next")}</button>
         </>
       ) : d.phase === "vote" ? (
         <>
           <h3>{d.again ? t("Rozstřel", "Runoff") : t("Tajné hlasování", "Secret ballot")}</h3>
+          <small>
+            {ready
+              ? t("Kdo podle tebe neznal exponát?", "Who didn't know the exhibit?")
+              : t("Vezmi si telefon a hlasuj potají.", "Take the phone and vote in private.")}
+          </small>
           {ready ? (
             <div className="choices">
               {d.pool

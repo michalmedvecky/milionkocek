@@ -101,6 +101,11 @@ test("a private card hides after focus loss and leaves no game in the profile", 
   await page.getByRole("button", { name: "Pokračovat", exact: true }).tap();
   await expect(card).toContainText("Podrž");
   await card.tap();
+  await expect(page.getByText("Předat", { exact: true })).toBeDisabled();
+  await card.focus();
+  await page.keyboard.down("Space");
+  await page.waitForTimeout(500);
+  await page.keyboard.up("Space");
   await page.getByText("Předat", { exact: true }).tap();
   await page.getByLabel("Pauza").tap();
   page.once("dialog", (d) => d.accept());

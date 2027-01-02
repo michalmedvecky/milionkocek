@@ -91,13 +91,17 @@ export function step(s: Run, d: War) {
   }
 }
 function Board(o: Options) {
-  const { d, act } = useLive<War>(o, step);
+  const solo = o.run.players === 1;
+  const { d, act } = useLive<War>(o, (s, d) => {
+    if (!solo || d.frame || d.army.length) step(s, d);
+  });
+  const names = o.t("Pěšec,Jezdec,Střelec,Věž,Dáma,Král", "Pawn,Knight,Bishop,Rook,Queen,King").split(",");
   const fingers = useRef(new Map<number, { side: Side; lane: Side | null }>());
   function aim(e: React.PointerEvent<SVGSVGElement>, start = false) {
     const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(
       e.currentTarget.getScreenCTM()?.inverse(),
     );
-    const side = y < 150 ? 1 : 0;
+    const side = !solo && y < 150 ? 1 : 0;
     if (
       start &&
       e.button === 0 &&
@@ -113,7 +117,7 @@ function Board(o: Options) {
         side === p.side &&
         y >= 0 &&
         y <= 300 &&
-        Math.abs(y - 150) > 24 &&
+        (solo || Math.abs(y - 150) > 24) &&
         Math.min(Math.abs(x - 80), Math.abs(x - 220)) < 48
           ? x < 150
             ? 0
@@ -122,16 +126,25 @@ function Board(o: Options) {
     return p;
   }
   function bar(i: Side) {
+    const selected = units[d.selected[i]];
+    const wait = selected.cost - d.energy[i];
     return (
       <div className="fortbar" style={{ transform: i ? "rotate(180deg)" : "" }}>
         <div>
-          {i ? "●" : "◆"} ⚡{d.energy[i]} · {o.t("Dosah", "Range")} {units[d.selected[i]].range} ·{" "}
-          {units[d.selected[i]].hp} ♥
+          {names[d.selected[i]]} · ⚡{d.energy[i]} ·{" "}
+          {wait > 0 ? (
+            `${o.t("Počkej ", "Wait ") + Math.ceil((wait * 120 - (d.frame % 120)) / 60)} s`
+          ) : (
+            <>
+              {o.t("Dosah", "Range")} {selected.range} · {selected.hp} ♥
+            </>
+          )}
         </div>
         <div>
           {units.map((u, j) => (
             <button
               key={u.symbol}
+              aria-label={`${names[j]} · ${u.cost} ⚡`}
               data-costly={d.energy[i] < u.cost}
               onClick={() =>
                 act((v) => {
@@ -155,7 +168,7 @@ function Board(o: Options) {
                 if (!e.detail) act((v) => deploy(v, i, i ? (l ? 0 : 1) : l));
               }}
             >
-              {l ? "↗" : "↖"}
+              {l ? "↗" : "↖"} {solo ? (l ? o.t("Vpravo", "Right") : o.t("Vlevo", "Left")) : ""}
             </button>
           ))}
         </div>
@@ -165,7 +178,16 @@ function Board(o: Options) {
   return (
     <>
       {o.run.players === 2 ? bar(1) : null}
-      <b>{Math.ceil(180 - d.frame / 60)} s</b>
+      <b>
+        {solo && !d.frame ? (
+          o.t("Hraješ za modré. Vyber most.", "Send a piece from below across a bridge.")
+        ) : (
+          <>
+            {Math.ceil(180 - d.frame / 60)} s{" "}
+            {solo && d.frame < 360 && o.t("· Číslo u figurky je cena v ⚡", "· Each piece costs ⚡")}
+          </>
+        )}
+      </b>
       <svg
         role="img"
         aria-label={o.t("Pevnosti", "Forts")}
@@ -197,9 +219,9 @@ function Board(o: Options) {
               <rect
                 key={side}
                 x={lane ? 188 : 48}
-                y={side ? 8 : 174}
+                y={solo ? 8 : side ? 8 : 174}
                 width={64}
-                height={118}
+                height={solo ? 284 : 118}
                 fill={d.energy[side] >= units[d.selected[side]].cost ? "#1c986377" : "#ec4d3477"}
                 stroke="#192a29"
                 strokeDasharray="5 4"
@@ -242,7 +264,7 @@ export const castles: Game = {
     "Break the main fort or lead on strength after three minutes.",
   ],
   hint: [
-    "Vyber figurku a šipkou ji pošli přes most. Energie přibývá každé dvě sekundy.",
+    "Vyber figurku a šipkou ji pošli přes most. Nejdřív znič věž, pak hrad uprostřed. Každé dvě sekundy získáš jeden bod energie.",
     "Pick a piece and tap a lane near your castle or an arrow. Gain energy every two seconds.",
   ],
   easy: ["Soupeř útočí méně často.", "Slower bot."],

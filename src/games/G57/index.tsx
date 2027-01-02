@@ -136,7 +136,26 @@ function Board({ run, t, change, paused }: Options) {
     history.current.push(structuredClone(data));
     if (history.current.length > 24) history.current.shift();
   }
+  const [notice, report] = useState("");
   function input(i: number) {
+    if (data.testing) {
+      const { n, at, map, keys } = data;
+      const near =
+        i >= 0 &&
+        i < map.length &&
+        Math.abs((i % n) - (at % n)) + Math.abs(Math.floor(i / n) - Math.floor(at / n)) <= 1;
+      report(
+        !near
+          ? t("Klepni na sousední pole.", "Tap a neighboring tile.")
+          : map[i] === 3
+            ? t("Tudy cesta nevede. Je tu zeď.", "A wall blocks the way.")
+            : [2, 5].includes(map[i]) && keys.length < map.filter((v) => v === 4).length
+              ? t("Nejdřív posbírej všechny klíče.", "Collect all keys first.")
+              : danger(data, i, data.moves + 1)
+                ? t("Hlídka tě chytila. Zpátky na start!", "Caught! Back to the start.")
+                : "",
+      );
+    }
     update((d) => {
       if (!d.testing) edit(d, i);
       else if (walk(d, i)) {
@@ -293,6 +312,7 @@ function Board({ run, t, change, paused }: Options) {
           onClick={() =>
             update((d) => {
               reset(d);
+              report("");
               d.testing = !testing;
             })
           }
@@ -331,10 +351,15 @@ function Board({ run, t, change, paused }: Options) {
         </b>
       )}
       <small>
-        {t(
-          "Vykřičník značí příští krok hlídky. Tečkou počkáš.",
-          "An exclamation mark shows the next patrol step. Tap the dot to wait.",
-        )}
+        {!testing
+          ? data.proof.length
+            ? t("Trasa je průchozí. Můžeš ji uložit.", "Route complete. You can save it.")
+            : `${names[tool]} · ${t("Uprav mapu a pak ji projdi.", "Edit the map and test the route.")}`
+          : notice ||
+            t(
+              "Vykřičník značí příští krok hlídky. Tečkou počkáš.",
+              "An exclamation mark shows the next patrol step. Tap the dot to wait.",
+            )}
       </small>
     </>
   );
