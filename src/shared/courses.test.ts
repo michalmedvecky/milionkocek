@@ -2,7 +2,7 @@ import { it, expect } from "vitest";
 import { create } from "../core/rules";
 import { race, track, step as drive, type Race } from "../games/G25";
 import { golf, step as roll, strike, course, type Golf } from "../games/G29";
-import { circus, move as dodge, type Ring } from "../games/G30";
+import { cue, circus, move as dodge, type Ring } from "../games/G30";
 import { attic, setup, collect } from "../games/G33";
 
 it("drives all six tracks using steering and braking alone", () => {
@@ -46,21 +46,27 @@ it("can putt out on each of the 18 fairways without forfeiting a hole", () => {
   }
 });
 it("can stay on stage through twelve disappearing sectors", () => {
-  for (const mode of [0, 1, 2] as const) {
-    const s = create(circus, mode),
-      d = s.data as Ring;
-    for (let f = 0; f < 3600 && !s.end; f++) {
-      const p = d.p[0],
-        a = Math.atan2(p.y, p.x),
-        delta = (((a - d.angle) % Math.PI) + Math.PI) % Math.PI,
-        sect = Math.floor(f / 300) % 8;
-      const y =
-        (f < 100 || f % 300 >= 144) && sect === 0 ? 89 - p.y : f % 300 >= 144 && sect === 1 ? 34 - p.y : 0;
-      dodge(s, d, [{ x: 0, y: Math.max(-1, Math.min(1, y)), dash: delta < 0.26 && p.air === 0 }]);
+  for (const delay of [1, 10, 16, 20, 24])
+    for (const mode of [0, 1, 2] as const) {
+      const s = create(circus, mode),
+        d = s.data as Ring;
+      let reaction = 0,
+        jumps = 0,
+        sidesteps = 0;
+      for (let f = 0; f < 4000 && !s.end; f++) {
+        const action = cue(s, d);
+        const ready = action === "bar" || action === "floor";
+        reaction = ready ? reaction + 1 : 0;
+        const dash = reaction === delay;
+        if (dash) jumps++;
+        dodge(s, d, [{ x: 0, y: 0, dash }]);
+        if (dash && d.turn) sidesteps++;
+      }
+      expect(jumps, `mode ${mode}, ${delay} frames, time ${d.frame}`).toBeGreaterThan(15);
+      expect(sidesteps, `mode ${mode}, ${delay} frames, time ${d.frame}`).toBe(12);
+      expect(s.score).toBe(60);
+      expect(s.end).toBe("win");
     }
-    expect(s.score).toBe(60);
-    expect(s.end).toBe("win");
-  }
 });
 it("keeps all layered toy arrangements solvable within the tray", () => {
   for (const mode of [0, 1, 2] as const)

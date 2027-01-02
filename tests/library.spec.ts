@@ -228,7 +228,8 @@ test("all published games open first time offline", async ({ page, context }) =>
     if (i === 19) await page.keyboard.press("ArrowDown");
     if (i === 20) await page.locator(".tug button").first().tap();
     if (i === 21) await page.locator("button.primary").tap();
-    if (i === 22 || i === 23 || i === 29) await page.locator(".pads button").first().tap();
+    if (i === 29) await page.locator(".tankmap").tap();
+    if (i === 22 || i === 23) await page.locator(".pads button").first().tap();
     if (i === 24) await page.locator(".turns button").first().tap();
     if (i === 25 || i === 26) {
       await page.locator(".board button").first().tap();

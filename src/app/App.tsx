@@ -852,6 +852,7 @@ export default function App({
               <Demo
                 key={`${game.id}-${mode}-${level}`}
                 game={game}
+                players={players}
                 t={t}
                 reduced={reduced}
                 mode={mode}
@@ -985,7 +986,7 @@ export default function App({
                       </>
                     )}
                   </h3>
-                  <p>{t(...game.hint)}</p>
+                  <p>{game.advice?.(run, t) ?? t(...game.hint)}</p>
                 </>
               )}
               {game.id === "G58" && pending && (

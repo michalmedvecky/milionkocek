@@ -440,10 +440,20 @@ export const scenes: Record<string, (t: number) => ReactNode> = {
   ),
   G30: (t) => (
     <>
-      {box(156, 74, 190, 17, teal)}
-      {line("M170 68L195 45", gold, 10)}
-      {stamp("jumper0", 75 + 49 * move(t) + 99 * finish(t), 48 - 28 * arch(finish(t)), 43)}
-      {hand(t, "tap", [100, 54])}
+      <g transform="translate(144 47)">
+        {row(8, (i) => (
+          <path
+            transform={`rotate(${i * 45})`}
+            d="M0 0H45A45 45 0 0 1 31.82 31.82Z"
+            fill={i % 2 ? teal : ink}
+            stroke={paper}
+          />
+        ))}
+        <g transform={`rotate(${-66 + 136 * t})`}>{line("M-45 0H45", gold, 6)}</g>
+        {dot(0, 0, 4)}
+      </g>
+      {stamp("jumper0", 173, 59 - 32 * arch(portion(t, 0.47, 0.94)), 34)}
+      {hand(t, "tap", [115, 49])}
     </>
   ),
   G31: (t) => gems(t, true),
@@ -673,7 +683,9 @@ export const scenes: Record<string, (t: number) => ReactNode> = {
       {box(40, 43, 47, 50, gold)}
       {stamp("plant1", 40, 43, 44)}
       {row(4, (i) => box(110 + 44 * i, 43, 43, 43, "#c7d196"))}
-      {stamp("rain", 242, 43, 43)}
+      {stamp("rain", 242 - 28 * finish(t), 43, 43)}
+      {t < 0.53 && label("+", 110, 43)}
+      {t > 0.66 && line(`M110 43H${110 + 104 * finish(t)}`, gold, 5)}
       {t > 0.53 && stamp("plant1", 110, 43, 43)}
       {hand(t, "pair", [40, 43], [110, 43])}
     </>

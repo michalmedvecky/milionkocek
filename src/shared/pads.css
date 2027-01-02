@@ -44,3 +44,28 @@
 .jumpRow:has(button:nth-child(4)) button {
   font-size: 0.87rem;
 }
+.ringCue {
+  display: grid;
+  place-items: center;
+  min-height: 3.2em;
+  width: 100%;
+  border-radius: 6px;
+  padding: 4px;
+  text-wrap: balance;
+}
+.ringCue[data-cue="bar"] {
+  background: var(--gold);
+}
+.ringCue[data-cue="floor"] {
+  color: #fff9e8;
+  background: #a33220;
+}
+.tankmap[role="button"] {
+  cursor: pointer;
+}
+.jumpRow .primary:only-child {
+  min-height: 56px;
+}
+.jumpRow .primary[data-jumping="true"] {
+  color: var(--ink);
+}

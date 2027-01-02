@@ -49,6 +49,7 @@ export type Game = {
   action?: boolean;
   goal: [string, string];
   hint: [string, string];
+  advice?: (s: Run, t: Text) => string;
   easy: [string, string];
   hard: [string, string];
   init: (s: Run) => unknown;

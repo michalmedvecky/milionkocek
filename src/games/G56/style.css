@@ -20,3 +20,61 @@
   pointer-events: none;
   width: 100%;
 }
+.orchardStatus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.seeds {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, 520px);
+}
+.session .seeds button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  padding: 2px 0;
+  font-size: clamp(0.75rem, 3.55vw, 0.96rem);
+  line-height: 1.2;
+}
+.session .seeds button[aria-pressed="true"] {
+  background: #f4bd46;
+  color: #172e2c;
+  outline: 2px solid currentColor;
+}
+.seeds [data-costly="true"] b {
+  color: #963114;
+  text-decoration: line-through;
+}
+.session .orchardGuide {
+  min-height: 3em;
+  display: grid;
+  place-items: center;
+  line-height: 1.25;
+  font-size: 0.98rem;
+  max-width: 480px;
+}
+.orchard .plantHere {
+  display: grid;
+  place-items: center;
+  width: 80%;
+  aspect-ratio: 1;
+  border: 2px solid #182a29;
+  border-radius: 50%;
+  background: #ffcf53;
+  color: #182a29;
+  font-size: clamp(20px, 7vw, 32px);
+  line-height: 1;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .session .seeds button {
+    font-size: clamp(10px, 2vw, 14px);
+  }
+  .session .orchardGuide {
+    font-size: 0.87rem;
+  }
+}

@@ -7,7 +7,7 @@ import { step as play, clear, type Island } from "./island";
 import { castles, step as war, deploy, type War } from "../games/G52";
 import { collection, museum, proceed, type Secret } from "../games/G54";
 import { relay, course, step as race, type Race } from "../games/G55";
-import { orchard, plan, plantAt, waves, step as grow, type Orchard } from "../games/G56";
+import { orchard, targets, plan, plantAt, waves, step as grow, type Orchard } from "../games/G56";
 import { design, edit, walk, verified } from "../games/G57";
 import { crateHint, beacon, earn, interact, type Journey } from "../games/G58";
 const pads = () => Array.from({ length: 4 }, () => ({ x: 0, y: 0, dash: false }));
@@ -253,4 +253,31 @@ it("guides the longer crate path around a corner", () => {
   expect(d.box).toBe(16);
   for (let i = 0; i < 16 && d.box !== 25; i++) interact(d, crateHint(d.box, d.at));
   expect(d.box).toBe(25);
+});
+it("finishes the first orchard by following the marked spots and only refunds unplayed plants", () => {
+  for (const mode of [0, 1, 2] as const) {
+    const s = create(orchard, mode),
+      d = s.data as Orchard;
+    expect(targets(s, d)).toEqual([7, 28]);
+    plantAt(d, 0);
+    d.tool = 4;
+    plantAt(d, 0);
+    expect(d.water).toBe(100);
+    d.tool = 1;
+    for (let f = 0; f < 5000 && !s.end; f++) {
+      if (d.planning) {
+        for (const i of targets(s, d)) plantAt(d, i);
+        expect(targets(s, d)).toEqual([]);
+        d.planning = false;
+      }
+      grow(s, d);
+    }
+    expect(s.end).toBe("win");
+    expect(d.breaches).toBe(0);
+    const water = d.water;
+    d.planning = true;
+    d.tool = 4;
+    plantAt(d, 7);
+    expect(d.water).toBe(water);
+  }
 });
