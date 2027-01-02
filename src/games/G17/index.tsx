@@ -58,9 +58,16 @@ export function step(s: Run, d: Jump, sound = false) {
   if (s.score === 100) s.end = "win";
 }
 function Board(o: Options) {
-  const { d, s, act } = useLive<Jump>(o, (s, d) => step(s, d, o.song));
-  const rate = [41, 36, 33][s.mode],
-    pattern = course(s.level);
+  const rate = [41, 36, 33][o.run.mode],
+    pattern = course(o.run.level);
+  const first = Math.floor((pattern.indexOf("1") + 0.5) * rate) - 17;
+  const { d, s, act } = useLive<Jump>(o, (s, d) => {
+    if (!s.event && s.mode !== 2 && !d.attempts && !d.air && d.frame === first) return;
+    step(s, d, o.song);
+  });
+  const upcoming = pattern.indexOf("1", Math.floor(d.frame / rate));
+  const until = (upcoming + 0.5) * rate - d.frame;
+  const prompt = !d.air && s.mode !== 2 && until >= 9 && until <= 23;
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.code === "Space") {
@@ -127,7 +134,11 @@ function Board(o: Options) {
         </svg>
       </button>
       <small>
-        {o.t("Klepni před překážkou nebo stiskni mezerník.", "Tap before the obstacle or press space.")}
+        {prompt
+          ? o.t("Teď klepni a skoč!", "Tap now to jump!")
+          : s.mode === 2
+            ? o.t("Klepni před překážkou.", "Tap before the obstacle.")
+            : o.t("Až se objeví šipka, klepni.", "Tap when the arrow appears.")}
       </small>
     </>
   );

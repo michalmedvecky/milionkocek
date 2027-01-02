@@ -170,7 +170,14 @@ function Board(o: Options) {
           })
         }
       />
-      <small>{o.t("Uzavři cestu návratem na svůj ostrov.", "Return to your color to claim land.")}</small>
+      <small>
+        {o.run.players === 1 && a.frame < 540
+          ? o.t(
+              "Jsi modrá šipka. Zatoč a vrať se na modrou plochu.",
+              "You’re blue. Turn back into your own colour.",
+            )
+          : o.t("Uzavři cestu návratem na svůj ostrov.", "Return to your color to claim land.")}
+      </small>
     </>
   );
 }

@@ -35,3 +35,32 @@ for (const id of [3, 32])
     await field.locator(".lab button[data-target=true]").first().tap();
     await expect(field.getByText("Krok zpět")).toBeEnabled();
   });
+for (const id of [11, 14])
+  test(`G${id}: tap the highlighted arrow to leave`, async ({ page }) => {
+    const field = await open(page, id);
+    await field.locator(".escape [data-example=true]").tap();
+    if (id === 11) await field.getByText("Vyjet").tap();
+    await expect(page.locator("header b")).toHaveText("10 b.");
+  });
+test("the first jump waits for the player, then clears the obstacle", async ({ page }) => {
+  const field = await open(page, 17);
+  const prompt = field.getByText("Teď klepni a skoč!");
+  await expect(prompt).toBeVisible({ timeout: 6000 });
+  await page.waitForTimeout(900);
+  await expect(prompt).toBeVisible();
+  await field.locator(".beat").tap();
+  await page.waitForTimeout(650);
+  await expect(field.locator("p")).toContainText("Pokus 1");
+});
+test("the planet gives no rival a head start", async ({ page }) => {
+  const field = await open(page, 20);
+  await page.waitForTimeout(1200);
+  await expect(field.locator("p")).toContainText("120 s");
+  const port = await field.locator(".port").boundingBox();
+  if (!port) throw Error("port");
+  await page.mouse.move(port.x + 50, port.y + 50);
+  await page.mouse.down();
+  await page.mouse.move(port.x + 120, port.y + 95);
+  await expect(field.locator("p")).toContainText("119 s");
+  await page.mouse.up();
+});

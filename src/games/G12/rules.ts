@@ -86,6 +86,9 @@ export function init(s: Run): Bay {
     miss: 0,
   };
 }
+export function canPop(d: Bay, index: number) {
+  return index >= 0 && flood(d, [index], d.next).size >= 3;
+}
 export function fire(s: Run, angle: number) {
   if (s.end) return s;
   const result = structuredClone(s),

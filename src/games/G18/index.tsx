@@ -127,7 +127,11 @@ function Board(o: Options) {
         )}
       </svg>
       <Arrows players={o.run.players} t={o.t} turn={(i, n, abs) => act((d) => turn(d, i, n, abs))} />
-      <small>{o.t("Šipka vlevo otočí hada doleva z jeho pohledu.", "Turn relative to the head.")}</small>
+      <small>
+        {o.run.players === 1
+          ? o.t("Přejeď prstem nebo klepni na šipku. Couvat nejde.", "Swipe or tap an arrow. No reversing.")
+          : o.t("Šipky zatáčejí z pohledu hada.", "Turn relative to the head.")}
+      </small>
     </>
   );
 }
@@ -150,7 +154,7 @@ export const snakes: Game = {
   hard: ["Hadi se plazí rychleji.", "Faster snakes."],
   init: (s) => ({
     frame: 0,
-    food: 32 * 11 + 15,
+    food: s.players === 1 && s.level === 1 && s.mode !== 2 ? 32 * 4 + 13 : 32 * 11 + 15,
     snakes: starts.slice(0, s.players === 1 && s.level === 2 ? 4 : s.players).map((i, k) => {
       const dir = k === 0 || k === 3 ? 0 : 2;
       return { dir, next: dir, alive: true, body: [i, i + (dir ? 1 : -1), i + (dir ? 2 : -2)] };

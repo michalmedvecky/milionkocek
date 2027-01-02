@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Repeat } from "lucide-react";
 import type { Game, Options } from "../../core/rules";
-import { aim, fire, init, schema, point, type Bay } from "./rules";
+import { canPop, aim, fire, init, schema, point, type Bay } from "./rules";
 const colors = ["", "#f28c77", "#89c9e2", "#efb73b", "#a9c662", "#c7aecf"];
 function Pearl({ x, y, v }: { x: number; y: number; v: number }) {
   return (
@@ -26,6 +26,7 @@ function Board({ run, t, paused, change }: Options) {
   const d = run.data as Bay,
     [angle, set] = useState(0);
   const path = aim(d, angle);
+  const match = run.mode !== 2 && canPop(d, path.index);
   function shot(a: number) {
     if (!paused) change(fire(run, a), 7);
   }
@@ -102,9 +103,9 @@ function Board({ run, t, paused, change }: Options) {
               cx={point(path.index, d.odd)[0]}
               cy={point(path.index, d.odd)[1]}
               r="18"
-              stroke="white"
-              strokeWidth="3"
-              strokeDasharray="5 4"
+              stroke={match ? "#ffdb54" : "white"}
+              strokeWidth={match ? 5 : 3}
+              strokeDasharray={match ? undefined : "5 4"}
               fill="none"
             />
           </g>
@@ -121,6 +122,7 @@ function Board({ run, t, paused, change }: Options) {
           <ArrowRight />
         </button>
         <button
+          aria-label={t("Vyměnit bublinu", "Swap bubble")}
           disabled={d.swapped}
           onClick={() => change({ ...run, data: { ...d, swapped: true, next: d.reserve, reserve: d.next } })}
         >
@@ -130,6 +132,14 @@ function Board({ run, t, paused, change }: Options) {
           </span>
         </button>
       </div>
+      <small>
+        {match
+          ? t("Žlutý kroužek značí zásah. Vystřel!", "Gold ring means a match. Fire!")
+          : t(
+              "Miř na stejnou barvu. Dvojicí šipek vyměníš bublinu.",
+              "Aim for the same colour. Swap with the circular arrows.",
+            )}
+      </small>
     </>
   );
 }

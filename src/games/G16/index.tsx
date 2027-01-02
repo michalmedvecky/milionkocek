@@ -48,6 +48,9 @@ export function step(s: Run, d: Road) {
 function Board(o: Options) {
   const { d, s, act } = useLive<Road>(o, step),
     swipe = useSwipe((dir) => move((dir + 2) % 4));
+  const next = d.rows[0];
+  const coach = o.run.mode === 0 || (o.run.mode === 1 && s.steps < 4);
+  const towards = next.safe - d.lane;
   function move(i: number) {
     act((v) => {
       if (i === 0 || i === 2) v.lane = Math.max(0, Math.min(2, v.lane + i - 1));
@@ -111,6 +114,7 @@ function Board(o: Options) {
       <div className="choices">
         {[ArrowLeft, ArrowUp, ArrowRight, ArrowDown].map((Icon, i) => (
           <button
+            data-guide={coach && (towards < 0 ? i === 0 : towards > 0 && i === 2)}
             aria-label={["←", "↑", "→", "↓"][i]}
             key={i}
             onPointerDown={() => move(i)}
@@ -123,7 +127,13 @@ function Board(o: Options) {
         ))}
       </div>
       <small>
-        {o.t("Přeskoč louži, podlez větev, vyhni se skále.", "Jump puddles, duck branches, avoid rocks.")}
+        {coach
+          ? towards < 0
+            ? o.t("← Doleva pro dopis", "← Move left for the letter")
+            : towards > 0
+              ? o.t("Pro dopis doprava →", "Move right for the letter →")
+              : o.t("Zůstaň v pruhu, dopis je před tebou.", "Stay in this lane for the letter.")
+          : o.t("Přeskoč louži, podlez větev, vyhni se skále.", "Jump puddles, duck branches, avoid rocks.")}
       </small>
     </>
   );

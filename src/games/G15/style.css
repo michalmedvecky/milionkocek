@@ -67,3 +67,9 @@
   border-radius: 4px;
   pointer-events: none;
 }
+.session .musicGame button[data-hit="true"] {
+  box-shadow: inset 0 0 0 4px #ffdb61;
+}
+.session .musicGame button[data-hit="true"] b {
+  color: #ffdb61;
+}

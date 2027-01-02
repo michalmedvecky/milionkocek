@@ -84,7 +84,7 @@ function Board({ run, t, change }: Options) {
             key={i}
             aria-label={t("Vrstva ", "Layer ") + (i + 1)}
             disabled={!stack.length}
-            data-match={run.mode === 0 && stack.at(-1) === d.order[0]}
+            data-match={(run.mode === 0 || (run.mode === 1 && !run.steps)) && stack.at(-1) === d.order[0]}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               set(i);
@@ -136,7 +136,9 @@ function Board({ run, t, change }: Options) {
       </button>
       <small>
         {detail < 0
-          ? t("Podrž šroub a uvidíš, co je pod ním.", "Hold a screw to peek underneath.")
+          ? !run.steps
+            ? t("Klepni na šroub se znakem z krabičky.", "Tap a screw matching the box.")
+            : t("Podrž šroub a uvidíš, co je pod ním.", "Hold a screw to peek underneath.")
           : d.stacks[detail].at(-1) === d.order[0]
             ? t("Do krabičky", "Into the box")
             : d.held.length === (run.mode === 2 ? 3 : 5)

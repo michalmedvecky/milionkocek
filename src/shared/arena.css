@@ -61,3 +61,15 @@
 .steering > div:only-child button[data-control="brake"] {
   font-size: 1rem;
 }
+.session[data-game="G16"] .choices button[data-guide="true"] {
+  background: #ffc554;
+  color: #192a29;
+}
+.turns.compass {
+  width: min(100%, 400px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.turns.compass button {
+  min-width: 0;
+}

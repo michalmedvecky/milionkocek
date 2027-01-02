@@ -140,13 +140,21 @@ function Board(o: Options) {
   return (
     <>
       <p>
-        {s.score} · {o.t("Série", "Combo")} {d.combo} · {Math.ceil((1800 + 112 * d.beat - d.ms) / 1000)} s
+        {!s.score && d.ms < 5000
+          ? o.t("Klepni na dráhu u čáry", "Tap a lane at the line")
+          : `${s.score} · ${o.t("Série", "Combo")} ${d.combo}`}{" "}
+        · {Math.ceil((1800 + 112 * d.beat - d.ms) / 1000)} s
       </p>
       <div className="musicGame">
         {keys.map((k, i) => (
           <button
             key={k}
             data-down={held.current.has(i)}
+            aria-label={o.t("Dráha ", "Lane ") + (i + 1)}
+            data-hit={
+              s.mode !== 2 &&
+              d.notes.some((n) => n.lane === i && !n.hit && Math.abs(n.at - d.ms - d.offset) <= 150)
+            }
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               fingers.current.set(e.pointerId, i);
@@ -176,13 +184,13 @@ function Board(o: Options) {
                 </span>
               ))}
             {feedback.current[i]?.until > d.ms && <em>{feedback.current[i].message}</em>}
-            <b>{k}</b>
+            <b>{d.notes.some((n) => n.lane === i && n.held) ? o.t("Drž", "Hold") : k}</b>
           </button>
         ))}
         <i />
       </div>
       <label>
-        {o.t("Posun", "Offset")}{" "}
+        {o.t("Časování", "Offset")}{" "}
         <input
           type="range"
           min="-250"

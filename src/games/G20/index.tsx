@@ -78,12 +78,10 @@ function Board(o: Options) {
     keys = useRef(new Set<string>());
   const { d, s, act } = useLive<Port>(o, (s, d) => {
     const key = (a: string, b: string) => Number(keys.current.has(a) || keys.current.has(b));
-    step(
-      s,
-      d,
-      vector.current[0] + key("ArrowRight", "d") - key("ArrowLeft", "a"),
-      vector.current[1] + key("ArrowDown", "s") - key("ArrowUp", "w"),
-    );
+    const x = vector.current[0] + key("ArrowRight", "d") - key("ArrowLeft", "a");
+    const y = vector.current[1] + key("ArrowDown", "s") - key("ArrowUp", "w");
+    if (!d.frame && !x && !y && !s.event) return;
+    step(s, d, x, y);
   });
   useEffect(() => {
     if (o.paused) {
@@ -177,6 +175,18 @@ function Board(o: Options) {
         ))}
         <circle cx={d.p[0].x} cy={d.p[0].y} r={d.p[0].r} stroke="#fff1cd" strokeWidth={2} fill="none" />
         <Stamp name="hungry" x={d.p[0].x} y={d.p[0].y} size={d.p[0].r * 2.15} />
+        {!d.frame && (
+          <text
+            x={d.p[0].x}
+            y={d.p[0].y + 33}
+            textAnchor="middle"
+            fill="#fff1cd"
+            fontSize="18"
+            fontWeight="900"
+          >
+            {o.t("Ty", "You")}
+          </text>
+        )}
         {Math.hypot(...vector.current) > 0 && (
           <path
             transform={`translate(${d.p[0].x} ${d.p[0].y}) rotate(${(Math.atan2(vector.current[1], vector.current[0]) * 180) / Math.PI}) translate(${d.p[0].r + 2} 0)`}
@@ -188,8 +198,10 @@ function Board(o: Options) {
         )}
       </svg>
       <small>
-        {s.mode === 0 ? (
-          o.t("Táhni k menší zásilce a celou ji zakryj.", "Drag to steer or use WASD.")
+        {!d.frame ? (
+          o.t("Tahem odstartuj. Zakryj žlutou zásilku.", "Drag to start. Cover a yellow parcel.")
+        ) : s.mode === 0 || !s.score ? (
+          o.t("Táhni ke žluté zásilce a celou ji zakryj.", "Drag to steer or use WASD.")
         ) : (
           <>
             {o.t("Vlna", "Wave")} {s.steps + 1} · {o.t("Nejlepší soupeř", "Best rival")}{" "}

@@ -116,6 +116,10 @@ export function Escape({ run: s, t, change }: Options) {
     set(obstacle);
     change(leave(s, map, k), obstacle === undefined ? 5 : -10);
   }
+  const example =
+    selected < 0 && (s.mode === 0 || (s.mode === 1 && !s.score))
+      ? d.left.find((k) => blocked(map, d, k) === undefined)
+      : undefined;
   const route = selected < 0 ? [] : ray(pieces[selected].path[0], pieces[selected].dir, n);
   return (
     <>
@@ -251,14 +255,27 @@ export function Escape({ run: s, t, change }: Options) {
                       <path d="M13 -11v5M13 11v-5" stroke="#fff1a7" strokeWidth="3" />
                     </g>
                   )}
+                  {example === k && <circle r="18" fill="#ffdb67" stroke="#1b332f" strokeWidth="2" />}
                   <path
                     d="M-9 -12 14 0 -10 12 -7 0Z"
-                    fill={paper ? color : "white"}
-                    stroke={paper ? color : "white"}
+                    fill={example === k ? "#172448" : paper ? color : "white"}
+                    stroke={example === k ? "#172448" : paper ? color : "white"}
                     strokeWidth="3"
                     strokeLinejoin="round"
                   />
                 </g>
+                {path.map((cell, j) => (
+                  <rect
+                    key={cell}
+                    x={point(cell)[0] - 20}
+                    y={point(cell)[1] - 20}
+                    width="40"
+                    height="40"
+                    fill="transparent"
+                    data-head={j === 0}
+                    data-example={j === 0 && k === example}
+                  />
+                ))}
               </g>
             );
           })}
@@ -303,12 +320,16 @@ export function Escape({ run: s, t, change }: Options) {
       </div>
       <small aria-live="polite">
         {mark !== undefined
-          ? t("Cesta je zablokovaná.", "Path blocked.")
-          : paper
-            ? n >= 10
-              ? t("Vyber stuhu a klepnutím potvrď.", "Select a ribbon and tap again.")
-              : t("Klepni na volnou stuhu.", "Tap a free ribbon.")
-            : t("Vyber vůz a klepnutím potvrď.", "Select a car and tap again.")}
+          ? t("V cestě je červeně označený díl.", "The red outline marks the blockage.")
+          : selected >= 0
+            ? t("Klepni znovu na stejnou šipku.", "Tap the same arrow again.")
+            : example !== undefined
+              ? t("Začni šipkou ve žlutém kolečku.", "Start with the arrow in the yellow circle.")
+              : paper
+                ? n >= 10
+                  ? t("Vyber stuhu s volnou cestou.", "Select a ribbon and tap again.")
+                  : t("Klepni na volnou stuhu.", "Tap a free ribbon.")
+                : t("Vyber auto s volnou cestou.", "Select a car and tap again.")}
       </small>
     </>
   );

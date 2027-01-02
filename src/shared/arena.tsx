@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 import type { Text } from "../core/rules";
 export const shades = ["#245980", "#b63422", "#79416c", "#815414"];
 export const symbols = ["●", "▲", "◆", "■"];
@@ -33,6 +33,28 @@ export function Arrows({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
+  if (players === 1)
+    return (
+      <div className="turns compass">
+        {[ArrowLeft, ArrowUp, ArrowDown, ArrowRight].map((Icon, i) => {
+          const go = () => turn(0, [2, 3, 1, 0][i], true);
+          return (
+            <button
+              key={i}
+              aria-label={
+                [t("Doleva", "Left"), t("Nahoru", "Up"), t("Dolů", "Down"), t("Doprava", "Right")][i]
+              }
+              onPointerDown={go}
+              onClick={(e) => {
+                if (!e.detail) go();
+              }}
+            >
+              <Icon />
+            </button>
+          );
+        })}
+      </div>
+    );
   return (
     <div className="turns">
       {Array.from({ length: players }, (_, i) => (
