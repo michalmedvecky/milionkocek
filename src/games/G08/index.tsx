@@ -85,6 +85,8 @@ function Board(o: Options) {
             key={i}
             style={{
               boxShadow: v === -1 ? undefined : `inset 0 0 0 6px ${v === -2 ? "#a82d22" : "#17544c"}`,
+              outline: open && v === -1 ? "4px solid #18594d" : undefined,
+              outlineOffset: -5,
               backgroundColor: ["#99c9c1", "#ea9a89", "#c1cf82", "#f6ca72"][i],
             }}
             onPointerDown={() => act((d) => tap(d, i))}
@@ -96,7 +98,8 @@ function Board(o: Options) {
               {o.run.event
                 ? (o.run.event.team ? o.t("Tým ", "Team ") : o.t("Hráč ", "Player ")) + playerNumber(o.run, i)
                 : ["●", "▲", "■", "◆"][i]}{" "}
-              {keys[i].slice(-1)} · {v === -2 ? o.t("Brzy", "Early") : v >= 0 ? `${v} ms` : d.points[i]}
+              {o.run.players === 1 && v === -1 ? o.t("Tvoje plocha", "Your zone") : keys[i].slice(-1)} ·{" "}
+              {v === -2 ? o.t("Brzy", "Early") : v >= 0 ? `${v} ms` : d.points[i]}
             </span>
           </button>
         ))}
@@ -116,9 +119,13 @@ function Board(o: Options) {
         </div>
       </div>
       <small>
-        {o.run.players === 1 && d.history.length
-          ? `${o.t("Nejrychleji", "Fastest")} · ${Math.min(...d.history)} ms`
-          : o.t("Klepni, až se poupě otevře.", "Tap when the flower opens.")}
+        {open
+          ? o.t("Teď klepni!", "Tap now!")
+          : d.rest && d.times[0] === -2 && o.run.players === 1
+            ? o.t("Moc brzy. Počkej na otevřený květ.", "Too early. Wait for the open flower.")
+            : o.run.players === 1 && d.history.length
+              ? `${o.t("Nejrychleji", "Fastest")} · ${Math.min(...d.history)} ms`
+              : o.t("Klepni, až se poupě otevře.", "Tap when the flower opens.")}
       </small>
     </>
   );

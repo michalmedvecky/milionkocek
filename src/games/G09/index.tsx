@@ -137,7 +137,13 @@ function Board({ run, t, paused, change }: Options) {
     <>
       <p>
         {run.players === 1
-          ? `${t("Pokusy", "Attempts")} ${run.steps}`
+          ? d.open.length === 2
+            ? t("Zapamatuj si, kde leží.", "Remember their positions.")
+            : d.open.length === 1
+              ? t("Kde je stejné zvíře?", "Find the other card with this animal.")
+              : !run.steps
+                ? t("Otoč dvě karty.", "Turn over two cards.")
+                : `${t("Pokusy", "Attempts")} ${run.steps}`
           : `${t("Na tahu hráč ", "Player ") + playerNumber(run, d.turn)} · ${d.points.join(" – ")}`}
       </p>
       <Grid

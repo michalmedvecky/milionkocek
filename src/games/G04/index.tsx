@@ -54,6 +54,10 @@ function Board({ run, t, change, paused }: Options) {
   const [blocked, mark] = useState(false);
   const pointer = useRef<number[]>([]);
   const won = !d.continued && d.cells.includes(target);
+  const merges =
+    run.mode !== 2 && (!run.score || blocked) && !won
+      ? [0, 1, 2, 3].filter((i) => slide(run, i).score > run.score)
+      : [];
   function go(i: number) {
     if (!won) {
       const next = slide(run, i);
@@ -76,13 +80,20 @@ function Board({ run, t, change, paused }: Options) {
   return (
     <>
       <p>
-        {won
-          ? t("Cíl splněn!", "Target reached!")
-          : d.continued
-            ? t("Největší kámen", "Highest tile")
-            : t("Spoj čísla do", "Merge to")}{" "}
-        {d.continued ? Math.max(...d.cells) : target}
-        {!won && !d.continued && ` · ${t("Další", "Next")} ${Math.min(target, 2 * Math.max(...d.cells))}`}
+        {blocked
+          ? t("Tímhle směrem to nejde.", "No move that way.")
+          : won
+            ? t("Cíl splněn!", "Target reached!")
+            : d.continued
+              ? t("Největší kámen", "Highest tile")
+              : t("Spoj čísla do", "Merge to")}{" "}
+        {!blocked && (d.continued ? Math.max(...d.cells) : target)}
+        {!won && !blocked && merges.length > 0
+          ? t(" · Žlutou spojíš dvojici", " · Gold merges a pair")
+          : !blocked &&
+            !won &&
+            !d.continued &&
+            ` · ${t("Další", "Next")} ${Math.min(target, 2 * Math.max(...d.cells))}`}
       </p>
       <div
         className="board numbers"
@@ -138,6 +149,7 @@ function Board({ run, t, change, paused }: Options) {
             <button
               key={i}
               aria-label={t("Směr ", "Direction ") + ["←", "↑", "→", "↓"][i]}
+              data-merge={merges.includes(i)}
               aria-pressed={direction === i}
               onClick={() => go(i)}
             >

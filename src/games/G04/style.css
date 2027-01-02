@@ -15,3 +15,8 @@
   font-size: min(7vw, 36px);
   font-weight: 900;
 }
+.session .choices button[data-merge="true"] {
+  box-shadow: inset 0 0 0 3px #186449;
+  background: #ffdd7d;
+  color: #19352e;
+}

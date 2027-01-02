@@ -59,12 +59,18 @@ const colors = [
 function Board({ run, t, change }: Options) {
   const one = run.id === "G32",
     cap = one ? 3 + Math.floor((run.level - 1) / 10) : 4;
+  const [problem, explain] = useState("");
   const [a, pick] = useState(-1),
     d = run.data as Lab;
   const drag = useRef(false);
   const [carried, carry] = useState(-1);
   const [over, hover] = useState(-1);
   const source = carried < 0 ? a : carried;
+  const accepts = (i: number) =>
+    source >= 0 &&
+    source !== i &&
+    d.tubes[i].length < cap &&
+    (!d.tubes[i].length || d.tubes[i].at(-1) === d.tubes[source].at(-1));
   function reset() {
     carry(-1);
     hover(-1);
@@ -75,6 +81,15 @@ function Board({ run, t, change }: Options) {
   }
   function tap(b: number, aSource = a) {
     const a = aSource;
+    explain("");
+    if (a < 0 && !d.tubes[b].length) {
+      explain(
+        one
+          ? t("Nejdřív vyber věž s kuličkou.", "Pick a tower with marbles first.")
+          : t("Nejdřív vyber baňku s barvou.", "Choose a flask containing colour first."),
+      );
+      return;
+    }
     if (a < 0 || a === b) {
       pick(a === b || !d.tubes[b].length ? -1 : b);
       return;
@@ -82,7 +97,12 @@ function Board({ run, t, change }: Options) {
     const next = structuredClone(run),
       lab = next.data as Lab;
     if (!pour(lab.tubes, a, b, cap, one)) {
-      pick(d.tubes[b].length ? b : -1);
+      pick(a);
+      explain(
+        d.tubes[b].length === cap
+          ? t("Tady už není místo. Zkus jinou nádobu.", "This one is full. Try another.")
+          : t("Horní barvy se liší. Zkus jinou nádobu.", "Top colours don’t match. Try another."),
+      );
       change(run, -8);
       return;
     }
@@ -117,12 +137,7 @@ function Board({ run, t, change }: Options) {
             key={i}
             aria-pressed={source === i}
             data-over={over === i && source !== i}
-            data-target={
-              source >= 0 &&
-              source !== i &&
-              tube.length < cap &&
-              (!tube.length || tube.at(-1) === d.tubes[source].at(-1))
-            }
+            data-target={accepts(i)}
             onPointerDown={(e) => {
               if (!e.isPrimary) return;
               drag.current = false;
@@ -165,6 +180,7 @@ function Board({ run, t, change }: Options) {
       <button
         disabled={!d.past.length}
         onClick={() => {
+          explain("");
           pick(-1);
           change({
             ...run,
@@ -178,12 +194,14 @@ function Board({ run, t, change }: Options) {
         {t("Krok zpět", "Undo")}
       </button>
       <small>
-        {one
-          ? t("Přesuň vždy jednu kuličku.", "Move one marble at a time.")
-          : t(
-              "Přelévej na stejnou barvu nebo do prázdné baňky.",
-              "Pour onto a matching color or into an empty flask.",
-            )}
+        {problem ||
+          (source >= 0
+            ? d.tubes.some((_, i) => accepts(i))
+              ? t("Klepni na žlutě označené místo.", "Tap a yellow destination.")
+              : t("Odtud to nejde. Klepni znovu a výběr zrušíš.", "No destination. Tap again to deselect.")
+            : one
+              ? t("Vyber věž. Přesuneš jen horní kuličku.", "Pick a tower. Only the top marble moves.")
+              : t("Vyber baňku. Přeliješ vrchní barvu.", "Choose a flask to pour the top colour."))}
       </small>
     </>
   );

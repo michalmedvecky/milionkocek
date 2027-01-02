@@ -65,10 +65,14 @@ function Board({ run, t, paused, reduced, change }: Options) {
   useEffect(() => {
     wait(false);
     if (run.mode !== 1 || paused || choice !== -1 || frame) return;
-    const timer = setTimeout(() => wait(true), 14000);
+    const timer = setTimeout(() => wait(true), 6500);
     return () => clearTimeout(timer);
   }, [run.mode, paused, choice, frame]);
-  const help = (run.mode === 0 || idle) && !frame && !paused && choice < 0;
+  const help =
+    (run.mode === 0 || idle || (run.mode === 1 && (bad || (run.level === 1 && !run.steps)))) &&
+    !frame &&
+    !paused &&
+    choice < 0;
   const hint = useMemo(() => (help ? suggest(run) : []), [run, help]);
   const names = [
     t("Duha", "Rainbow"),
@@ -125,10 +129,20 @@ function Board({ run, t, paused, reduced, change }: Options) {
             ? t(`Kaskáda ×${Math.ceil(step / 2)}`, `Cascade ×${Math.ceil(step / 2)}`)
             : t("Kameny padají…", "Gems falling…")
           : bad
-            ? t("Zkus jinou dvojici. Tah ti zůstal.", "Try another pair. No move lost.")
-            : t("Spoj tři stejné kameny v řadě.", "Line up three matching gems.")}
+            ? t("Trojice nevznikla. Tah ti zůstává.", "Try another pair. No move lost.")
+            : choice >= 0
+              ? t("Teď klepni na sousední kámen.", "Now tap a neighbouring gem.")
+              : hint?.length
+                ? t("Prohoď dva označené kameny.", "Swap the two marked gems.")
+                : t("Prohoď sousední kameny a slož trojici.", "Swap neighbours to make three.")}
       </p>
-      <small>{t("Čtyři vytvoří paprsek, pět duhu.", "Four make a beam, five make a rainbow.")}</small>
+      <small>
+        {bad && hint?.length
+          ? t("Zkus teď vyměnit označenou dvojici.", "Try swapping the marked pair.")
+          : d.thorns
+            ? t("Spoj trojici vedle trní nebo pod květináčem.", "Match beside thorns or under pots.")
+            : t("Sbírej barvu zobrazenou nad deskou.", "Collect the colour shown above the board.")}
+      </small>
     </>
   );
 }

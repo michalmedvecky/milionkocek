@@ -56,11 +56,12 @@ function Board(o: Options) {
   });
   const block = { ...d.tower[d.tower.length - 1] };
   block[s.steps % 2 ? "y" : "x"] += d.off;
+  const cover = Math.max(0, 1 - Math.abs(d.off) / block[s.steps % 2 ? "h" : "w"]);
+  const now = cover >= 0.7 && o.run.mode !== 2;
   return (
     <>
       <p>
-        {o.t("Patro", "Floor")} {s.steps} · {s.score} ·{" "}
-        {Math.round(100 * Math.max(0, 1 - Math.abs(d.off) / block[s.steps % 2 ? "h" : "w"]))}%{" "}
+        {o.t("Patro", "Floor")} {s.steps} · {s.score} · {Math.round(100 * cover)}%{" "}
         {d.perfect ? `★ ×${d.streak ?? 1}` : ""}
       </p>
       <button
@@ -87,7 +88,7 @@ function Board(o: Options) {
               <g key={i} transform={`translate(${x} ${y})`}>
                 <path
                   d={`M0 0l${w} ${w / 2} -${h} ${h / 2} -${w} -${w / 2}Z`}
-                  fill={i === d.tower.length && Math.abs(d.off) < 4 ? "#f6c347" : "#fff1cd"}
+                  fill={i === d.tower.length && (now || Math.abs(d.off) < 4) ? "#f6c347" : "#fff1cd"}
                   stroke="#192a29"
                 />
                 <path d={`M${w} ${w / 2}l-${h} ${h / 2}v14l${h} -${h / 2}Z`} fill="#243c50" />
@@ -106,9 +107,11 @@ function Board(o: Options) {
         </svg>
       </button>
       <small>
-        {s.steps
-          ? o.t("Za přesné položení získáš dva body.", "Perfect floors score two.")
-          : o.t("Klepni na věž nebo stiskni mezerník.", "Tap the tower or press space.")}
+        {now
+          ? o.t("Teď klepni na věž!", "Tap the tower now!")
+          : s.steps
+            ? o.t("Za přesné položení získáš dva body.", "Perfect floors score two.")
+            : o.t("Čím blíž ke 100 %, tím lépe.", "Tap the tower or press space.")}
       </small>
     </>
   );

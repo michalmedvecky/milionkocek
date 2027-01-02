@@ -14,6 +14,7 @@ function Tile({ c, wood, ready = false }: { wood: boolean; c: number; ready?: bo
 function Board({ run: s, t, change, paused }: Options) {
   const d = s.data as Garden,
     [choice, choose] = useState(-1),
+    [blocked, mark] = useState(false),
     [ghost, preview] = useState<number[]>([]),
     [bloom, flower] = useState(new Set<number>());
   const stranded = s.id === "G34" && s.mode === 0 && !d.swapped && !fits(d, s);
@@ -35,6 +36,7 @@ function Board({ run: s, t, change, paused }: Options) {
   function place(i: number, k = choice) {
     if (paused || k < 0) return;
     const m = move(s, k, i);
+    mark(!m);
     if (!m) {
       change(s, -11);
       return;
@@ -87,10 +89,14 @@ function Board({ run: s, t, change, paused }: Options) {
             disabled={!piece}
             aria-pressed={choice === k}
             onClick={(e) => {
-              if (!e.detail) choose(k);
+              if (!e.detail) {
+                mark(false);
+                choose(k);
+              }
             }}
             onPointerDown={(e) => {
               if (drag.current) return;
+              mark(false);
               choose(k);
               e.currentTarget.setPointerCapture(e.pointerId);
               drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moving: false, at: -1 };
@@ -108,10 +114,12 @@ function Board({ run: s, t, change, paused }: Options) {
               const rect = box.current.getBoundingClientRect(),
                 size = rect.width / 9;
               const x = Math.floor((e.clientX - rect.left) / size),
-                y = Math.floor((e.clientY - rect.top - (e.pointerType === "touch" ? size : 0)) / size);
+                row = (e.clientY - rect.top) / size,
+                // Raise the preview above the thumb, easing it back down near the bottom edge.
+                y = Math.floor(row - (e.pointerType === "touch" ? Math.min(1, (9 - row) / 2) : 0));
               const rows = piece.shape.split("/");
               p.at =
-                x < 0 || x >= 9 || y < -1 || y >= 9
+                x < 0 || x >= 9 || row < 0 || row >= 9
                   ? -1
                   : Math.min(x, 9 - rows[0].length) + 9 * Math.min(Math.max(0, y), 9 - rows.length);
               preview(targets(d.cells, piece.shape, p.at));
@@ -161,6 +169,7 @@ function Board({ run: s, t, change, paused }: Options) {
             const next = structuredClone(s),
               p = (next.data as Garden).pieces[choice];
             if (p) {
+              mark(false);
               p.shape = rotate(p.shape);
               change(next);
             }
@@ -173,12 +182,16 @@ function Board({ run: s, t, change, paused }: Options) {
       <small>
         {stranded
           ? t("Nic se nevejde. Vyměň sadu!", "Out of space. Swap the set!")
-          : ready.size
-            ? t(`Sklidíš políček: ${ready.size}`, `Cleared cells: ${ready.size}`)
-            : t(
-                "Táhni dílek nebo vyber dílek a pak místo pro levý horní roh.",
-                "Choose a piece, then its top left corner.",
-              )}
+          : blocked && !ghost.length
+            ? t("Sem se dílek nevejde. Zkus jiné místo.", "That piece won’t fit here. Try another spot.")
+            : ready.size
+              ? t(`Sklidíš políček: ${ready.size}`, `Cleared cells: ${ready.size}`)
+              : choice >= 0
+                ? t("Klepni tam, kde bude levý horní roh dílku.", "Tap where the top left corner goes.")
+                : t(
+                    "Přetáhni některý dílek zdola na volná políčka.",
+                    "Drag a piece from below onto free cells.",
+                  )}
       </small>
     </>
   );

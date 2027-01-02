@@ -122,6 +122,15 @@ function Board(o: Options) {
         p.ty = p.y + (b - u) * 6;
       }
     }
+    if (
+      !d.timer &&
+      s.players === 1 &&
+      !s.event &&
+      !active.current.size &&
+      d.p[0].tx === d.p[0].x &&
+      d.p[0].ty === d.p[0].y
+    )
+      return;
     step(s, d);
   });
   useEffect(() => {
@@ -223,9 +232,11 @@ function Board(o: Options) {
         <circle cx={d.x} cy={d.y} r="11" fill="#1d264e" stroke="#8794ad" strokeWidth="2" />
       </svg>
       <small>
-        {d.wait && d.y === 240
-          ? o.t("Vhazování", "Face-off")
-          : o.t("Táhni na své polovině · Šipky / WASD", "Drag on your side · Arrows / WASD")}
+        {!d.timer && o.run.players === 1
+          ? o.t("Hraješ dole. Posuň modrou pálku prstem.", "Slide the blue paddle on the bottom half.")
+          : d.wait && d.y === 240
+            ? o.t("Vhazování", "Face-off")
+            : o.t("Pálkou odraz puk do soupeřovy branky.", "Drag on your side · Arrows / WASD")}
       </small>
     </>
   );

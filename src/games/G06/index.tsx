@@ -87,9 +87,11 @@ function Board({ run, t, change }: Options) {
   return (
     <>
       <p>
-        {connected === solution.length && filled < n * n
-          ? t("Prodluž některou cestu", "Extend a path")
-          : `${t("Spojeno", "Connected")} ${connected}/${solution.length}`}{" "}
+        {!filled
+          ? t("Začni na písmenu a táhni ke stejnému.", "Drag between matching letters.")
+          : connected === solution.length && filled < n * n
+            ? t("Zaplň i zbývající pole", "Extend a path")
+            : `${t("Spojeno", "Connected")} ${connected}/${solution.length}`}{" "}
         · {filled}/{n * n}
       </p>
       <Grid
@@ -97,7 +99,7 @@ function Board({ run, t, change }: Options) {
         n={n}
         press={(i) => tap(i)}
         drag={(_, i) => tap(i, true)}
-        label={(i) => `${i + 1} · ${end(i) + 1}`}
+        label={(i) => `${i + 1} · ${end(i) < 0 ? t("Pole", "Cell") : String.fromCharCode(65 + end(i))}`}
         render={(i) => {
           const k = end(i),
             j = d.trails.findIndex((q) => q.includes(i)),

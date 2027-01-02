@@ -202,12 +202,14 @@ function Board(o: Options) {
               `Nad čárou · ${((120 - d.over) / 60).toFixed(1)} s`,
               `Above the line · ${((120 - d.over) / 60).toFixed(1)} s`,
             )
-          : d.can
-            ? o.t(
-                "Zvedni prst nad mísou a ovoce spadne. Mimo mísu tah zrušíš.",
-                "Release inside to drop, outside to cancel.",
-              )
-            : o.t("Počkej na dopad…", "Wait for landing…")}
+          : d.can && d.balls.some((b) => b.kind === d.kind)
+            ? o.t("Zkus pustit ovoce na stejný plod.", "Try dropping it on matching fruit.")
+            : d.can
+              ? o.t(
+                  "Zvedni prst nad mísou a ovoce spadne. Mimo mísu tah zrušíš.",
+                  "Release inside to drop, outside to cancel.",
+                )
+              : o.t("Počkej na dopad…", "Wait for landing…")}
       </small>
     </>
   );
