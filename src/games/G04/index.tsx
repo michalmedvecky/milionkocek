@@ -154,12 +154,15 @@ export const numbers: Game = {
   cats: [2, 6],
   title: ["Číselné ostrovy", "Number Islands"],
   goal: [
-    "Spojuj stejná čísla do 2048. Každý kámen se za tah spojí jen jednou.",
+    "Spojuj stejná čísla, dokud nevytvoříš kámen s číslem 2048.",
     "Merge equal tiles to 2048. Each tile merges only once per move.",
   ],
-  hint: ["Přejeď přes desku nebo použij šipky.", "Swipe across the board or use arrow keys."],
-  easy: ["Větší plocha 5 × 5.", "Bigger 5 × 5 grid."],
-  hard: ["Na ploše 3 × 3 stačí 256.", "Reach 256 on a 3 × 3 board."],
+  hint: [
+    "Přejeď prstem po desce. Všechny kameny se posunou tím směrem a ze dvou dvojek vznikne čtyřka.",
+    "Swipe across the board or use arrow keys.",
+  ],
+  easy: ["Na desce 5 × 5 máš víc místa.", "Bigger 5 × 5 grid."],
+  hard: ["Na desce 3 × 3 máš míň místa.", "Reach 256 on a 3 × 3 board."],
   init: (s) => {
     const cells = Array([25, 16, 9][s.mode]).fill(0);
     add(s, cells, true);

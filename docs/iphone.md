@@ -19,6 +19,10 @@ V Chromu i WebKitu prošlo všech 574 kontrol výchozího rozložení bez přete
 | Chrome 159 | 95 ms | 175 ms | 60 |
 | WebKit 27.2 | 131 ms | 159 ms | 60 |
 
+## První spuštění
+
+Před hrou uvidíš cíl, ukázku pohybu a postup prvního tahu. Návod se přizpůsobí třeba velikosti desky v Piškvorkách, počtu hráčů v závodech nebo sadě otázek ve Výpravách za poznáním. Během hry ho otevřeš z nabídky pauzy.
+
 ## Ovládání jednotlivých her
 
 Po úpravách pěti sportovních her následovaly krátké automatizované partie ve zbývajících 53 hrách. Ve WebKitu se střídají dotyková klepnutí a tažení ukazatelem při rozměru 390 × 844. Zbývá vyzkoušet všechny úrovně a sledovat, jak se na fyzickém iPhonu hraje dospívajícím hráčům. Snímky v tabulce pocházejí i ze starších sestavení.
@@ -56,7 +60,7 @@ Samostatné scénáře navíc zkoušejí přelití barvy a přenesení kuličky 
 | G27 · Čtyři v řadě | Při tažení vidíš číslo sloupce a místo dopadu. Plný sloupec zruší předchozí volbu. | [Zobrazit](screens/G27.png) |
 | G28 · Tichá flotila | Při rozmisťování vidíš počet lodí. Zaměřovač a souřadnice sledují prst až do puštění. | [Zobrazit](screens/G28.png) |
 | G29 · Zahradní minigolf | Klepni na cíl, dolaď směr a sílu a dej Odpal. Tečky ukážou začátek dráhy i odraz. Pro rychlý úder táhni odkudkoli zpět a pusť. Návrat prstu na začátek úder zruší. | [Zobrazit](screens/G29.png) |
-| G30 · Uhni překážce | Páčka řídí pohyb. Skočíš krátkým klepnutím nebo vlastním tlačítkem. Pruhy a vykřičník varují 1,2 s před zmizením dílu. | [Zobrazit](screens/G30.png) |
+| G30 · Uhni překážce | Klepni na kolo, když se blíží žlutá tyč. Na pruzích tě stejný skok přenese na sousední díl. Při hře ve více lidech má každý vlastní páčku a tlačítko Skok. | [Zobrazit](screens/G30.png) |
 | G31 · Zahrada přání | Při tažení se zvýrazní dvojice k výměně. Pokračuj, až se kameny usadí. | [Zobrazit](screens/G31.png) |
 | G32 · Kuličkové věže | Při přenosu kuličky vidíš, zda ji vybraná věž přijme. | [Zobrazit](screens/G32.png) |
 | G33 · Půdní poklady | Podrž hračku a uvidíš počet do trojice i hračku vespod. Při posledním volném místě tě hra upozorní. | [Zobrazit](screens/G33.png) |
@@ -82,6 +86,6 @@ Samostatné scénáře navíc zkoušejí přelití barvy a přenesení kuličky 
 | G53 · Ostrov posledního světla | Jedním palcem řiď, druhým drž puls. Červený obrys ukazuje, kde zeď postavit nelze. | [Zobrazit](screens/G53.png) |
 | G54 · Záhada v muzeu | V tajném hlasování můžeš změnit volbu před potvrzením. Po potvrzení předáš telefon dalšímu hráči. | [Zobrazit](screens/G54.png) |
 | G55 · Bláznivá štafeta | Tahem měníš směr. Klepnutím na páčku skočíš. Zlatý kroužek pomůže s načasováním. | [Zobrazit](screens/G55.png) |
-| G56 · Obrana sadů | Při výběru sazenice vidíš chybějící vodu. Lopatka před puštěním označí rostlinu určenou k odebrání. | [Zobrazit](screens/G56.png) |
+| G56 · Obrana sadů | Zasaď střelce na žlutá políčka se znaménkem + a spusť vlnu. Střelci pálí sami doprava. Dokud vlna neběží, lopatkou získáš zpět vodu za právě zasazené rostliny. | [Zobrazit](screens/G56.png) |
 | G57 · Stavitel tratí | Jeden krok zpět vrátí celý tah zdi nebo změnu velikosti mřížky. Vykřičník značí příští krok hlídky. | [Zobrazit](screens/G57.png) |
 | G58 · Cesta za majákem | Rada ukáže další předmět, jeho majitele i další krok hádanky. Po chybném posunutí bedny se přepočítá. | [Zobrazit](screens/G58.png) |

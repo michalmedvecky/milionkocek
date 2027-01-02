@@ -93,3 +93,86 @@ dialog:has(.lesson) {
     grid-column: 2;
   }
 }
+@media (max-height: 680px) {
+  dialog[open]:has(.lesson) {
+    max-height: 96dvh;
+    gap: 7px 12px;
+    padding: 10px 12px;
+  }
+  dialog:has(.lesson) .choices button {
+    min-height: 44px;
+    padding: 4px;
+    font-size: 0.9rem;
+  }
+  dialog:has(.lesson) :is(.lesson-intro, .lesson p),
+  dialog:has(.lesson) > p {
+    font-size: 0.925rem;
+    line-height: 1.24;
+  }
+  dialog:has(.lesson) .lesson p {
+    padding: 6px 9px;
+  }
+  .lesson-intro {
+    gap: 8px;
+  }
+  .lesson-intro img {
+    width: 25%;
+  }
+  .lesson-tools {
+    flex-direction: row;
+  }
+  dialog:has(.lesson) .lesson-tools button {
+    min-width: 44px;
+  }
+  dialog:has(.lesson) .lesson-tools button + button {
+    border-left: 1px dashed #817457;
+    border-top: 0;
+  }
+  .illustration > svg {
+    max-height: 68px;
+  }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  dialog[open]:has(.lesson) {
+    gap: 5px 12px;
+    width: 96%;
+    padding: 6px 10px;
+  }
+  dialog:has(.lesson) .choices button {
+    font-size: 0.86rem;
+  }
+}
+.lesson-options {
+  display: grid;
+  gap: 10px;
+}
+.lesson-options:empty {
+  display: none;
+}
+@media (max-height: 680px) {
+  .lesson-options:has(label + label) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .lesson-options label {
+    gap: 4px;
+    font-size: 0.92rem;
+  }
+  .lesson-options select {
+    min-height: 44px;
+    padding-inline: 4px;
+    font-size: 1rem;
+  }
+  dialog:has([data-lesson="G50"]) .lesson-options {
+    grid-template-columns: minmax(0, 1fr) 78px;
+  }
+  dialog:has([data-lesson="G50"]) .lesson-options label {
+    display: grid;
+    gap: 0;
+  }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  dialog[open]:has(.lesson) > .primary {
+    min-height: 44px;
+  }
+}

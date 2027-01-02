@@ -326,15 +326,15 @@ export const golf: Game = {
   max: 4,
   levels: 2,
   goal: [
-    "Dostaň míček do jamky co nejméně údery. Voda přidá trestnou ránu.",
+    "Dostaň míček do jamky na co nejméně ran. Za vodu se počítá rána navíc.",
     "Sink the ball in the fewest strokes. Water adds a penalty.",
   ],
   hint: [
-    "Klepni na cíl, dolaď směr a sílu a dej Odpal. Nebo táhni zpět a pusť. Návrat prstu na začátek tah zruší.",
+    "Klepni tam, kam chceš míček poslat. Uprav sílu a klepni na Odpal. Můžeš také táhnout proti směru rány a pustit.",
     "Tap a target, adjust aim and power and hit. Or pull back and release. Return to the start to cancel.",
   ],
-  easy: ["Tři jamky.", "Three holes."],
-  hard: ["Devět jamek.", "Nine holes."],
+  easy: ["Čekají tě tři jamky.", "Three holes."],
+  hard: ["Čeká tě devět jamek.", "Nine holes."],
   init: (s) => ({
     balls: Array.from({ length: s.players }, spawn),
     hole: (s.level - 1) * [3, 6, 9][s.mode],

@@ -220,7 +220,7 @@ function Board({ run, t, change, paused }: Options) {
                 exhibit(d.secret)
               )
             ) : (
-              <span>{t("Podrž pro odhalení", "Hold to reveal")}</span>
+              <span>{t("Podrž kartu a přečti si ji", "Hold to reveal")}</span>
             )}
           </button>
           <button disabled={!seen || held} onClick={() => next()}>
@@ -282,11 +282,11 @@ export const museum: Game = {
   cats: [4, 6],
   title: ["Záhada v muzeu", "Museum Mystery"],
   goal: [
-    "Odhalte pátrače po dvou kolech ústních nápověd. Po odchodu kolo zmizí.",
+    "Pátrač nezná tajný exponát. Po dvou kolech nápověd hlasujte, kdo to je.",
     "Find the detective after two rounds of clues. Leaving discards the round.",
   ],
   hint: [
-    "Podrž kartu o samotě. Pátrač zná jen kategorii a po odhalení může hádat.",
+    "Podrž kartu a potají si ji přečti. Předej telefon dál. Odhalený pátrač vyhraje, když uhodne exponát.",
     "Hold your card in private. The detective knows the category and can guess if caught.",
   ],
   variants: [
@@ -294,8 +294,8 @@ export const museum: Game = {
     ["Věta", "Sentence"],
     ["Pantomima", "Mime"],
   ],
-  easy: ["Řekni jediné slovo.", "Say one word."],
-  hard: ["Předveď nápovědu beze slov.", "Act out your clue."],
+  easy: ["Každý smí napovědět jen jedním slovem.", "Say one word."],
+  hard: ["Nápovědu předveď beze slov.", "Act out your clue."],
   init: (s) => ({
     phase: "role",
     turn: 0,

@@ -283,7 +283,7 @@ export const circus: Game = {
     "Dodge the rotating arm and disappearing floor for 60 seconds.",
   ],
   hint: [
-    "Když se blíží tyč, klepni na kolo. Jakmile se pod tebou objeví pruhy, dalším skokem se dostaneš vedle.",
+    "Když se blíží tyč, klepni na kolo. Objeví se pod tebou pruhy? Klepni znovu a skočíš vedle.",
     "Tap the wheel to jump the bar. When stripes appear under you, tap to hop to the next section.",
   ],
   easy: ["Tyč se otáčí pomaleji.", "Slower bar."],

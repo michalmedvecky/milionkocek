@@ -143,7 +143,7 @@ function Board(o: Options) {
         </g>
       </svg>
       <small>
-        {o.t("Ťukni vpřed, táhni do stran. Skoč na list.", "Tap to hop, swipe to turn. Land on leaves.")}
+        {o.t("Klepnutím skočíš vpřed. Na vodě míř na list.", "Tap to hop, swipe to turn. Land on leaves.")}
       </small>
     </>
   );
@@ -154,12 +154,18 @@ export const pond: Game = {
   cats: [3],
   title: ["Cesta k rybníku", "Pond Crossing"],
   goal: [
-    "Doskoč co nejdál po louce, cestě a plovoucích listech.",
+    "Doskákej s žábou co nejdál. Vyhýbej se broukům a na vodě přistávej na listech.",
     "Travel as far as you can on grass, trails and floating leaves.",
   ],
-  hint: ["Klepni pro krok vpřed. Přejeď do jiného směru.", "Tap to go forward. Swipe for other directions."],
-  easy: ["Šipka počká na cestu až k listu.", "The arrow waits for an opening all the way to a leaf."],
-  hard: ["Rychlejší překážky.", "Faster obstacles."],
+  hint: [
+    "Klepnutím skočíš dopředu. Chceš skočit stranou nebo zpátky? Přejeď prstem tím směrem.",
+    "Tap to go forward. Swipe for other directions.",
+  ],
+  easy: [
+    "Šipka ti ukáže, kdy je bezpečné vyrazit k listu.",
+    "The arrow waits for an opening all the way to a leaf.",
+  ],
+  hard: ["Překážky se pohybují rychleji.", "Faster obstacles."],
   init: () => ({ x: 3, y: 0, frame: 0, jump: 0, dx: 0, dy: 0 }),
   valid: (d) => schema.safeParse(d).success,
   Board,

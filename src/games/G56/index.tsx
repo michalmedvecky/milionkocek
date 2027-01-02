@@ -400,7 +400,7 @@ export const orchard: Game = {
           "Three clouds got through. Place a fence in front of a shooter to buy time.",
         )
       : t(
-          "Sad je v bezpečí! V dalším sadu zkus sběrač. Získáš víc vody na sázení.",
+          "Sad je v bezpečí! Se sběračem získáš víc vody na další rostliny.",
           "The orchard is safe! Try a collector for more water.",
         ),
   Board,

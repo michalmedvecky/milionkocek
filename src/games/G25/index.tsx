@@ -286,15 +286,15 @@ export const race: Game = {
   cats: [3, 4],
   action: true,
   goal: [
-    "Projeď tři kola přes žluté brány v pořadí. V Pohodě jedeš časovku.",
+    "Objeď tři kola. Vždy míř ke žluté bráně, jinak se ti kolo nezapočítá.",
     "Complete three laps through the yellow gates in order. Easy is a time trial.",
   ],
   hint: [
-    "Drž šipku do zatáčky. V sólu brzdi prostředním tlačítkem, ve více hráčích oběma šipkami.",
+    "Auto jede samo. Drž šipku, dokud nevybereš zatáčku. Před ostrou zatáčkou přibrzdi prostředním tlačítkem.",
     "Hold an arrow to turn. Brake with the middle button in solo or both arrows in multiplayer.",
   ],
-  easy: ["Sólo bez soupeřů.", "Solo without rivals."],
-  hard: ["Rychlejší autíčka.", "Faster cars."],
+  easy: ["Jedeš na čas bez soupeřů.", "Solo without rivals."],
+  hard: ["Auta jedou rychleji.", "Faster cars."],
   init: (s) => {
     const { x, y, angle } = gate(track(s.level), 0);
     const n = s.players === 1 && s.mode !== 0 ? 4 : s.players;

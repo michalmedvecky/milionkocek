@@ -266,15 +266,15 @@ export const tanks: Game = {
   levels: 6,
   cats: [4, 3],
   goal: [
-    "Zachovej co nejvíc štítů po 12 kolech. Střela se dvakrát odrazí a může zasáhnout i tebe.",
+    "Připrav soupeře o štíty. Po 12 kolech vyhrává tank, kterému jich zbývá nejvíc.",
     "Keep the most shields after 12 rounds. Shots bounce twice and can hit you.",
   ],
   hint: [
-    "Táhni od tanku pro směr a sílu. Jednou popojeď a potvrď výstřel.",
+    "Táhni od tanku směrem k cíli a klepni na Vystřelit. Pozor, odražená střela může zasáhnout i tebe.",
     "Drag from the tank to aim and set power. Move once and confirm.",
   ],
-  easy: ["Delší náhled dráhy.", "Longer aim preview."],
-  hard: ["Přesnější bot.", "More accurate bot."],
+  easy: ["Před výstřelem uvidíš delší část dráhy střely.", "Longer aim preview."],
+  hard: ["Soupeř míří přesněji.", "More accurate bot."],
   init: (s) => ({
     pos: [
       [32, 32],

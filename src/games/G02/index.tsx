@@ -152,15 +152,15 @@ export const gems: Game = {
   title: ["Vodopád drahokamů", "Gem Cascade"],
   levels: 30,
   goal: [
-    "Posbírej požadovaný počet drahokamů, než ti dojdou tahy.",
+    "Nasbírej tolik drahokamů, kolik ukazuje počítadlo nahoře. Hlídej si počet tahů.",
     "Collect the target gems before you run out of moves.",
   ],
   hint: [
-    "Přejeď na sousední kámen nebo klepni na dva vedle sebe.",
+    "Prohoď prstem dva sousední kameny. Tři nebo víc stejných v řadě zmizí.",
     "Swipe to a neighbor or tap two adjacent gems.",
   ],
-  easy: ["Osm tahů navíc a nápověda.", "Eight extra moves and hints."],
-  hard: ["O čtyři tahy méně.", "Four fewer moves."],
+  easy: ["Máš osm tahů navíc. Hra ti ukáže možný tah.", "Eight extra moves and hints."],
+  hard: ["Máš o čtyři tahy méně.", "Four fewer moves."],
   init: (s) => {
     s.seed = levels[s.level - 1].seed;
     return init(s);

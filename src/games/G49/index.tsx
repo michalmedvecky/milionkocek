@@ -171,13 +171,16 @@ export const chess: Game = {
   title: ["Šachová zahrada", "Chess Garden"],
   max: 2,
   cats: [4, 6],
-  goal: ["Dej soupeřovu králi mat.", "Checkmate the opposing king."],
+  goal: [
+    "Dej soupeři mat. Zaútoč na jeho krále tak, aby se nemohl zachránit.",
+    "Checkmate the opposing king.",
+  ],
   hint: [
-    "Vyber figurku a jedno z vyznačených polí. Před proměnou zvol figuru.",
+    "Klepni na svou figurku a potom na zvýrazněné pole. Začít můžeš pěšcem před králem.",
     "Pick a piece and a highlighted square. Choose promotion before moving.",
   ],
-  easy: ["Náhodné tahy soupeře.", "Random opponent."],
-  hard: ["Soupeř hlídá odpověď, ztrátu figur i mat.", "The bot checks replies, material and mate."],
+  easy: ["Soupeř táhne náhodně.", "Random opponent."],
+  hard: ["Soupeř si hlídá figurky a hledá cestu k matu.", "The bot checks replies, material and mate."],
   init: () => ({ moves: [], rotated: false }),
   valid: (d) => {
     const a = schema.safeParse(d);

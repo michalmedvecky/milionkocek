@@ -322,11 +322,11 @@ export const beacon: Game = {
   cats: [2, 8, 5],
   title: ["Cesta za majákem", "Journey to the Beacon"],
   goal: [
-    "Pomoz šesti obyvatelům, vyřeš tři hádanky a rozsvěť maják.",
+    "Pomoz šesti obyvatelům ostrovů a vyřeš tři hádanky. Za každou získáš čočku do majáku.",
     "Help six residents, solve three puzzles and light the beacon.",
   ],
   hint: [
-    "Klepni na postavu nebo předmět. Ostrovy přepínej lodí. Po závěru zvol Pokračovat.",
+    "Klepni na obyvatele a zjisti, co potřebuje. Najdi předmět a vrať se s ním. Lodí přepluješ na další ostrov.",
     "Tap a resident or item. Switch islands by boat. Resume after the ending to revisit.",
   ],
   variants: [
@@ -334,9 +334,9 @@ export const beacon: Game = {
     ["Objevování", "Explore"],
     ["Delší cesta", "Longer journey"],
   ],
-  easy: ["Rada se otevře sama.", "Hints open automatically."],
+  easy: ["Rada se ti ukáže sama.", "Hints open automatically."],
   hard: [
-    "Bednu dostaň za roh. Kdykoliv si můžeš otevřít radu.",
+    "Bednu musíš dostat za roh. Když uvízneš, klepni na Radu.",
     "Push the crate around a corner. Hints are always available.",
   ],
   init: (s) => ({

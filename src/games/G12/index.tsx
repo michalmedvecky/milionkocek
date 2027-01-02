@@ -56,8 +56,8 @@ function Board({ run, t, paused, change }: Options) {
   return (
     <>
       <p>
-        {t("Bubliny", "Bubbles")} {d.grid.filter(Boolean).length} · {t("Minutí do řady", "Misses to row")}{" "}
-        {[7, 5, 4][run.mode] - d.miss}
+        {t("Bubliny", "Bubbles")} {d.grid.filter(Boolean).length} · {t("Střely naprázdno", "Misses")} {d.miss}
+        /{[7, 5, 4][run.mode]}
       </p>
       <svg
         role="img"
@@ -139,15 +139,15 @@ export const bay: Game = {
   cats: [2, 3],
   levels: 25,
   goal: [
-    "Zasáhni skupinu alespoň tří stejných perel a vyčisti strop před červenou čárou.",
+    "Odstraň všechny bubliny, než se dotknou červené čáry. Po sérii střel naprázdno přibude řada.",
     "Match at least three pearls to clear the ceiling before reaching the red line.",
   ],
   hint: [
-    "Táhni a pusť. Využij odraz od stěny nebo jednou za tah vyměň rezervu.",
+    "Táhni prstem a zamiř. Zvednutím prstu vystřelíš. Spoj aspoň tři bubliny stejné barvy, aby praskly.",
     "Drag and release. Bounce off walls or swap the reserve once per turn.",
   ],
-  easy: ["Řada přibude po sedmi minutích.", "A row appears after seven misses."],
-  hard: ["Řada přibude už po čtyřech minutích.", "A row appears after four misses."],
+  easy: ["Nová řada přibude po sedmi střelách naprázdno.", "A row appears after seven misses."],
+  hard: ["Nová řada přibude už po čtyřech střelách naprázdno.", "A row appears after four misses."],
   init,
   valid: (d) => schema.safeParse(d).success,
   Board,

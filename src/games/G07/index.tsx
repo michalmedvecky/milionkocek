@@ -236,16 +236,13 @@ export const hockey: Game = {
   cats: [3, 4],
   action: true,
   max: 2,
-  goal: [
-    "Dostaň celý puk do soupeřovy branky pětkrát.",
-    "Send the puck fully into the other goal five times.",
-  ],
+  goal: ["Kdo dá první pět gólů, vyhrává.", "Send the puck fully into the other goal five times."],
   hint: [
-    "Táhni pálku na své polovině. Dole hraj šipkami, nahoře WASD.",
+    "Posouvej pálku prstem po své polovině. Odraz puk do soupeřovy branky a hlídej si vlastní.",
     "Drag on your half. Bottom player uses arrows, top uses WASD.",
   ],
-  easy: ["Pomalejší soupeř.", "Slower opponent."],
-  hard: ["Rychlejší soupeř.", "Faster opponent."],
+  easy: ["Soupeř se pohybuje pomaleji.", "Slower opponent."],
+  hard: ["Soupeř se pohybuje rychleji.", "Faster opponent."],
   init: () => ({
     p: [415, 65].map((y) => ({ x: 150, y, tx: 150, ty: y })),
     x: 150,

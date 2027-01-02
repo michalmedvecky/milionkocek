@@ -111,7 +111,7 @@ function Board(o: Options) {
       </div>
       <small>
         {o.run.mode === 2
-          ? o.t("Táhni při zlatém záblesku.", "Pull on the golden flash.")
+          ? o.t("Klepni, když tlačítko zlatě blikne.", "Pull on the golden flash.")
           : o.run.event?.quick
             ? o.t("Jedno kolo na 15 sekund.", "One 15-second round.")
             : o.t("První tým se dvěma body vítězí.", "First side to two wins.")}
@@ -127,15 +127,15 @@ export const rope: Game = {
   action: true,
   cats: [4],
   goal: [
-    "Přetáhněte šátek ke své značce. Po 15 sekundách rozhodne poloha uzlu.",
+    "Přetáhněte šátek na svou stranu. Na kolo máte 15 sekund. Dvě vyhraná kola znamenají vítězství.",
     "Pull the ribbon to your mark. After 15 seconds the knot decides.",
   ],
   hint: [
-    "Klepejte na vlastní stranu nebo mačkejte A F J L. Držení netáhne.",
+    "Každý opakovaně klepe na své tlačítko. Při každém klepnutí tým zatáhne za lano.",
     "Tap your side or press A F J L. Holding does not pull.",
   ],
-  easy: ["Stačí tři stisky za sekundu.", "Three taps per second are enough."],
-  hard: ["Tahej do rytmu, když tlačítko zesílí.", "Tap to the rhythm as your button brightens."],
+  easy: ["Stačí klepnout třikrát za sekundu.", "Three taps per second are enough."],
+  hard: ["Klepněte vždycky, když tlačítko zlatě blikne.", "Tap to the rhythm as your button brightens."],
   init: (s) => ({ frame: 0, pull: 0, rest: 0, results: [0, 0], last: Array(s.players).fill(-30) }),
   valid: (d, s) => {
     const a = schema.safeParse(d);

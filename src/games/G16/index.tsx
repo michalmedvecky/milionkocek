@@ -134,15 +134,15 @@ export const forest: Game = {
   cats: [3],
   action: true,
   goal: [
-    "Sbírej dopisy a vyhýbej se překážkám ve třech pruzích.",
+    "Posbírej cestou co nejvíc dopisů. Přeskoč louži, podlez větev a vyhni se skále.",
     "Collect letters and avoid obstacles across three lanes.",
   ],
   hint: [
-    "Přejeď do strany, nahoru pro skok nebo dolů pro skrčení.",
+    "Přejetím do strany změníš pruh. Přejeď nahoru a skočíš, dolů a skrčíš se.",
     "Swipe sideways, up to jump or down to duck.",
   ],
-  easy: ["Pomalejší rozběh.", "Slower start."],
-  hard: ["Rychlejší rozběh.", "Faster start."],
+  easy: ["Na začátku běžíš pomaleji.", "Slower start."],
+  hard: ["Už na startu běžíš rychleji.", "Faster start."],
   init: (s) => {
     const d: Road = { rows: [], distance: 0, lane: 1, jump: 0, duck: 0, letters: 0 };
     for (let k = 0; k < 4; k++) make(s, d);

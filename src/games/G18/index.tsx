@@ -127,7 +127,7 @@ function Board(o: Options) {
         )}
       </svg>
       <Arrows players={o.run.players} t={o.t} turn={(i, n, abs) => act((d) => turn(d, i, n, abs))} />
-      <small>{o.t("Šipky otáčejí vzhledem k hlavě.", "Turn relative to the head.")}</small>
+      <small>{o.t("Šipka vlevo otočí hada doleva z jeho pohledu.", "Turn relative to the head.")}</small>
     </>
   );
 }
@@ -139,15 +139,15 @@ export const snakes: Game = {
   max: 4,
   levels: 2,
   goal: [
-    "Sbírej potravu a vyhni se stěnám i tělům. Sólo 1 je bez botů, sólo 2 proti třem botům.",
+    "S každým soustem had vyroste. Nenarážej do stěn ani do hadů, včetně vlastního ocasu.",
     "Collect food and avoid walls and bodies. Solo 1 has no bots, solo 2 has three bots.",
   ],
   hint: [
-    "Sólo přejeď ve směru pohybu. Společně zatáčejte páry tlačítek.",
+    "Přejeď prstem tam, kam chceš zatočit. Když vás hraje víc, každý řídí svého hada dvěma šipkami.",
     "Swipe in solo. Use pairs of turn buttons together.",
   ],
-  easy: ["Pomalejší hadi.", "Slower snakes."],
-  hard: ["Rychlejší hadi.", "Faster snakes."],
+  easy: ["Hadi se plazí pomaleji.", "Slower snakes."],
+  hard: ["Hadi se plazí rychleji.", "Faster snakes."],
   init: (s) => ({
     frame: 0,
     food: 32 * 11 + 15,

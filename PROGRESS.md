@@ -238,3 +238,10 @@ Zbývá zkouška v Safari a z plochy na skutečném iPhonu, zejména přerušen�
 - Přibyly testy vybarvení, tvorby, matu, početního kvízu a deseti tras robota v mobilním rozložení. Na Macu prošlo 124 jednotkových testů, 47 scénářů ve WebKitu a 54 v Chromu. Přes soukromé HTTPS se ověřilo 143 souborů a offline spuštění všech 58 her ve WebKitu.
 
 Na fyzickém iPhonu zbývá ověřit přesnost gest, chování při přerušení a délku zápasů s hráči ve věku 13–15 let.
+
+## První partie na telefonu · a66e660aecc60e13
+
+- Český úvod ke každé z 58 her popisuje cíl a první tah. Test v souboru `tests/lessons.spec.ts` otevírá každou hru ve třech režimech na obrazovkách 320 × 568 a 568 × 320 a kontroluje, zda se první nabídka vejde bez posouvání.
+- [Uhni překážce](docs/screens/G30.png) v jednom hráči čeká na první klepnutí do kola. V Pohodě a Klasice počká i na první skok z pruhů. Při hře více lidí zůstávají samostatné páčky. Simulace se řídila výzvami ve hře s pěti různými prodlevami až do 400 ms. Ve všech třech obtížnostech přežila 60 sekund.
+- [Obrana sadů](docs/screens/G56.png) ukazuje dráhy mraků a navrhuje, kam postavit střelce. Před spuštěním vlny vrátí lopatka vodu za nově umístěné rostliny. V prvním sadu se před další vlnou doplní voda potřebná na ochranu nových řad. Na všech třech obtížnostech stačilo v prvním sadu sázet podle značek +.
+- V mobilním WebKitu na Macu dokončil automat na Klasiku minutu na plošině za 39 klepnutí a tři vlny v prvním sadu s 80 body a všemi třemi životy. Čitelnost pokynů během hry a pohodlí při držení telefonu je ještě potřeba ověřit s hráči na fyzickém iPhonu.

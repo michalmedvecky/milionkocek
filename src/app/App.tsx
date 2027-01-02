@@ -8,6 +8,7 @@ import { eventRun, eventRule, finishRound, rankings, resolveTie, type Cup } from
 import { Images, Trash2, Trophy, Flower2, Trees, Sprout } from "lucide-react";
 import { useEffect, useRef, useState, useLayoutEffect, useContext } from "react";
 import { Touches } from "./Touches";
+import { instructions } from "./instructions";
 import { Demo } from "./Demo";
 import {
   ChevronDown,
@@ -99,6 +100,7 @@ export default function App({
   const t: Text = (cs, en) => (p.lang ? en : cs);
   const allowed = games.filter((g) => !r.hidden.includes(g.id));
   const game = allowed.find((g) => g.id === gameId);
+  const lesson = game && instructions(game, modal === "detail" || !run ? { mode, players, level } : run, t);
   const fav = (g: Game) => p.fav.includes(g.id);
   const visible = allowed.filter(
     (g) => category === 0 || (category === 1 ? fav(g) : g.cats.includes(category)),
@@ -847,12 +849,12 @@ export default function App({
             <>
               <div className="lesson-intro">
                 <img src={art(game)} alt="" />
-                <p>{run?.event?.quick ? eventRule(game.id, t, game.goal) : t(...game.goal)}</p>
+                <p>{run?.event?.quick ? eventRule(game.id, t, game.goal) : lesson?.goal}</p>
               </div>
               <Demo
                 key={`${game.id}-${mode}-${level}`}
                 game={game}
-                players={players}
+                hint={lesson?.hint ?? t(...game.hint)}
                 t={t}
                 reduced={reduced}
                 mode={mode}
@@ -867,44 +869,46 @@ export default function App({
                       </button>
                     ))}
                   </div>
-                  {mode !== 1 && <p>{t(...(mode ? game.hard : game.easy))}</p>}
-                  {["G15", "G17"].includes(game.id) && (
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={p.music && !r.mute}
-                        disabled={r.mute}
-                        onChange={() => update({ music: !p.music })}
-                      />
-                      {t("Hudba", "Music")}
-                    </label>
-                  )}
-                  {game.levels && (
-                    <label>
-                      {["G50", "G54"].includes(game.id)
-                        ? t("Sada", "Set")
-                        : game.creative
-                          ? t("Předloha", "Template")
-                          : t("Úroveň", "Level")}
-                      <select value={level} onChange={(e) => select(+e.target.value)}>
-                        {Array.from({ length: game.levels }, (_, i) => (
-                          <option key={i} value={i + 1}>
-                            {game.id === "G50" ? t(sets[i][0], sets[i][1]) : i + 1}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  {game.max && (
-                    <label>
-                      {t("Hráči", "Players")}
-                      <select value={players} onChange={(e) => count(+e.target.value)}>
-                        {Array.from({ length: game.max - (game.min ?? 1) + 1 }, (_, i) => (
-                          <option key={i}>{i + (game.min ?? 1)}</option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
+                  {lesson?.variant && <p>{lesson.variant}</p>}
+                  <div className="lesson-options">
+                    {["G15", "G17"].includes(game.id) && (
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={p.music && !r.mute}
+                          disabled={r.mute}
+                          onChange={() => update({ music: !p.music })}
+                        />
+                        {t("Hudba", "Music")}
+                      </label>
+                    )}
+                    {game.levels && (
+                      <label>
+                        {["G50", "G54"].includes(game.id)
+                          ? t("Sada", "Set")
+                          : game.creative
+                            ? t("Předloha", "Template")
+                            : t("Úroveň", "Level")}
+                        <select value={level} onChange={(e) => select(+e.target.value)}>
+                          {Array.from({ length: game.levels }, (_, i) => (
+                            <option key={i} value={i + 1}>
+                              {game.id === "G50" ? t(sets[i][0], sets[i][1]) : i + 1}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {game.max && (
+                      <label>
+                        {t("Hráči", "Players")}
+                        <select value={players} onChange={(e) => count(+e.target.value)}>
+                          {Array.from({ length: game.max - (game.min ?? 1) + 1 }, (_, i) => (
+                            <option key={i}>{i + (game.min ?? 1)}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                  </div>
                   {game.action && players > 1 && !game.min && (
                     <Touches t={t} players={players} fallback={() => count(1)} />
                   )}
@@ -926,7 +930,7 @@ export default function App({
           )}
           {modal === "pause" && game && (
             <>
-              <p>{run?.event?.quick ? eventRule(game.id, t, game.goal) : t(...game.goal)}</p>
+              <p>{run?.event?.quick ? eventRule(game.id, t, game.goal) : lesson?.goal}</p>
               {left > 0 ? (
                 <button className="primary" onClick={close}>
                   <Play />
@@ -986,7 +990,7 @@ export default function App({
                       </>
                     )}
                   </h3>
-                  <p>{game.advice?.(run, t) ?? t(...game.hint)}</p>
+                  <p>{game.advice?.(run, t) ?? lesson?.hint}</p>
                 </>
               )}
               {game.id === "G58" && pending && (

@@ -346,7 +346,7 @@ export const editor: Game = {
   creative: true,
   title: ["Stavitel tratí", "Trail Studio"],
   goal: [
-    "Sestav a projdi trať. Ověřenou kopii ulož do galerie a soutěžte o nejlepší čas.",
+    "Postav vlastní trať a dojdi od startu k vlajce. Pak ji můžeš uložit do galerie.",
     "Build and complete a trail. Save a verified copy to the gallery and race the clock.",
   ],
   variants: [
@@ -355,11 +355,11 @@ export const editor: Game = {
     ["24 × 24", "24 × 24"],
   ],
   hint: [
-    "Táhni pro stavbu. V testu seber klíče a dojdi k vlajce.",
+    "Vyber stěnu a kresli prstem. Vlož start a cíl. Klepni na Vyzkoušet a projdi trať se všemi klíči.",
     "Drag to build. Collect keys and reach the flag in test mode.",
   ],
-  easy: ["Malá dílna.", "Small studio."],
-  hard: ["Velká dílna.", "Large studio."],
+  easy: ["Stavíš na malé ploše.", "Small studio."],
+  hard: ["Máš víc místa na delší trať.", "Large studio."],
   init: (s) => design([8, 12, 24][s.mode]),
   valid: (x, s) => {
     const a = schema.safeParse(x);

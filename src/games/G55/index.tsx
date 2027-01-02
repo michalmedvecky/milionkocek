@@ -221,16 +221,16 @@ export const relay: Game = {
   cats: [3, 4],
   title: ["Bláznivá štafeta", "Bouncy Relay"],
   goal: [
-    "Vyhraj tři závody na body. Tvoje číslo začíná jedničkou, pohoda dovolí střídání.",
+    "Získej ve třech závodech dohromady co nejvíc bodů. Čím dřív doběhneš, tím víc bodů bereš.",
     "Lead on points across three races. Human numbers start at one. Take turns in Easy.",
   ],
   hint: [
-    "Tahem řiď. Klepni na páčku pro skok přes překážku.",
+    "Běžíš automaticky. Táhni páčkou do stran. Před překážkou na páčku krátce klepni a přeskočíš ji.",
     "Drag sideways to steer. Tap the stick to jump.",
   ],
-  easy: ["Střídavá časovka proti pomalejším botům.", "Take turns racing slower bots."],
+  easy: ["Na trati se střídáte. Soupeři běží pomaleji.", "Take turns racing slower bots."],
   hard: [
-    "Rychlejší boti. Červenou brankou musíš proběhnout i ve skoku.",
+    "Červenou brankou musíš proběhnout i při skoku.",
     "Faster bots. Steer between the red posts even when jumping.",
   ],
   init: () => ({ p: Array.from({ length: 8 }, (_, i) => fresh(i)), frame: 0, heat: 0, turn: 0, ready: true }),

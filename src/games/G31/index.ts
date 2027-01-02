@@ -8,10 +8,13 @@ export const wishes: Game = {
   levels: 18,
   title: ["Zahrada přání", "Garden of Wishes"],
   goal: [
-    "Odstraň trní a dostaň květináče na spodní okraj.",
+    "Odstraň trní a dostaň všechny květináče až dolů, než ti dojdou tahy.",
     "Clear thorns and bring the pots to the bottom.",
   ],
-  hint: ["Spojuj trojice vedle trní × a pod květináčem ▼.", "Match beside thorns × or below a pot ▼."],
+  hint: [
+    "Prohoď dva sousední kameny. Slož řadu tří stejných vedle trní nebo pod květináčem.",
+    "Match beside thorns × or below a pot ▼.",
+  ],
   init: (s) => {
     s.seed = 987 + s.level * 119;
     const thorns = Array.from({ length: 3 + Math.floor(s.level / 4) }, (_, i) => (i * 9 + s.level) % 49);

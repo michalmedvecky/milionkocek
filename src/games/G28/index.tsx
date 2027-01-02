@@ -278,16 +278,16 @@ export const ships: Game = {
   cats: [4, 6],
   max: 2,
   goal: [
-    "Potop čtyři lodě protivníka. Po každé střele se střídáte.",
+    "Potop všechny čtyři soupeřovy lodě dřív, než on potopí tvoje.",
     "Sink four enemy ships. Alternate after each shot.",
   ],
   hint: [
-    "Zvol směr a první pole lodi. Při střelbě vyber cíl a potvrď.",
+    "Klepni na Rozmístit a potvrď flotilu. Pak vyber políčko na soupeřově moři a klepni na Vystřelit.",
     "Choose orientation and bow. Select and confirm each shot.",
   ],
-  easy: ["Bot střílí náhodně.", "Random bot shots."],
+  easy: ["Soupeř střílí naslepo.", "Random bot shots."],
   hard: [
-    "Soupeř počítá, kam se zbývající lodě ještě vejdou.",
+    "Soupeř počítá, kam se tvoje lodě ještě vejdou.",
     "The bot checks where the remaining ships can still fit.",
   ],
   init: (s) => ({

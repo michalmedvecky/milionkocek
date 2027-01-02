@@ -107,7 +107,7 @@ function Board(o: Options) {
       </button>
       <small>
         {s.steps
-          ? o.t("Přesné patro dá dva body.", "Perfect floors score two.")
+          ? o.t("Za přesné položení získáš dva body.", "Perfect floors score two.")
           : o.t("Klepni na věž nebo stiskni mezerník.", "Tap the tower or press space.")}
       </small>
     </>
@@ -119,12 +119,15 @@ export const tower: Game = {
   action: true,
   cats: [3],
   goal: [
-    "Stav co nejvýš. Přesah odpadne, za přesné položení získáš dva body.",
+    "Postav co nejvyšší věž. Co přečnívá, spadne a další patro bude užší.",
     "Build as high as possible. Overhang falls away. Perfect placement scores two.",
   ],
-  hint: ["Klepni ve chvíli, kdy se obě patra překrývají.", "Tap when the two floors overlap."],
-  easy: ["Pomalejší posun.", "Slower motion."],
-  hard: ["Rychlejší začátek.", "Faster start."],
+  hint: [
+    "Klepni, až bude nové patro přesně nad tím posledním. Za přesný zásah máš dva body.",
+    "Tap when the two floors overlap.",
+  ],
+  easy: ["Patra se posouvají pomaleji.", "Slower motion."],
+  hard: ["Patra se už od začátku pohybují rychleji.", "Faster start."],
   init: () => ({ tower: [{ x: 0, y: 0, w: 100, h: 100 }], off: -110, sign: 1, perfect: false }),
   valid: (d) => schema.safeParse(d).success,
   Board,

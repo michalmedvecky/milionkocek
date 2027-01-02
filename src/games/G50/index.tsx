@@ -445,15 +445,18 @@ export const quiz: Game = {
   max: 4,
   levels: 6,
   goal: [
-    "Vyber si sadu a získej bod za každou správnou první odpověď.",
+    "Kolik úkolů zvládneš na první pokus? Za každý získáš bod.",
     "Choose a set and earn one point for each correct first answer.",
   ],
   hint: [
-    "Klepni na odpověď. U robota sestav cestu po sousedních polích až ke hvězdě.",
+    "Klepni na správnou odpověď. Když se spleteš, můžeš to zkusit znovu.",
     "Tap an answer. For the robot, plan adjacent steps to the star.",
   ],
-  easy: ["Menší čísla a kratší cesta.", "Smaller numbers and shorter paths."],
-  hard: ["Rovnice, procenta, mocniny a delší cesta.", "Equations, percentages, powers and longer paths."],
+  easy: ["V počítání tě čekají menší čísla a robot má kratší cestu.", "Smaller numbers and shorter paths."],
+  hard: [
+    "V počítání tě čekají i procenta a mocniny. Robot má delší cestu.",
+    "Equations, percentages, powers and longer paths.",
+  ],
   init: (s) => {
     const list = shuffle(
       s,

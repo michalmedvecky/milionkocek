@@ -154,10 +154,16 @@ export const glass: Game = {
     ["Podle čísel", "By number"],
     ["Volně", "Free"],
   ],
-  goal: ["Vybarvi skleněnou růžici a ulož ji do galerie.", "Color a stained-glass rosette and save it."],
-  hint: ["Vyber odstín a klepni na jednotlivá sklíčka.", "Pick a color and tap glass pieces."],
-  easy: ["Začni podle čísel.", "Start with numbers."],
-  hard: ["Volná paleta.", "Free palette."],
+  goal: [
+    "Poskládej z barevných sklíček vlastní vitráž a ulož ji do galerie.",
+    "Color a stained-glass rosette and save it.",
+  ],
+  hint: [
+    "Vyber barvu a klepni na sklíčko, které chceš obarvit. Stejnou barvou můžeš vyplnit i další sklíčka.",
+    "Pick a color and tap glass pieces.",
+  ],
+  easy: ["Při výběru barev ti pomůžou čísla.", "Start with numbers."],
+  hard: ["Barvy si vybíráš podle sebe.", "Free palette."],
   init: (s) => ({ paint: panel(s.level).map(() => (s.mode === 2 ? 4 : -1)), free: s.mode === 2 }),
   valid: (d, s) =>
     z

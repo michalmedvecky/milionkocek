@@ -294,7 +294,10 @@ export function Sport(o: Options) {
           ? o.run.players === 1
             ? o.t("Táhni páčkou. Střílej doprava →", "Drag to move. Shoot right →")
             : o.t("Modří hrají doprava, červení doleva.", "Blue shoots right, red shoots left.")
-          : o.t("Pusť pro výpad. Vrať páčku na střed pro zrušení.", "Release to dash. Recenter to cancel.")}
+          : o.t(
+              "Zvedni prst a vyrazíš. Návratem na střed výpad zrušíš.",
+              "Release to dash. Recenter to cancel.",
+            )}
       </small>
     </>
   );

@@ -203,7 +203,10 @@ function Board(o: Options) {
               `Above the line · ${((120 - d.over) / 60).toFixed(1)} s`,
             )
           : d.can
-            ? o.t("Pusť v míse pro shoz, mimo ni pro zrušení.", "Release inside to drop, outside to cancel.")
+            ? o.t(
+                "Zvedni prst nad mísou a ovoce spadne. Mimo mísu tah zrušíš.",
+                "Release inside to drop, outside to cancel.",
+              )
             : o.t("Počkej na dopad…", "Wait for landing…")}
       </small>
     </>
@@ -214,11 +217,14 @@ export const bowl: Game = {
   title: ["Ovocná mísa", "Fruit Bowl"],
   cats: [2, 5],
   goal: [
-    "Spojuj stejné plody. Usazené ovoce nesmí přesahovat čáru dvě sekundy.",
+    "Spoj dva stejné plody v jeden větší. Když ovoce zůstane dvě sekundy nad čárou, hra končí.",
     "Merge identical fruits. Keep settled fruit below the line for two seconds.",
   ],
-  hint: ["Táhni pro zamíření a pusť pro shoz.", "Drag to aim and release to drop."],
-  easy: ["Osa ukazuje místo shozu.", "Use the aiming guide."],
+  hint: [
+    "Posuň prst nad místo, kam má ovoce spadnout. Zvedni prst a ovoce spadne.",
+    "Drag to aim and release to drop.",
+  ],
+  easy: ["Čára ukazuje, kam ovoce spadne.", "Use the aiming guide."],
   hard: ["Mísa je o 15 % užší.", "The bowl is 15% narrower."],
   init: (s) => ({ balls: [], x: 140, kind: 1 + random(s, 5), next: 1 + random(s, 5), over: 0, can: true }),
   valid: (d) => schema.safeParse(d).success,

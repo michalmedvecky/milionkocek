@@ -7,14 +7,14 @@ const steps = [0.18, 0.55, 0.94];
 
 export function Demo({
   game,
-  players,
+  hint,
   t,
   reduced,
   mode,
   level,
 }: {
   game: Game;
-  players: number;
+  hint: string;
   t: Text;
   reduced: boolean;
   mode: number;
@@ -73,21 +73,7 @@ export function Demo({
           </button>
         </div>
       </div>
-      <p>
-        {game.id === "G30" && players > 1
-          ? t(
-              "Táhni prstem po své páčce. Tlačítkem Skok přeskoč tyč. Z pruhovaného dílu uteč.",
-              "Drag your pad to move off stripes. Press Jump to clear the bar.",
-            )
-          : small
-            ? t("Klepni na volné pole. Spoj tři značky v řadě.", "Tap an empty cell. Make a line of three.")
-            : quiz
-              ? t(
-                  "Klepni na odpověď. Bod získáš za první správný pokus.",
-                  "Tap an answer. Score by getting it right the first time.",
-                )
-              : t(...game.hint)}
-      </p>
+      <p>{hint}</p>
     </div>
   );
 }

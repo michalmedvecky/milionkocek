@@ -111,7 +111,7 @@ function Board(o: Options) {
       <small>
         {d.frame
           ? o.t("Klepnutí zvedá lampion.", "Tap to lift the lantern.")
-          : o.t("Klepni pro vzlet", "Tap to launch")}
+          : o.t("Klepni a lampion vzlétne.", "Tap to launch")}
       </small>
     </>
   );
@@ -122,12 +122,15 @@ export const lantern: Game = {
   action: true,
   cats: [3],
   goal: [
-    "Proleť co nejvíce branami a nedotkni se země.",
+    "Kolika branami proletíš s lampionem, než se dotkneš okraje nebo země?",
     "Pass through as many gates as possible without hitting the ground.",
   ],
-  hint: ["Klepni pro vzlet a opakuj pro stoupání.", "Tap to start and tap again to climb."],
-  easy: ["Větší mezery.", "Larger gaps."],
-  hard: ["Užší brány.", "Tighter gates."],
+  hint: [
+    "Klepni na oblohu a lampion vzlétne. Každým klepnutím ho zvedneš, mezi klepnutími klesá.",
+    "Tap to start and tap again to climb.",
+  ],
+  easy: ["Brány mají širší otvory.", "Larger gaps."],
+  hard: ["Brány mají užší otvory.", "Tighter gates."],
   init: () => ({
     y: 220,
     vy: 0,

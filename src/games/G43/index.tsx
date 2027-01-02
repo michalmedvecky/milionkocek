@@ -224,13 +224,16 @@ export const house: Game = {
     ["Doma", "Home"],
     ["Prázdný", "Empty"],
   ],
-  goal: ["Zařiď tři pokojíčky a vymysli si vlastní příběh.", "Decorate three rooms and tell your own story."],
+  goal: [
+    "Zařiď tři pokoje a vymysli, co se v nich přihodí.",
+    "Decorate three rooms and tell your own story.",
+  ],
   hint: [
-    "Klepni pro přidání, táhni předměty k sobě. Zkus mrak na květině.",
+    "Klepni na předmět v nabídce a přetáhni ho k jinému. Zkus, co udělá mrak s květinou.",
     "Tap to add and drag things together. Try a cloud on a flower.",
   ],
-  easy: ["Piknik s kamarády.", "A picnic with friends."],
-  hard: ["Prázdné pokoje.", "Empty rooms."],
+  easy: ["Začneš na pikniku s kamarády.", "A picnic with friends."],
+  hard: ["Všechny tři pokoje čekají, až je zařídíš.", "Empty rooms."],
   init: (s) => ({
     player: 1,
     items: (s.mode === 2 ? [] : s.mode ? [0, 7, 6, 1, 8, 10] : [2, 17, 5, 25, 26, 14]).map((v, i) =>

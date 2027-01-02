@@ -175,16 +175,13 @@ export const memory: Game = {
   title: ["Pexeso", "Forest Pairs"],
   cats: [4, 6],
   max: 4,
-  goal: [
-    "Najdi nejvíc dvojic zvířátek. Při shodě hraješ znovu.",
-    "Find the most animal pairs. Play again after a match.",
-  ],
+  goal: ["Najdi všechny dvojice stejných zvířat.", "Find the most animal pairs. Play again after a match."],
   hint: [
-    "Otoč dvě různé karty. Zapamatuj si jejich místo.",
+    "Klepni na dvě karty. Když se zvířata liší, zapamatuj si, kde byla. Za dvojici hraješ znovu.",
     "Turn over two different cards. Remember their positions.",
   ],
-  easy: ["Šest párů.", "Six pairs."],
-  hard: ["Patnáct párů.", "Fifteen pairs."],
+  easy: ["Hledáš šest dvojic.", "Six pairs."],
+  hard: ["Hledáš patnáct dvojic.", "Fifteen pairs."],
   init: (s) => ({
     deck: shuffle(
       s,

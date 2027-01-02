@@ -170,7 +170,7 @@ function Board(o: Options) {
           })
         }
       />
-      <small>{o.t("Vrať se na svou barvu a získej plochu.", "Return to your color to claim land.")}</small>
+      <small>{o.t("Uzavři cestu návratem na svůj ostrov.", "Return to your color to claim land.")}</small>
     </>
   );
 }
@@ -181,15 +181,15 @@ export const flags: Game = {
   cats: [3, 4],
   max: 4,
   goal: [
-    "Obkruž území a vrať se domů. Za 90 sekund vyhrává největší ostrov.",
+    "Za 90 sekund vyhrává ten, kdo má největší ostrov.",
     "Loop back to your base. The largest island after 90 seconds wins.",
   ],
   hint: [
-    "Zatáčej šipkami a přetni soupeřovu stopu dřív, než ji uzavře.",
+    "Šipkami vyjeď ze své barvy a obloukem se vrať. Získáš plochu uvnitř. Pozor, soupeř ti může přetnout stopu.",
     "Turn using arrows. Cross a rival trail before it closes.",
   ],
-  easy: ["V sólu jen jeden pomalejší soupeř.", "One slower rival in solo."],
-  hard: ["Rychlejší pohyb.", "Faster movement."],
+  easy: ["Proti tobě hraje jen jeden pomalejší soupeř.", "One slower rival in solo."],
+  hard: ["Všichni se pohybují rychleji.", "Faster movement."],
   init: (s) => {
     const p = starts
       .slice(0, s.players === 1 ? [2, 4, 4][s.mode] : s.players)

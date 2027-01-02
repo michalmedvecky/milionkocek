@@ -145,12 +145,15 @@ export const spiral: Game = {
   cats: [3],
   title: ["Spirálová věž", "Spiral Tower"],
   goal: [
-    "Propadni na dno bez dotyku pruhovaného dílu. Po třech průletech prorazíš další patro.",
+    "Dostaň kuličku na dno věže. Když dopadne na pruhy, prohraješ.",
     "Reach the bottom without touching stripes. Three drops break the next floor.",
   ],
-  hint: ["Táhni do stran nebo drž šipky.", "Drag sideways or hold an arrow key."],
-  easy: ["Širší mezery.", "Wider gaps."],
-  hard: ["Užší mezery.", "Narrower gaps."],
+  hint: [
+    "Táhni do stran a natoč mezeru pod kuličku. Když proletíš třemi patry v řadě, další prorazíš.",
+    "Drag sideways or hold an arrow key.",
+  ],
+  easy: ["Mezery mezi díly jsou širší.", "Wider gaps."],
+  hard: ["Mezery mezi díly jsou užší.", "Narrower gaps."],
   init: (s) => ({
     angle: Math.abs(delta(gap(s, 0) + 2.55)) < 0.6 ? 1.2 - gap(s, 0) : 0,
     y: -55,

@@ -189,7 +189,7 @@ function Board(o: Options) {
       </svg>
       <small>
         {s.mode === 0 ? (
-          o.t("Táhni ve směru pohybu nebo použij WASD.", "Drag to steer or use WASD.")
+          o.t("Táhni k menší zásilce a celou ji zakryj.", "Drag to steer or use WASD.")
         ) : (
           <>
             {o.t("Vlna", "Wave")} {s.steps + 1} · {o.t("Nejlepší soupeř", "Best rival")}{" "}
@@ -217,12 +217,15 @@ export const port: Game = {
   action: true,
   title: ["Hladová planeta", "Hungry Planet"],
   goal: [
-    "Pohlť menší zásilky celé a získej nejvíc bodů do 120 sekund.",
+    "Za dvě minuty nasbírej víc bodů než soupeři. S každou spolknutou zásilkou rosteš.",
     "Swallow smaller parcels completely and score the most in 120 seconds.",
   ],
-  hint: ["Táhni prstem ve směru jízdy. Po puštění se zastavíš.", "Drag to move. Release to stop."],
-  easy: ["Volný úklid bez časového limitu.", "Free cleanup with no timer."],
-  hard: ["Rychlejší soupeři.", "Faster rivals."],
+  hint: [
+    "Táhni prstem k menší zásilce. Spolkneš ji, až ji celou zakryješ. Začni těmi nejmenšími.",
+    "Drag to move. Release to stop.",
+  ],
+  easy: ["Hraješ bez soupeřů a bez časového limitu.", "Free cleanup with no timer."],
+  hard: ["Soupeři se pohybují rychleji.", "Faster rivals."],
   init: (s) => ({
     frame: 0,
     p: [

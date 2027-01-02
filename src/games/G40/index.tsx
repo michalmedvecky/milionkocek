@@ -109,12 +109,15 @@ export const jumper: Game = {
   action: true,
   cats: [3],
   goal: [
-    "Odskakuj po větvích co nejvýš. Prasklé větve unesou jeden skok.",
+    "Vyskákej po větvích co nejvýš. Prasklá větev tě unese jen jednou.",
     "Bounce as high as possible. Cracked branches last one jump.",
   ],
-  hint: ["Drž levou či pravou stranu nebo použij šipky.", "Hold left or right or use the arrow keys."],
-  easy: ["Větve blíž u sebe.", "Shorter jumps."],
-  hard: ["Větší rozestupy.", "Larger gaps."],
+  hint: [
+    "Skáčeš automaticky. Podrž prst vlevo nebo vpravo a nasměruj skok na další větev.",
+    "Hold left or right or use the arrow keys.",
+  ],
+  easy: ["Větve jsou blíž u sebe.", "Shorter jumps."],
+  hard: ["Mezi větvemi jsou větší mezery.", "Larger gaps."],
   init: (s) => {
     const d: Forest = {
       x: 150,

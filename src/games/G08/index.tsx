@@ -118,7 +118,7 @@ function Board(o: Options) {
       <small>
         {o.run.players === 1 && d.history.length
           ? `${o.t("Nejrychleji", "Fastest")} · ${Math.min(...d.history)} ms`
-          : o.t("Klepni, až květ rozkvete.", "Tap when the flower opens.")}
+          : o.t("Klepni, až se poupě otevře.", "Tap when the flower opens.")}
       </small>
     </>
   );
@@ -130,15 +130,15 @@ export const signal: Game = {
   max: 4,
   action: true,
   goal: [
-    "Počkej na otevřený květ a vyhraj co nejvíc z pěti kol.",
+    "Jak rychle zareaguješ na rozkvetlou květinu? Máš pět pokusů.",
     "Wait for the flower to open and win the most of five rounds.",
   ],
   hint: [
-    "Klepni do své části nebo stiskni A, F, J či L. Držení nestačí.",
+    "Počkej, až se poupě otevře. Pak hned klepni na svou barvu. Když klepneš dřív, pokus propadá.",
     "Tap your zone or press A, F, J or L. Holding does not count.",
   ],
-  easy: ["Počkej na všechny okvětní lístky.", "Wait for all the petals."],
-  hard: ["Pozor na klamné poupě.", "Watch for a decoy bud."],
+  easy: ["Sleduj okvětní lístky.", "Wait for all the petals."],
+  hard: ["Poupě může žlutě bliknout. Počkej, až se otevře.", "Watch for a decoy bud."],
   init: (s) => ({
     round: 1,
     delay: 1500 + random(s, 2501),

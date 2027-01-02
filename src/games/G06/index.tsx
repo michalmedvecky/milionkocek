@@ -173,15 +173,15 @@ export const sky: Game = {
   levels: 40,
   cats: [2, 6],
   goal: [
-    "Propoj stejná písmena bez křížení a zaplň celou oblohu.",
+    "Spoj dvojice stejných písmen. Cesty musí zaplnit všechna políčka a nesmějí se křížit.",
     "Connect identical letters without crossing. Fill every square.",
   ],
   hint: [
-    "Táhni z písmene nebo klepej po políčkách. Vrať se po čáře pro zkrácení.",
+    "Táhni prstem od jednoho písmene ke druhému. Když se vrátíš po své čáře, kus cesty smažeš.",
     "Drag from a letter or tap each cell. Backtrack to shorten.",
   ],
-  easy: ["Menší mřížka, nejméně 5 × 5.", "Smaller grid, minimum 5 × 5."],
-  hard: ["Větší mřížka, nejvýše 9 × 9.", "Larger grid, maximum 9 × 9."],
+  easy: ["Začneš na menší mřížce.", "Smaller grid, minimum 5 × 5."],
+  hard: ["Na největších mapách tě čeká až 9 × 9 polí.", "Larger grid, maximum 9 × 9."],
   init: (s) => ({ trails: paths(s.level, s.mode).solution.map(() => []), active: -1 }),
   valid: (d, s) => {
     const { n, solution } = paths(s.level, s.mode);
