@@ -140,7 +140,7 @@ function Board(o: Options) {
       <b>
         {Math.min(3, d.heat + 1)} / 3 · {Math.ceil(90 - d.frame / 60)} s ·{" "}
         {o.run.players === 1 && !d.frame
-          ? o.t("Táhni do stran", "Drag sideways")
+          ? o.t("Jsi 1. Táhni do stran", "Drag sideways")
           : o.run.players === 1 && near(d.p[0])
             ? o.t("Klepni pro skok!", "Tap to jump!")
             : d.p
@@ -258,7 +258,7 @@ export const relay: Game = {
     "Lead on points across three races. Human numbers start at one. Take turns in Easy.",
   ],
   hint: [
-    "Táhni páčkou do stran. Před překážkou na páčku klepni. Když hraješ sám, můžeš i táhnout po trati a klepnout na Skok.",
+    "Táhni páčkou do stran. Před překážkou na páčku klepni.",
     "Drag sideways to steer. Tap the stick to jump.",
   ],
   easy: ["Na trati se střídáte. Soupeři běží pomaleji.", "Take turns racing slower bots."],

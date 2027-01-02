@@ -180,3 +180,19 @@ test("G57: editor explains blocked walks", async ({ page }) => {
   await field.locator(".draft button").nth(3).tap();
   await expect(field).toContainText("sousední");
 });
+test("G35: take time to read, then steer the ball up the track", async ({ page }) => {
+  const field = await open(page, 35);
+  const stage = field.locator(".stage");
+  await expect(stage).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(field.locator("p")).toContainText("0.0 s");
+  const rect = await stage.boundingBox();
+  if (!rect) throw Error("No track");
+  const x = rect.x + rect.width / 2,
+    y = rect.y + rect.height * 0.8;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 8, y - 42);
+  await expect(field.locator("p")).toContainText(/[1-9]\d*%/);
+  await page.mouse.up();
+});

@@ -245,3 +245,15 @@ Na fyzickém iPhonu zbývá ověřit přesnost gest, chování při přerušení
 - [Uhni překážce](docs/screens/G30.png) v jednom hráči čeká na první klepnutí do kola. V Pohodě a Klasice počká i na první skok z pruhů. Při hře více lidí zůstávají samostatné páčky. Simulace se řídila výzvami ve hře s pěti různými prodlevami až do 400 ms. Ve všech třech obtížnostech přežila 60 sekund.
 - [Obrana sadů](docs/screens/G56.png) ukazuje dráhy mraků a navrhuje, kam postavit střelce. Před spuštěním vlny vrátí lopatka vodu za nově umístěné rostliny. V prvním sadu se před další vlnou doplní voda potřebná na ochranu nových řad. Na všech třech obtížnostech stačilo v prvním sadu sázet podle značek +.
 - V mobilním WebKitu na Macu dokončil automat na Klasiku minutu na plošině za 39 klepnutí a tři vlny v prvním sadu s 80 body a všemi třemi životy. Čitelnost pokynů během hry a pohodlí při držení telefonu je ještě potřeba ověřit s hráči na fyzickém iPhonu.
+
+## První tah ve zbývajících 56 hrách · 4b0245cfbd365caf
+
+Po hrách Uhni překážce a Obrana sadů prošlo dalších 56 her dvěma krátkými průchody v mobilním WebKitu při rozměru 390 × 844. Automat v každé hře vyzkoušel první akci přes uživatelské rozhraní. V jednotlivých hrách se liší rozsah změn i délka zkoušky. Podrobnosti jsou v [přehledu ovládání](docs/iphone.md).
+
+- U hlavolamů se dá opravit nepřesné klepnutí. Barevná laboratoř zachová vybranou baňku, Šachová zahrada figurku. V Tiché flotile hra vysvětlí, proč na dané místo nelze loď postavit.
+- V sólovém fotbalu, sumu, obou ostrovních arénách a štafetě jde řídit přímo na hrací ploše. První tah spustí čas i soupeře. V štafetě lze současně řídit a skočit druhým palcem.
+- V Kuličce nad městem stačilo na první trati na Klasiku držet směr vzhůru. Výsledný čas byl 6,15 s. V Letu lampionu vedlo sedm klepnutí podle nápovědy přes první tři brány.
+- Ve vitrážích a u kostek se liší pokyny pro volnou tvorbu a práci podle předlohy. Záhada v muzeu vyžaduje podržení karty před předáním telefonu. Stavitel tratí při zkoušení mapy vysvětlí zablokovaný krok.
+- [Testy prvních tahů](tests/first-move.spec.ts) doplňují kontroly dokončených partií, práce s galerií a čitelnosti pokynů. Soukromý náhled přes HTTPS ověřil 143 souborů a spuštění všech 58 her bez sítě včetně načtení obrázků. Při dřívějším běhu se dvě pozadí ve WebKitu jednou nenačetla. Na tomto sestavení uspělo i 72 samostatných načtení obou pozadí bez sítě.
+
+Zkoušky proběhly na Macu. Zbývá pozorovat první hru skutečných hráčů na fyzickém iPhonu, hlavně při řízení a skoku současně.

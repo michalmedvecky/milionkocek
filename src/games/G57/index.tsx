@@ -354,12 +354,33 @@ function Board({ run, t, change, paused }: Options) {
         {!testing
           ? data.proof.length
             ? t("Trasa je průchozí. Můžeš ji uložit.", "Route complete. You can save it.")
-            : `${names[tool]} · ${t("Uprav mapu a pak ji projdi.", "Edit the map and test the route.")}`
+            : t(
+                [
+                  "Přejeď po tom, co chceš smazat.",
+                  "Klepni tam, kde máš začít.",
+                  "Klepni tam, kde má být cíl.",
+                  "Táhni prstem a postav zeď. Pak zkus trať projít.",
+                  "Před cílem musíš sebrat každý klíč.",
+                  "Brána se otevře, až máš všechny klíče.",
+                  "Hlídka chodí na políčko vpravo a zpět.",
+                ][tool],
+                [
+                  "Drag to erase.",
+                  "Tap to place the start.",
+                  "Tap to place the goal.",
+                  "Drag to build a wall, then test the track.",
+                  "Collect every key before finishing.",
+                  "All keys open the gate.",
+                  "Patrols step right and back.",
+                ][tool],
+              )
           : notice ||
-            t(
-              "Vykřičník značí příští krok hlídky. Tečkou počkáš.",
-              "An exclamation mark shows the next patrol step. Tap the dot to wait.",
-            )}
+            (!map.includes(6)
+              ? t("Klepej na sousední políčka až k vlajce.", "Tap adjacent squares to reach the flag.")
+              : t(
+                  "Vykřičník značí příští krok hlídky. Tečkou počkáš.",
+                  "An exclamation mark shows the next patrol step. Tap the dot to wait.",
+                ))}
       </small>
     </>
   );

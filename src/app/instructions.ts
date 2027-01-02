@@ -37,11 +37,11 @@ export function instructions(
         hint =
           level === 1
             ? t(
-                "Přejeď prstem tam, kam chceš zatočit. Tady máš celou louku pro sebe.",
+                "Klepni na šipku nebo přejeď prstem tam, kam chceš jet. Na první louce jsi sám.",
                 "Swipe to turn. You have the meadow to yourself.",
               )
             : t(
-                "Přejetím prstu zatáčíš. Kromě svého ocasu si dej pozor i na tři další hady.",
+                "Zatoč šipkou nebo přejetím prstu. Dej si pozor na vlastní ocas i na tři další hady.",
                 "Swipe to turn. Watch out for three other snakes.",
               );
       else
@@ -55,6 +55,20 @@ export function instructions(
         goal = t(
           "Ukliď celý přístav. Každá spolknutá zásilka tvou planetu zvětší.",
           "Clear the harbour. Each parcel you swallow makes your planet bigger.",
+        );
+      break;
+    case "G23":
+      if (solo)
+        hint = t(
+          "Táhni po hřišti a rozběhni se proti míči. Kopeš doprava. Čím větší rozběh, tím silnější kop.",
+          "Drag on the pitch. Run into the ball to kick right. A run-up gives a stronger kick.",
+        );
+      break;
+    case "G24":
+      if (solo)
+        hint = t(
+          "Táhni po ledě směrem k soupeři a pusť. Vyrazíš vpřed. Další výpad můžeš udělat za dvě sekundy.",
+          "Drag across the ice and release to dash. Wait two seconds between dashes.",
         );
       break;
     case "G25":
@@ -96,12 +110,26 @@ export function instructions(
       if (!mode)
         goal = t("Kolik balónků zvládneš prasknout za minutu?", "How many balloons can you pop in a minute?");
       break;
+    case "G42":
+      if (mode === 2) {
+        hint = t(
+          "Vyber barvu z palety a klepni na libovolné sklíčko. Malá sklíčka si můžeš přiblížit tlačítkem 2×.",
+          "Pick any color and tap a pane. Use 2× to zoom in.",
+        );
+        variant = "";
+      }
+      break;
     case "G44":
-      if (mode !== 1)
+      if (mode !== 1) {
+        hint = t(
+          "Vyber barvu a klepni na políčko. Posuvníkem přejdi o vrstvu výš. Kladívkem můžeš kostku odstranit.",
+          "Pick a color and tap a tile. Slide up a layer or remove blocks with the hammer.",
+        );
         goal = t(
           "Postav si z kostek vlastní svět a ulož ho do galerie.",
           "Build your own world and save it to the gallery.",
         );
+      }
       break;
     case "G50":
       if (level === 2)
@@ -144,7 +172,21 @@ export function instructions(
       }
       break;
     case "G51":
+      if (solo)
+        hint = t(
+          "Táhni po mapě ke kapce. Přerušovaná čára tě dovede domů. Střílíš automaticky, klepnutím na mapu se bráníš.",
+          "Drag on the map to a drop and follow the dashed line home. Tap to defend.",
+        );
       if (solo && !mode) variant = t("Soupeři jsou pomalejší.", "Slower opponents.");
+      break;
+    case "G55":
+      if (solo) {
+        hint = t(
+          "Jsi běžec číslo 1. Táhni po trati do stran. Až se kolem tebe objeví žlutý kroužek, klepni na Skok.",
+          "You are runner 1. Drag sideways on the track. Tap Jump when the yellow ring appears.",
+        );
+        if (!mode) variant = t("Soupeři běží pomaleji.", "Slower rivals.");
+      }
       break;
     case "G54":
       if (mode === 1)

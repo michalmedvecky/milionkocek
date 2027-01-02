@@ -98,7 +98,7 @@ function Board(o: Options) {
             ? o.t("← Zpátky doleva", "← Steer left")
             : o.t("Zpátky doprava →", "Steer right →")
           : !d.frame
-            ? o.t("Táhni vzhůru po cestě.", "Drag up along the track.")
+            ? o.t("Táhni nahoru a nech prst na ploše.", "Drag up along the track.")
             : o.t("Před zatáčkou zvedni prst a zpomalíš.", "Lift to slow down before a bend.")}
       </small>
     </>

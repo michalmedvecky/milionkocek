@@ -199,7 +199,7 @@ function Board(o: Options) {
       </svg>
       <small>
         {!d.frame ? (
-          o.t("Tahem odstartuj. Zakryj žlutou zásilku.", "Drag to start. Cover a yellow parcel.")
+          o.t("Táhni ke žluté zásilce a drž prst na ploše.", "Drag to start. Cover a yellow parcel.")
         ) : s.mode === 0 || !s.score ? (
           o.t("Táhni ke žluté zásilce a celou ji zakryj.", "Drag to steer or use WASD.")
         ) : (

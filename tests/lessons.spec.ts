@@ -85,7 +85,7 @@ test("the rules and gestures follow the selected game settings", async ({ page }
   const dialog = page.locator("dialog");
   const goal = dialog.locator(".lesson-intro");
   const hint = dialog.locator(".lesson p");
-  for (const id of [4, 20, 25, 26, 30, 50]) {
+  for (const id of [4, 20, 25, 26, 30, 42, 44, 50]) {
     await page
       .locator(".game")
       .nth(id - 1)
@@ -105,6 +105,12 @@ test("the rules and gestures follow the selected game settings", async ({ page }
       await expect(hint).toContainText(id === 25 ? "prostředním" : "klepni na kolo");
       await dialog.getByLabel("Hráči").selectOption({ label: "2" });
       await expect(hint).toContainText(id === 25 ? "obě šipky" : "Páčkou");
+    }
+    if (id === 42 || id === 44) {
+      await expect(hint).toContainText(id === 42 ? "podle čísel" : "Najít");
+      await dialog.getByText("Volně", { exact: true }).tap();
+      await expect(hint).toContainText(id === 42 ? "libovolné sklíčko" : "Kladívkem");
+      await expect(hint).not.toContainText(id === 42 ? "podle čísel" : "Najít");
     }
     if (id === 50) {
       await dialog.getByLabel("Sada").selectOption({ label: "Robot" });
