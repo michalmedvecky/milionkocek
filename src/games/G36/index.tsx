@@ -111,6 +111,21 @@ function Board(o: Options) {
             </g>
           );
         })}
+        {s.mode !== 2 && (
+          <path
+            d={
+              Math.abs(offset) < [0.85, 0.64, 0.48][s.mode]
+                ? "M141 166L148 173L160 160"
+                : offset > 0
+                  ? "M165 166H135L142 159M135 166L142 173"
+                  : "M135 166H165L158 159M165 166L158 173"
+            }
+            fill="none"
+            stroke="#16382e"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+        )}
         <path d="M150 154V184" stroke="#192a29" strokeDasharray="3 4" strokeWidth="2" />
         <circle
           cx={150}
@@ -128,7 +143,7 @@ function Board(o: Options) {
         {d.chain >= 3
           ? o.t("Prorazíš další patro!", "Break through the next floor!")
           : Math.abs(offset) < [0.85, 0.64, 0.48][s.mode]
-            ? o.t("Drž směr", "Hold steady")
+            ? o.t("Mezera je pod tebou. Pusť prst.", "Gap aligned. Let go.")
             : s.mode === 2
               ? o.t("Přesuň mezeru pod kuličku.", "Bring a gap below the marble.")
               : offset > 0

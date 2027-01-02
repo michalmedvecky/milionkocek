@@ -70,7 +70,7 @@ function Board(o: Options) {
     }),
     request = (x: number, y: number) =>
       act((d) => {
-        if (d.jump && d.jump <= 5) pending.current = [x, y];
+        if (d.jump && d.jump <= 7) pending.current = [x, y];
         else hop(d, x, y);
       }),
     swipe = useSwipe(
@@ -143,7 +143,11 @@ function Board(o: Options) {
         </g>
       </svg>
       <small>
-        {o.t("Klepnutím skočíš vpřed. Na vodě míř na list.", "Tap to hop, swipe to turn. Land on leaves.")}
+        {s.mode !== 2 && d.y < 3
+          ? safe
+            ? o.t("Šipka! Klepni a skoč dopředu.", "Arrow! Tap to hop forward.")
+            : o.t("Křížek? Počkej na šipku.", "Cross? Wait for the arrow.")
+          : o.t("Klepni pro skok vpřed. Do stran přejeď prstem.", "Tap to hop, swipe to turn.")}
       </small>
     </>
   );

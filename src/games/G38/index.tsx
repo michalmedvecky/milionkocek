@@ -54,7 +54,11 @@ export function step(s: Run, d: Paint) {
 }
 const colors = ["#192a29", "#d94329", "#247565", "#efb73b", "#427e9d"];
 function Board(o: Options) {
-  const { d, s, act } = useLive<Paint>(o, step);
+  const played = useRef(false);
+  const { d, s, act } = useLive<Paint>(o, (s, d) => {
+    if (!played.current && d.frame === 36 && s.mode !== 2 && !s.score && !d.paint.length) return;
+    step(s, d);
+  });
   const bonus = useRef({ n: 0, until: 0 });
   const points = useRef(new Map<number, { last: Pt; hits: number; trail: Pt[] }>());
   function point(e: React.PointerEvent<SVGSVGElement>): Pt {
@@ -84,8 +88,10 @@ function Board(o: Options) {
         viewBox="0 0 300 420"
         className="stage"
         onPointerDown={(e) => {
+          played.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
           points.current.set(e.pointerId, { last: point(e), hits: 0, trail: [point(e)] });
+          cut(e);
         }}
         onPointerMove={cut}
         onPointerUp={(e) => {
@@ -125,7 +131,9 @@ function Board(o: Options) {
         ))}
       </svg>
       <small>
-        {o.t("Tři balónky jedním tahem přidají bonus.", "Swipe through three balloons for a bonus.")}
+        {!s.score
+          ? o.t("Přejeď přes balónky. Vyhni se křížkům.", "Swipe through balloons. Avoid crosses.")
+          : o.t("Tři balónky jedním tahem přidají bonus.", "Swipe through three balloons for a bonus.")}
       </small>
     </>
   );

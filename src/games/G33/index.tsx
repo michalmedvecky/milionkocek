@@ -57,6 +57,9 @@ function Board({ run, t, change }: Options) {
   const column = d.columns[focus],
     top = column?.at(-1),
     under = column?.at(-2);
+  const match = d.tray.find(
+    (v) => d.tray.filter((n) => n === v).length === 2 && d.columns.some((c) => c.at(-1) === v),
+  );
   const left = (run.mode === 2 ? 6 : 7) - d.tray.length;
   return (
     <>
@@ -64,7 +67,11 @@ function Board({ run, t, change }: Options) {
         {top === undefined
           ? left === 1
             ? t("Poslední místo! Dokonči trojici.", "Last slot! Finish a triple.")
-            : t("Najdi tři stejné hračky", "Find three matching toys")
+            : match !== undefined && run.mode !== 2
+              ? `${t("Chybí třetí kus", "One more")} · ${names[match]}`
+              : d.tray.length
+                ? `${t("Volná místa", "Free slots")} · ${left}/${left + d.tray.length}`
+                : t("Klepni na tři stejné hračky", "Tap three matching toys")
           : `${names[top]} · ${d.tray.filter((v) => v === top).length + 1}/3${under === undefined ? "" : ` ↓ ${names[under]}`}`}
       </p>
       <div className="attic">
@@ -76,7 +83,10 @@ function Board({ run, t, change }: Options) {
             onPointerDown={() => set(i)}
             onPointerLeave={() => set(-1)}
             onPointerCancel={() => set(-1)}
-            data-ready={run.mode === 0 && d.tray.filter((v) => v === c.at(-1)).length === 2}
+            data-ready={
+              (run.mode === 0 && d.tray.filter((v) => v === c.at(-1)).length === 2) ||
+              (run.mode === 1 && run.steps === 1 && c.at(-1) === d.tray[0])
+            }
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
               set(-1);

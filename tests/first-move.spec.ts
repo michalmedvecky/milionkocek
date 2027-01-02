@@ -116,3 +116,25 @@ test("G55: multitouch jump while steering on the track", async ({ page, context 
   await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
   await expect(field.locator(".pads button").first()).not.toHaveAttribute("data-drag", "true");
 });
+test("G38: first balloons wait for an actual hit", async ({ page }) => {
+  const field = await open(page, 38);
+  const first = field.locator(".stage > g").first();
+  await expect(first).toBeVisible();
+  await page.waitForTimeout(1450);
+  await expect(field.locator("p")).toContainText("60 s");
+  const pt = await first.evaluate((node) => {
+    const matrix = (node as SVGGraphicsElement).getScreenCTM();
+    if (!matrix) throw Error("Missing balloon transform");
+    const p = new DOMPoint(0, 0).matrixTransform(matrix);
+    return [p.x, p.y];
+  });
+  await page.touchscreen.tap(pt[0], pt[1]);
+  await expect(field.locator("p")).toHaveText(/^[1-9]/);
+  await expect(field.locator("p")).toContainText("59 s");
+});
+test("G40: first tap starts automatic bouncing", async ({ page }) => {
+  const field = await open(page, 40);
+  await expect(field.locator("small")).toContainText("první skok");
+  await field.locator(".stage").tap();
+  await expect(field.locator("p")).toHaveText(/^[1-9]/);
+});

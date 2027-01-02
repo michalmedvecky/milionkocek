@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Stamp } from "../../shared/ink";
 import { z } from "zod";
 import { random, type Game, type Options, type Run } from "../../core/rules";
@@ -53,7 +54,10 @@ export function step(s: Run, d: Forest, x: number) {
 }
 function Board(o: Options) {
   const { m, handlers } = useMotion(o.paused, true);
-  const { s, d } = useLive<Forest>(o, (s, d) => step(s, d, m.current.x));
+  const started = useRef(false);
+  const { s, d } = useLive<Forest>(o, (s, d) => {
+    if (d.frame || m.current.x || started.current) step(s, d, m.current.x);
+  });
   const offset = Math.max(360, d.top + 140);
   return (
     <>
@@ -66,6 +70,10 @@ function Board(o: Options) {
         className="stage"
         viewBox="0 0 300 420"
         {...handlers}
+        onPointerDown={(e) => {
+          started.current = true;
+          handlers.onPointerDown(e);
+        }}
       >
         <path
           d="M135 404H165M41 397L32 404L41 411M259 397L268 404L259 411"
@@ -99,7 +107,11 @@ function Board(o: Options) {
           <Stamp name="mourek" size={35} />
         </g>
       </svg>
-      <small>{o.t("Drž vlevo či vpravo. Uprostřed zastavíš.", "Hold left or right. Center to stop.")}</small>
+      <small>
+        {!d.frame
+          ? o.t("Klepni doprostřed pro první skok.", "Tap the center to jump.")
+          : o.t("Drž vlevo či vpravo. Uprostřed zastavíš.", "Hold left or right. Center to stop.")}
+      </small>
     </>
   );
 }
@@ -113,7 +125,7 @@ export const jumper: Game = {
     "Bounce as high as possible. Cracked branches last one jump.",
   ],
   hint: [
-    "Skáčeš automaticky. Podrž prst vlevo nebo vpravo a nasměruj skok na další větev.",
+    "Klepni doprostřed a kočka začne skákat. Podrž prst vlevo nebo vpravo a naveď ji na další větev.",
     "Hold left or right or use the arrow keys.",
   ],
   easy: ["Větve jsou blíž u sebe.", "Shorter jumps."],

@@ -42,7 +42,9 @@ export function step(s: Run, d: Skyline, x: number, y: number) {
 }
 function Board(o: Options) {
   const { m, handlers } = useMotion(o.paused);
-  const { d } = useLive<Skyline>(o, (s, d) => step(s, d, m.current.x, m.current.y));
+  const { d } = useLive<Skyline>(o, (s, d) => {
+    if (d.frame || m.current.x || m.current.y) step(s, d, m.current.x, m.current.y);
+  });
   const x = (y: number) => center(o.run.level, y, d.frame),
     h = [52, 43, 35][o.run.mode];
   const track = Array.from({ length: 100 }, (_, i) => Math.floor(d.y / 5) * 5 - 120 + i * 5)
@@ -91,8 +93,13 @@ function Board(o: Options) {
         <Marble x={d.x} y={340} />
       </svg>
       <small>
-        {d.penalty ? `+${d.penalty / 60} s · ` : null}
-        {o.t("Táhni nahoru. Pusť a zabrzdíš.", "Drag up. Release to brake.")}
+        {Math.abs(d.x - x(d.y)) > h * 0.64 && o.run.mode !== 2
+          ? d.x > x(d.y)
+            ? o.t("← Zpátky doleva", "← Steer left")
+            : o.t("Zpátky doprava →", "Steer right →")
+          : !d.frame
+            ? o.t("Táhni vzhůru po cestě.", "Drag up along the track.")
+            : o.t("Před zatáčkou zvedni prst a zpomalíš.", "Lift to slow down before a bend.")}
       </small>
     </>
   );

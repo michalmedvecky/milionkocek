@@ -60,6 +60,9 @@ function Board(o: Options) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
+  const next = d.gates.find((g) => !g.passed);
+  const lift =
+    d.frame > 0 && s.mode !== 2 && s.score < 3 && next && d.vy > 0 && d.y + 10 * d.vy + 7 >= next.y + 12;
   return (
     <>
       <p>
@@ -102,7 +105,7 @@ function Board(o: Options) {
             ))}
           <g transform={`translate(68 ${d.y})`}>
             <Stamp name="lantern" size={36} />
-            {!d.frame && (
+            {(!d.frame || lift) && (
               <path d="M25 5L25 -23L17 -13M25 -23L33 -13" stroke="#fff1cd" strokeWidth="3" fill="none" />
             )}
           </g>
@@ -110,7 +113,9 @@ function Board(o: Options) {
       </button>
       <small>
         {d.frame
-          ? o.t("Klepnutí zvedá lampion.", "Tap to lift the lantern.")
+          ? lift
+            ? o.t("Teď klepni!", "Tap now!")
+            : o.t("Nech lampion klesat mezi klepnutími.", "Let it drift down between taps.")
           : o.t("Klepni a lampion vzlétne.", "Tap to launch")}
       </small>
     </>
