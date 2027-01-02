@@ -1,5 +1,5 @@
 import { Ink } from "../../shared/ink";
-import { useRef, useState } from "react";
+import { useRef, useState, useCallback } from "react";
 import { RotateCw, Layers, Trash2 } from "lucide-react";
 import { z } from "zod";
 import type { Game, Options } from "../../core/rules";
@@ -27,6 +27,17 @@ const schema = z.strictObject({ items: z.array(item).max(100), player: z.int().m
 type Scene = z.infer<typeof schema>;
 const make = (kind: number, x: number, y: number) => ({ kind, x, y, angle: 0, active: false });
 function Board({ run, t, change }: Options) {
+  const showRain = useCallback(
+    (el: HTMLDivElement | null) => {
+      if (!el || run.steps || run.mode !== 1) return;
+      const rain = el.children[15];
+      el.scrollLeft +=
+        rain.getBoundingClientRect().left -
+        el.getBoundingClientRect().left -
+        (el.clientWidth - rain.clientWidth) / 2;
+    },
+    [run.mode, run.steps],
+  );
   const start = useRef([0, 0]);
   const labels = t(
     "Kočka,Pes,Králík,Pták,Ryba,Želva,Postel,Lampa,Křeslo,Stůl,Slunečnice,Květina,Štětec,Kniha,Slunce,Déšť,Strom,Jablko,Hodiny,Nota,Zvonek,Ovladač,Pití,Třešně,Zmrzlina,Dort,Dárek,Srdce,Hvězda,Foťák,Klíč,Dveře,Tričko,Klobouk,Batoh,Brýle",
@@ -35,6 +46,8 @@ function Board({ run, t, change }: Options) {
   const d = run.data as Scene,
     [selected, pick] = useState(-1),
     [ghost, preview] = useState<number[]>();
+  const chosen = d.items[selected];
+  const pair = combos.find(([a, b]) => chosen?.kind === a && d.items.some((v) => v.kind === b));
   const partner =
     ghost &&
     d.items.findIndex(
@@ -67,7 +80,15 @@ function Board({ run, t, change }: Options) {
       <p>
         {partner !== undefined && partner >= 0
           ? `${labels[d.items[selected].kind]} + ${labels[d.items[partner].kind]}`
-          : `${t("Postavy a pokoj", "Characters and rooms")} · ${d.items.length}/100`}
+          : chosen
+            ? pair
+              ? `${labels[chosen.kind]} → ${labels[pair[1]]}`
+              : `${labels[chosen.kind]} · ${t("Přetáhni mě", "Drag me")}`
+            : d.items.length === 100
+              ? t("Pokoj je plný", "Room full")
+              : !run.steps && run.mode === 1
+                ? t("Přidej déšť a přetáhni ho na slunečnici.", "Add rain and drag it onto the sunflower.")
+                : t("Přidej předmět z nabídky", "Add an item below")}
       </p>
       <div className="house">
         {d.items.map((v, i) => {
@@ -146,15 +167,29 @@ function Board({ run, t, change }: Options) {
           );
         })}
       </div>
-      <div className="palette">
+      <div className="palette" ref={showRain}>
         {icons.map((Icon, i) => (
           <button
             key={i}
             disabled={d.items.length >= 100}
             aria-label={t("Přidat ", "Add ") + labels[i]}
+            style={!run.steps && run.mode === 1 && i === 15 ? { background: "#ffdf75" } : undefined}
             onClick={() => {
               pick(d.items.length);
-              edit((a) => a.items.push(make(i, 50, 45)));
+              edit((a) => {
+                const spots = [
+                  [50, 45],
+                  [28, 55],
+                  [72, 55],
+                  [50, 70],
+                  [25, 24],
+                  [75, 24],
+                ];
+                const [x, y] =
+                  spots.find(([x, y]) => a.items.every((v) => Math.hypot(v.x - x, v.y - y) > 15)) ??
+                  spots[a.items.length % spots.length];
+                a.items.push(make(i, x, y));
+              });
             }}
           >
             <Ink name={Icon} size={37} />
@@ -229,7 +264,7 @@ export const house: Game = {
     "Decorate three rooms and tell your own story.",
   ],
   hint: [
-    "Klepni na předmět v nabídce a přetáhni ho k jinému. Zkus, co udělá mrak s květinou.",
+    "Klepni na předmět v nabídce a přetáhni ho k jinému. Zkus, co udělá déšť s květinou.",
     "Tap to add and drag things together. Try a cloud on a flower.",
   ],
   easy: ["Začneš na pikniku s kamarády.", "A picnic with friends."],

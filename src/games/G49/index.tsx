@@ -65,6 +65,7 @@ function Board({ run, t, paused, change }: Options) {
     [drag, look] = useState<[Square, Square | undefined]>(),
     [from, select] = useState<Square>(),
     [promo, set] = useState("q");
+  const [illegal, warn] = useState(false);
   const bot = run.players === 1 && g.turn() === "b",
     origin = drag?.[0] ?? from,
     options = origin ? g.moves({ square: origin, verbose: true }) : [];
@@ -89,7 +90,15 @@ function Board({ run, t, paused, change }: Options) {
           ? t(" · Přemýšlím…", " · Thinking…")
           : run.mode === 0 && origin && options.some((m) => m.san.endsWith("#"))
             ? t(" · Mat v tahu!", " · Mate in one!")
-            : ""}
+            : illegal
+              ? t(" · Sem nemůžeš", " · Illegal move")
+              : origin
+                ? options.length
+                  ? t(" · Vyber cíl", " · Pick a target")
+                  : t(" · Bez tahu", " · No legal moves")
+                : !last
+                  ? t(" · Vyber figurku", " · Pick a piece")
+                  : ""}
       </p>
       <Grid
         n={8}
@@ -106,20 +115,26 @@ function Board({ run, t, paused, change }: Options) {
           const m = g
             .moves({ square: pos(a), verbose: true })
             .find((m) => m.to === pos(b) && (!m.promotion || m.promotion === promo));
+          warn(false);
           if (m) {
             select(undefined);
             change(move(run, m.san));
-          } else select(pos(a));
+          } else {
+            warn(true);
+            select(pos(a));
+          }
         }}
         label={(i) => `${pos(i)} ${g.get(pos(i))?.type ?? ""}`}
         press={(i) => {
           if (bot) return;
           const k = pos(i),
             m = options.find((m) => m.to === k && (!m.promotion || m.promotion === promo));
+          warn(false);
           if (m) {
             select(undefined);
             change(move(run, m.san));
-          } else select(k !== from && g.get(k)?.color === g.turn() ? k : undefined);
+          } else if (g.get(k)?.color === g.turn()) select(k === from ? undefined : k);
+          else warn(true);
         }}
         render={(i) => {
           const k = pos(i),

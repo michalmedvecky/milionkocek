@@ -38,6 +38,18 @@ function Board({ run, t, change, paused }: Options) {
   const names = t("Bubliny,Setrvačník,Přepínače,Kameny,Voda", "Bubbles,Spinner,Switches,Stones,Water").split(
     ",",
   );
+  function ripple(e: React.PointerEvent<HTMLDivElement>) {
+    const b = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - b.left) * 100) / b.width,
+      y = ((e.clientY - b.top) * 100) / b.height;
+    if (x < 0 || y < 0 || x > 100 || y > 100) return;
+    const last = current.current.waves.at(-1);
+    if (e.type === "pointermove" && last && Math.hypot(x - last[0], y - last[1]) < 7) return;
+    edit((v) => {
+      v.waves.push([x, y]);
+      if (v.waves.length > 16) v.waves.shift();
+    });
+  }
   const mode = d.toy === 0 ? "bubbles" : "switches";
   return (
     <>
@@ -60,6 +72,7 @@ function Board({ run, t, change, paused }: Options) {
         className="toys"
         data-kind={d.toy}
         onPointerMove={(e) => {
+          if (d.toy === 4 && e.currentTarget.hasPointerCapture(e.pointerId)) return ripple(e);
           if (d.toy !== 0 || !e.isPrimary || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
           const b = document.elementFromPoint(e.clientX, e.clientY);
           if (!(b instanceof HTMLButtonElement) || !b.dataset.pop || !e.currentTarget.contains(b)) return;
@@ -80,12 +93,10 @@ function Board({ run, t, change, paused }: Options) {
             e.currentTarget.setPointerCapture(e.pointerId);
             return;
           }
-          if (d.toy !== 4) return;
-          const b = e.currentTarget.getBoundingClientRect();
-          edit((v) => {
-            v.waves.push([((e.clientX - b.left) * 100) / b.width, ((e.clientY - b.top) * 100) / b.height]);
-            if (v.waves.length > 16) v.waves.shift();
-          });
+          if (d.toy === 4) {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            ripple(e);
+          }
         }}
       >
         {(d.toy === 2 || d.toy === 0) &&
@@ -188,7 +199,9 @@ function Board({ run, t, change, paused }: Options) {
       >
         {d.bubbles.length === n * n && d.toy === 0
           ? t("Otočit", "Turn over")
-          : t("Obnovit hračku", "Reset toy")}
+          : d.toy === 0
+            ? `${t("Obnovit", "Reset")} · ${d.bubbles.length}/${n * n}`
+            : t("Obnovit hračku", "Reset toy")}
       </button>
       <button onClick={() => change({ ...run, end: "done" })}>{t("Dokončit", "Finish")}</button>
     </>

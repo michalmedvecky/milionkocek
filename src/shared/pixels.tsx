@@ -127,6 +127,7 @@ export function PixelBoard({ run, t, change }: Options) {
     [mirror, flip] = useState(false),
     [zoom, scale] = useState(1),
     [cursor, select] = useState(-1);
+  const [miss, report] = useState(false);
   const [pan, scrollMode] = useState(false);
   const [scratch, preview] = useState<number[]>();
   const canvas = useRef<HTMLCanvasElement>(null),
@@ -308,6 +309,7 @@ export function PixelBoard({ run, t, change }: Options) {
               return;
             }
             e.currentTarget.setPointerCapture(e.pointerId);
+            report(false);
             drawing.current = { id: e.pointerId, image: [...d.image], last: -1 };
             draw(e);
           }}
@@ -321,6 +323,7 @@ export function PixelBoard({ run, t, change }: Options) {
               }
               drawing.current = undefined;
               preview(undefined);
+              if (numbered && a.last >= 0 && a.image.every((v, i) => v === d.image[i])) report(true);
               commit(a.image);
             }
           }}
@@ -375,6 +378,7 @@ export function PixelBoard({ run, t, change }: Options) {
       <Palette
         color={color}
         pick={(v) => {
+          report(false);
           pick(v);
           if (tool === 1 || tool === 3) set(0);
         }}
@@ -384,6 +388,7 @@ export function PixelBoard({ run, t, change }: Options) {
       {numbered ? (
         <button
           onClick={() => {
+            report(false);
             const same = d.image.findIndex((v, i) => v < 0 && template(i, n, run.level) === color);
             const i = same >= 0 ? same : d.image.indexOf(-1);
             if (i >= 0) {
@@ -401,13 +406,21 @@ export function PixelBoard({ run, t, change }: Options) {
             }
           }}
         >
+          {miss ? `${t("Hledej číslo ", "Find number ") + (color + 1)} · ` : ""}
           {t("Najít políčko", "Find a cell")} · {d.image.filter((i) => i < 0).length}
         </button>
       ) : (
-        <button className="primary" onClick={() => change({ ...run, end: "saved" })}>
-          <Save />
-          {t("Uložit dílo", "Save art")}
-        </button>
+        <div className="choices">
+          {tool !== 0 && (
+            <small role="status">
+              {t(["", "Guma", "Výplň", "Kapátko"][tool], ["", "Eraser", "Fill", "Picker"][tool])}
+            </small>
+          )}
+          <button className="primary" onClick={() => change({ ...run, end: "saved" })}>
+            <Save />
+            {t("Uložit dílo", "Save art")}
+          </button>
+        </div>
       )}
     </>
   );

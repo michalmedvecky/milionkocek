@@ -19,6 +19,7 @@ function Board({ run, t, change }: Options) {
     [w, size] = useState(6);
   const current = useRef<Line | undefined>(undefined),
     [stroke, set] = useState<Line>();
+  const names = t("Tužka,Mušle,Oblázek,Guma", "Pencil,Shell,Pebble,Eraser").split(",");
   const sand = ["#fae3aa", "#f1c382", "#b8a297"][run.mode];
   function draw(e: React.PointerEvent<SVGSVGElement>) {
     if (!e.isPrimary || !current.current) return;
@@ -39,7 +40,7 @@ function Board({ run, t, change }: Options) {
         {[Pencil, Shell, Circle, Eraser].map((Icon, i) => (
           <button
             key={i}
-            aria-label={t("Nástroj ", "Tool ") + (i + 1)}
+            aria-label={`${t("Nástroj ", "Tool ")}${i + 1} · ${names[i]}`}
             aria-pressed={tool === i}
             onClick={() => pick(i)}
           >
@@ -117,7 +118,7 @@ function Board({ run, t, change }: Options) {
         })}
       </svg>
       <label>
-        {t("Šířka", "Width")}
+        {names[tool]} · {w}
         <input type="range" min={2} max={22} value={w} onChange={(e) => size(+e.target.value)} />
       </label>
       <div className="choices">

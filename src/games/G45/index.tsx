@@ -33,8 +33,8 @@ function Board({ run, t, change }: Options) {
     <>
       <p>
         {t(
-          ["Obleč mě", "Mám hlad", "Umyj mě kroužením", "Chyť hvězdy", "Hotovo!"][task],
-          ["Dress me", "Feed me", "Rub in circles", "Catch the stars", "All done!"][task],
+          ["Klepni na tričko", "Dej mi jablko", "Klepni na vanu", "Chyť hvězdy", "Hotovo!"][task],
+          ["Dress me", "Feed me", "Tap the bath", "Catch the stars", "All done!"][task],
         )}{" "}
         · {d.acts.length}/4 · {d.stars}/5 ★
       </p>
@@ -124,7 +124,7 @@ function Board({ run, t, change }: Options) {
             key={i}
             aria-label={t(["Obléct", "Nakrmit", "Vykoupat"][i], ["Dress", "Feed", "Bathe"][i])}
             aria-pressed={d.acts.includes(i)}
-            style={{ touchAction: "none" }}
+            style={{ touchAction: "none", outline: task === i ? "3px solid #bc6629" : undefined }}
             onPointerDown={(e) => {
               if (!e.isPrimary) return;
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -188,7 +188,7 @@ export const cloud: Game = {
     "Dress, feed and wash your cloud. Catch five stars.",
   ],
   hint: [
-    "Klepni na jablko a obláček nakrmíš. Vykoupej ho ve vaně, vyber mu klobouk a klepej na hvězdy.",
+    "Klepni na tričko, jablko a vanu. Tyhle tři věci můžeš na obláček i přetáhnout. Pak klepej na hvězdy.",
     "Tap accessories, apple, bath and star.",
   ],
   easy: ["Obláček si hraje za světla.", "Light background."],

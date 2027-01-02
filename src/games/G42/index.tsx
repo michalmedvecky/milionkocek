@@ -21,6 +21,7 @@ export function panel(level: number) {
 }
 type WindowArt = { paint: number[]; free: boolean };
 function Board({ run, t, change }: Options) {
+  const [again, repeat] = useState(false);
   const [lens, focus] = useState<{ i: number; x: number; y: number }>();
   const { sheet, resize } = usePaperZoom();
   const d = run.data as WindowArt,
@@ -29,9 +30,11 @@ function Board({ run, t, change }: Options) {
     [zoom, scale] = useState(1);
   function fill(i: number) {
     if (!d.free && parts[i].target !== color) {
+      repeat(true);
       pick(parts[i].target);
       return;
     }
+    repeat(false);
     if (d.paint[i] === color) return;
     const paint = [...d.paint];
     paint[i] = color;
@@ -79,7 +82,7 @@ function Board({ run, t, change }: Options) {
                 stroke="#192a29"
                 strokeWidth={color === target && d.paint[i] === -1 ? 4 : 2.5}
                 strokeLinejoin="round"
-                fill={palette[d.paint[i]] ?? (color === target ? "#ffcf61" : "#fff1cd")}
+                fill={palette[d.paint[i]] ?? (!d.free && color === target ? "#ffcf61" : "#fff1cd")}
               />
               {!d.free && d.paint[i] === -1 && (
                 <text
@@ -128,10 +131,27 @@ function Board({ run, t, change }: Options) {
           </svg>
         </span>
       )}
-      <Palette t={t} n={d.free ? 24 : 7} color={color} pick={pick} />
-      <button onClick={() => resize(() => scale(zoom === 1 ? 2 : 1))}>
-        {zoom === 1 ? "2×" : "1×"} · {d.paint.filter((v) => v >= 0).length}/{parts.length}
-      </button>
+      <Palette
+        t={t}
+        n={d.free ? 24 : 7}
+        color={color}
+        pick={(v) => {
+          repeat(false);
+          pick(v);
+        }}
+      />
+      <div className="choices">
+        <small role="status">
+          {!complete &&
+            !d.free &&
+            (again
+              ? t("Klepni znovu", "Tap again")
+              : t("Vybarvi číslo ", "Paint number ") + (color + 1))}{" "}
+        </small>
+        <button onClick={() => resize(() => scale(zoom === 1 ? 2 : 1))}>
+          {zoom === 1 ? "2×" : "1×"} · {d.paint.filter((v) => v >= 0).length}/{parts.length}
+        </button>
+      </div>
       {complete && !d.free && (
         <button onClick={() => change({ ...run, data: { ...d, free: true } })}>
           {t("Volná paleta", "Free palette")}
@@ -159,7 +179,7 @@ export const glass: Game = {
     "Color a stained-glass rosette and save it.",
   ],
   hint: [
-    "Vyber barvu a klepni na sklíčko, které chceš obarvit. Stejnou barvou můžeš vyplnit i další sklíčka.",
+    "Vybarvi sklíčka podle čísel. Klepnutím na jiné číslo vybereš jeho barvu. Klepni znovu a sklíčko vybarvíš.",
     "Pick a color and tap glass pieces.",
   ],
   easy: ["Při výběru barev ti pomůžou čísla.", "Start with numbers."],

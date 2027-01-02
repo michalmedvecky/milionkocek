@@ -138,3 +138,24 @@ test("G40: first tap starts automatic bouncing", async ({ page }) => {
   await field.locator(".stage").tap();
   await expect(field.locator("p")).toHaveText(/^[1-9]/);
 });
+test("G49: keep the piece after a stray tap", async ({ page }) => {
+  const field = await open(page, 49);
+  const squares = field.locator(".chess button");
+  await squares.nth(52).tap();
+  await squares.nth(28).tap();
+  await expect(field.locator("p").first()).toContainText("Sem nemůžeš");
+  await squares.nth(36).tap();
+  await expect(field).toContainText("e2–e4");
+});
+test("G50: first miss gives a comparison, then a correction", async ({ page }) => {
+  const field = await open(page, 50);
+  const [a, op, b] = (await field.locator(".quizPrompt").innerText()).split(" ");
+  const n = op === "×" ? Number(a) * Number(b) : Number(a) - Number(b);
+  const buttons = field.locator(".answers button");
+  const choices = (await buttons.allTextContents()).map(Number);
+  const wrong = choices.findIndex((v) => v !== n);
+  await buttons.nth(wrong).tap();
+  await expect(field).toContainText(choices[wrong] > n ? "Výsledek je menší" : "Výsledek je větší");
+  await buttons.nth(choices.indexOf(n)).tap();
+  await expect(field).toContainText("Opraveno");
+});

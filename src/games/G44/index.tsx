@@ -35,7 +35,7 @@ export function edit(run: Run, i: number, color: number, undo = false) {
 function Board({ run, t, change }: Options) {
   const { sheet, resize } = usePaperZoom();
   const d = run.data as World,
-    [color, pick] = useState(3),
+    [color, pick] = useState(run.mode === 1 ? run.level % 16 : 3),
     [layer, set] = useState(0),
     [rot, rotate] = useState(0),
     [plan, flatten] = useState(false),
@@ -72,7 +72,14 @@ function Board({ run, t, change }: Options) {
   return (
     <>
       <label>
-        {t("Vrstva", "Layer")} {layer + 1}/12
+        {t("Vrstva", "Layer")} {layer + 1}/12{" "}
+        {remove
+          ? t("· Bouráš", "· Remove")
+          : next
+            ? plan && layer === Math.floor(next[0] / 576) && color === next[1]
+              ? t("· Klepni na +", "· Tap +")
+              : t("· Zkus Najít", "· Try Find")
+            : ""}
         <input type="range" min="0" max="11" value={layer} onChange={(e) => set(+e.target.value)} />
       </label>
       <div ref={sheet} className="paper cubes">
@@ -181,7 +188,16 @@ function Board({ run, t, change }: Options) {
       />
       <div className="choices">
         {target.length > 0 && (
-          <button disabled={!next} onClick={locate} aria-label={t("Najít kostku", "Find block")}>
+          <button
+            style={
+              next && (!plan || layer !== Math.floor(next[0] / 576) || color !== next[1])
+                ? { background: "#ffdf75", color: "#192b2a" }
+                : undefined
+            }
+            disabled={!next}
+            onClick={locate}
+            aria-label={t("Najít kostku", "Find block")}
+          >
             {t("Najít", "Find")} · {target.filter(([k, v]) => blocks.get(k) === v).length}/{target.length}
           </button>
         )}
@@ -216,7 +232,7 @@ export const world: Game = {
     "Build your world or fill the outlined template blocks.",
   ],
   hint: [
-    "Vyber materiál a klepni na políčko. Chceš stavět do výšky? Přepni se o vrstvu výš.",
+    "Klepni na políčko a položíš kostku. Při stavbě podle předlohy ti tlačítko Najít vybere barvu i vrstvu. Pak klepni na křížek.",
     "Pick a material and layer, then tap a tile.",
   ],
   easy: ["Můžeš přestavět hotový svět.", "Start with a foundation."],

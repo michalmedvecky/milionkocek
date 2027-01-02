@@ -422,11 +422,24 @@ function Board({ run, t, change, paused }: Options) {
       )}
       {!walking && d.miss && !d.correct && (
         <p>
-          {run.level === 6
-            ? t("Dojdi ke hvězdě.", "Reach the star.")
-            : t("Zkus znovu. Hledej ", "Try again. Look for ")}
-          {run.level !== 6 &&
-            (run.mode === 2 && wrong.length < 2 ? t("jinou možnost.", "another choice.") : q.label(q.index))}
+          {run.level === 6 ? (
+            t("Dojdi ke hvězdě.", "Reach the star.")
+          ) : run.mode !== 0 && wrong.length < 2 ? (
+            run.level === 1 && wrong.length ? (
+              Number(q.label(wrong[0])) > Number(q.label(q.index)) ? (
+                t("Výsledek je menší. Zkus to znovu.", "Try a smaller number.")
+              ) : (
+                t("Výsledek je větší. Zkus to znovu.", "Try a larger number.")
+              )
+            ) : (
+              t("Zkus jinou možnost.", "Try a different answer.")
+            )
+          ) : (
+            <>
+              {t("Hledej ", "Look for ")}
+              {q.label(q.index)}
+            </>
+          )}
         </p>
       )}
       {!walking && d.correct && (
