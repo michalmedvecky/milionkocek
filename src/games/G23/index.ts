@@ -11,7 +11,7 @@ export const soccer: Game = {
     "Score three goals or lead after 90 seconds. Odd positions play blue.",
   ],
   hint: [
-    "Táhni páčkou a rozběhni se proti míči. Čím větší rozběh, tím silnější kop. Modří útočí doprava, červení doleva.",
+    "Táhni páčkou k míči. S rozběhem kopneš silněji. Modří útočí doprava, červení doleva. Když hraješ sám, táhni klidně po hřišti.",
     "Drag in your zone. Build speed to kick harder.",
   ],
   easy: ["Barvu svého týmu poznáš podle páčky.", "Follow your team color."],

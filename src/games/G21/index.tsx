@@ -112,9 +112,11 @@ function Board(o: Options) {
       <small>
         {o.run.mode === 2
           ? o.t("Klepni, když tlačítko zlatě blikne.", "Pull on the golden flash.")
-          : o.run.event?.quick
-            ? o.t("Jedno kolo na 15 sekund.", "One 15-second round.")
-            : o.t("První tým se dvěma body vítězí.", "First side to two wins.")}
+          : d.frame < 260 && !d.rest
+            ? o.t("Klepejte každý na svou stranu. Držení nestačí.", "Tap your own side repeatedly.")
+            : o.run.event?.quick
+              ? o.t("Jedno kolo na 15 sekund.", "One 15-second round.")
+              : o.t("První tým se dvěma body vítězí.", "First side to two wins.")}
       </small>
     </>
   );

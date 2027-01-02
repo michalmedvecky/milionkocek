@@ -156,11 +156,19 @@ function Board({ run, t, paused, change }: Options) {
     v.moved = true;
     change(next);
   }
+  const shot = trace(d, run.level, angle, power);
   return (
     <>
       <p>
-        {run.event && t("Hráč ", "Player ") + playerNumber(run, d.turn)} {symbols[d.turn]} ·{" "}
-        {d.results.join(" – ")} · {Math.floor(run.steps / d.pos.length) + 1}/{run.event?.quick ? 6 : 12}
+        {run.event && t("Hráč ", "Player ") + playerNumber(run, d.turn)}{" "}
+        {bot
+          ? t("Soupeř míří", "Bot aiming")
+          : run.mode !== 2 && shot.victim === d.turn
+            ? t("Pozor na vlastní tank!", "Self-hit!")
+            : run.players === 1
+              ? t("Miř na ▲", "Aim for ▲")
+              : symbols[d.turn]}{" "}
+        · {d.results.join(" – ")} · {Math.floor(run.steps / d.pos.length) + 1}/{run.event?.quick ? 6 : 12}
       </p>
       <svg
         role="img"
@@ -188,9 +196,7 @@ function Board({ run, t, paused, change }: Options) {
             stroke="#173670"
             strokeWidth="2"
             strokeDasharray="5 3"
-            points={trace(d, run.level, angle, power)
-              .path.slice(0, run.mode === 0 ? 180 : 32)
-              .join(" ")}
+            points={shot.path.slice(0, run.mode === 0 ? 180 : 32).join(" ")}
           />
         )}
         {d.pos.map(

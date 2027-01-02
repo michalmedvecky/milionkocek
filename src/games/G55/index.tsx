@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Stamp } from "../../shared/ink";
 import { z } from "zod";
 import type { Game, Options, Run } from "../../core/rules";
@@ -118,19 +119,36 @@ export function step(s: Run, d: Race, pads: Control[]) {
   } else d.p = d.p.map((p, i) => fresh(i, p.score));
 }
 function Board(o: Options) {
-  const pads = usePads(),
-    { d, act } = useLive<Race>(o, (s, d) => step(s, d, pads)),
+  const surface = useRef<SVGSVGElement>(null),
+    pads = usePads(),
+    { d, act } = useLive<Race>(o, (s, d) => {
+      if (s.players === 1 && !s.event && !d.frame && !pads[0].x && !pads[0].dash) return;
+      step(s, d, pads);
+    }),
     trial = o.run.mode === 0;
+  const near = (p: Race["p"][number]) =>
+    !p.air &&
+    !p.delay &&
+    course(o.run.level, d.heat).some(
+      (b) => (o.run.mode !== 2 || b.type !== 1) && b.y > p.distance && b.y - p.distance <= 13,
+    );
+  const jump = () => {
+    if (!o.paused) pads[0].dash = true;
+  };
   return (
     <>
       <b>
         {Math.min(3, d.heat + 1)} / 3 · {Math.ceil(90 - d.frame / 60)} s ·{" "}
-        {d.p
-          .slice(0, o.run.players)
-          .map((p, i) => `${i + 1}▸${p.score}`)
-          .join(" · ")}
+        {o.run.players === 1 && !d.frame
+          ? o.t("Táhni do stran", "Drag sideways")
+          : o.run.players === 1 && near(d.p[0])
+            ? o.t("Klepni pro skok!", "Tap to jump!")
+            : d.p
+                .slice(0, o.run.players)
+                .map((p, i) => `${i + 1}▸${p.score}`)
+                .join(" · ")}
       </b>
-      <svg role="img" aria-label={o.t("Trať", "Track")} className="stage" viewBox="0 0 300 420">
+      <svg ref={surface} role="img" aria-label={o.t("Trať", "Track")} className="stage" viewBox="0 0 300 420">
         {[115, 265, 365].map((y) => (
           <path
             key={y}
@@ -175,12 +193,7 @@ function Board(o: Options) {
             <g key={i} transform={`translate(${p.x} ${395 - p.distance})`}>
               {i < o.run.players && <path d="M-6 -34H6L0 -29Z" fill="#192a29" />}
               <ellipse cy="10" rx="10" ry="4" fill="#17244844" />
-              {!p.delay &&
-                !p.air &&
-                i < o.run.players &&
-                course(o.run.level, d.heat).some(
-                  (b) => (o.run.mode !== 2 || b.type !== 1) && b.y > p.distance && b.y - p.distance <= 13,
-                ) && <circle r="16" stroke="#ffed75" strokeWidth="4" fill="none" />}
+              {i < o.run.players && near(p) && <circle r="16" stroke="#ffed75" strokeWidth="4" fill="none" />}
               <Stamp name="runner" x={-2} y={p.air ? -27 : -14} size={27} />
               <circle
                 cy={p.air ? -13 : 0}
@@ -197,7 +210,27 @@ function Board(o: Options) {
         )}
       </svg>
       {d.ready ? (
-        <Pads gesture="tap" players={trial ? 1 : o.run.players} paused={o.paused} pads={pads} />
+        <Pads
+          surface={surface}
+          gesture="tap"
+          players={trial ? 1 : o.run.players}
+          paused={o.paused}
+          pads={pads}
+        >
+          {o.run.players === 1 && (
+            <button
+              className="relayJump"
+              data-ready={near(d.p[0])}
+              disabled={o.paused || !!d.p[0].delay || !!d.p[0].air}
+              onPointerDown={jump}
+              onClick={(e) => {
+                if (!e.detail) jump();
+              }}
+            >
+              {o.t("Skok", "Jump")} ↑
+            </button>
+          )}
+        </Pads>
       ) : (
         <button
           className="primary"
@@ -225,7 +258,7 @@ export const relay: Game = {
     "Lead on points across three races. Human numbers start at one. Take turns in Easy.",
   ],
   hint: [
-    "Běžíš automaticky. Táhni páčkou do stran. Před překážkou na páčku krátce klepni a přeskočíš ji.",
+    "Táhni páčkou do stran. Před překážkou na páčku klepni. Když hraješ sám, můžeš i táhnout po trati a klepnout na Skok.",
     "Drag sideways to steer. Tap the stick to jump.",
   ],
   easy: ["Na trati se střídáte. Soupeři běží pomaleji.", "Take turns racing slower bots."],

@@ -11,7 +11,7 @@ export const lastLight: Game = {
     "Outlast seven rivals for 100 points each, plus one per remaining cell.",
   ],
   hint: [
-    "Táhni páčkou. Až uvidíš soupeře, podrž tlačítko „Drž puls“. Za dva články můžeš postavit zeď.",
+    "Táhni prstem po mapě nebo po páčce. Až uvidíš soupeře, podrž tlačítko „Drž puls“. Za dva články můžeš postavit zeď.",
     "Drag to move. Pulse a visible rival or spend two cells on a wall.",
   ],
   easy: ["Soupeři střílejí méně často.", "Slower bot shots."],

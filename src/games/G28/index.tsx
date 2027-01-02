@@ -84,6 +84,7 @@ export function aim(s: Run, shots: number[], hits: number[], sunk: number[][]) {
 }
 
 function Board({ run, t, paused, change }: Options) {
+  const [warning, warn] = useState("");
   const [hover, look] = useState(-1);
   const [defending, defend] = useState(false);
   const d = run.data as Sea,
@@ -124,18 +125,26 @@ function Board({ run, t, paused, change }: Options) {
     );
   if (bot) return <p>{t("Soupeř míří…", "Opponent aiming…")}</p>;
   function pass(next: Run) {
+    warn("");
     pick(-1);
     hide(run.players > 1);
     change(next);
   }
   function place(i: number) {
     if (defending) return;
+    warn("");
     if (!d.deploy) {
+      if (p.shots.includes(i)) warn(t("Sem už jsi střílel.", "Already fired here."));
       pick(p.shots.includes(i) ? -1 : i);
       return;
     }
     const path = lay(p.ships, i, vertical);
-    if (!path.length) return;
+    if (!path.length)
+      return warn(
+        p.ships.length === 4
+          ? t("Potvrď flotilu.", "Confirm your fleet.")
+          : t("Sem se loď nevejde. Zkus ji otočit.", "No room. Try rotating."),
+      );
     const next = structuredClone(run);
     (next.data as Sea).p[k].ships.push(path);
     change(next);
@@ -143,21 +152,26 @@ function Board({ run, t, paused, change }: Options) {
   const target = hover >= 0 ? hover : selected;
   return (
     <>
-      <p>
-        {t("Hráč ", "Player ")}
-        {playerNumber(run, k)} ·{" "}
-        {d.deploy ? (
-          `${t("Délka ", "Length ") + (lengths[p.ships.length] ?? "✓")} · ${p.ships.length}/4`
-        ) : (
+      <p aria-live="polite">
+        {warning || (
           <>
-            {d.results.join(" – ")} · {t("Potopeno", "Sunk")}{" "}
-            {enemy.ships.filter((ship) => ship.every((i) => p.shots.includes(i))).length}/4
+            {" "}
+            {t("Hráč ", "Player ")}
+            {playerNumber(run, k)} ·{" "}
+            {d.deploy ? (
+              `${t("Délka ", "Length ") + (lengths[p.ships.length] ?? "✓")} · ${p.ships.length}/4`
+            ) : (
+              <>
+                {d.results.join(" – ")} · {t("Potopeno", "Sunk")}{" "}
+                {enemy.ships.filter((ship) => ship.every((i) => p.shots.includes(i))).length}/4
+              </>
+            )}
+            {!d.deploy &&
+              !defending &&
+              target >= 0 &&
+              ` · ${String.fromCharCode(65 + (target % 8))}${1 + Math.floor(target / 8)}`}{" "}
           </>
         )}
-        {!d.deploy &&
-          !defending &&
-          target >= 0 &&
-          ` · ${String.fromCharCode(65 + (target % 8))}${1 + Math.floor(target / 8)}`}
       </p>
       <Grid
         n={8}
@@ -206,11 +220,18 @@ function Board({ run, t, paused, change }: Options) {
       {d.deploy ? (
         <>
           <div className="choices">
-            <button aria-label={t("Otočit loď", "Rotate ship")} onClick={() => rotate(!vertical)}>
+            <button
+              aria-label={t("Otočit loď", "Rotate ship")}
+              onClick={() => {
+                warn("");
+                rotate(!vertical);
+              }}
+            >
               {vertical ? "↕" : "↔"}
             </button>
             <button
               onClick={() => {
+                warn("");
                 const s = structuredClone(run);
                 (s.data as Sea).p[k].ships = auto(s);
                 change(s);
@@ -220,6 +241,7 @@ function Board({ run, t, paused, change }: Options) {
             </button>
             <button
               onClick={() => {
+                warn("");
                 const s = structuredClone(run);
                 (s.data as Sea).p[k].ships = [];
                 change(s);
@@ -231,6 +253,7 @@ function Board({ run, t, paused, change }: Options) {
               disabled={!p.ships.length}
               aria-label={t("Vrátit loď", "Undo ship")}
               onClick={() => {
+                warn("");
                 const s = structuredClone(run);
                 (s.data as Sea).p[k].ships.pop();
                 change(s);
@@ -240,6 +263,7 @@ function Board({ run, t, paused, change }: Options) {
             </button>
           </div>
           <button
+            className={p.ships.length === 4 ? "primary" : ""}
             disabled={p.ships.length !== 4}
             onClick={() => {
               const next = structuredClone(run),
@@ -257,7 +281,13 @@ function Board({ run, t, paused, change }: Options) {
         </>
       ) : (
         <div className="choices">
-          <button aria-pressed={defending} onClick={() => defend(!defending)}>
+          <button
+            aria-pressed={defending}
+            onClick={() => {
+              warn("");
+              defend(!defending);
+            }}
+          >
             {defending ? t("Zpět k cíli", "Back to target") : t("Moje lodě", "My ships")}
           </button>
           <button

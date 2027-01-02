@@ -253,6 +253,7 @@ export function step(s: Run, d: Island, pads: Control[], pulse: boolean, wall: b
 export function Arena(o: Options) {
   const free = battle(o.run),
     pads = usePads();
+  const surface = useRef<SVGSVGElement>(null);
   const keys = useRef([false, false]);
   const pulse = useRef<number | null>(null);
   useEffect(() => {
@@ -262,6 +263,17 @@ export function Arena(o: Options) {
     }
   }, [o.paused]);
   const { d } = useLive<Island>(o, (s, d) => {
+    if (
+      s.players === 1 &&
+      !s.event &&
+      !d.frame &&
+      !pads[0].x &&
+      !pads[0].y &&
+      !pads[0].dash &&
+      !keys.current.some(Boolean) &&
+      pulse.current === null
+    )
+      return;
     step(s, d, pads, keys.current[0] || pulse.current !== null, keys.current[1]);
     keys.current.fill(false);
   });
@@ -272,12 +284,15 @@ export function Arena(o: Options) {
   return (
     <>
       <p>
-        {free
-          ? `◆ ${d.p[0].load} · ${d.p[0].life} ♥ · ${d.p.filter((p) => p.life).length}/8`
-          : d.points.join(" – ")}{" "}
+        {!d.frame && o.run.players === 1
+          ? o.t("Táhni prstem po mapě", "Drag on the map")
+          : free
+            ? `◆ ${d.p[0].load} · ${d.p[0].life} ♥ · ${d.p.filter((p) => p.life).length}/8`
+            : d.points.join(" – ")}{" "}
         · {Math.ceil((free ? 150 : 120) - d.frame / 60)} s
       </p>
       <svg
+        ref={surface}
         role="img"
         aria-label={o.t("Aréna", "Arena")}
         className="tankmap"
@@ -374,6 +389,20 @@ export function Arena(o: Options) {
                     strokeDasharray={`${94 * (1 - (free ? p.shot / 39 : p.cool / 480))} 95`}
                   />
                 )}
+                {!i && o.run.players === 1 && (
+                  <text
+                    textAnchor="middle"
+                    y={p.y < 36 ? 32 : -21}
+                    fill="#182e29"
+                    stroke="#fff4d2"
+                    strokeWidth="3"
+                    paintOrder="stroke"
+                    fontWeight="bold"
+                    fontSize="14"
+                  >
+                    {o.t("Ty", "You")}
+                  </text>
+                )}
                 <text y="4" fontSize="12" textAnchor="middle" fill="white">
                   {free ? i + 1 : symbols[i]}
                 </text>
@@ -386,7 +415,13 @@ export function Arena(o: Options) {
           <circle key={i} cx={p.x} cy={p.y} r="4" fill="#ffffbf" />
         ))}
       </svg>
-      <Pads gesture={free ? "move" : "tap"} players={o.run.players} pads={pads} paused={o.paused} />
+      <Pads
+        surface={surface}
+        gesture={free ? "move" : "tap"}
+        players={o.run.players}
+        pads={pads}
+        paused={o.paused}
+      />
       {free ? (
         <div className="choices">
           <button

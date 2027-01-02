@@ -166,6 +166,7 @@ export function LineBoard({ run, t, paused, change }: Options) {
     [w, h] = dims(run),
     gravity = run.id === "G27",
     solo = run.players === 1 && d.turn === 2;
+  const [invalid, warn] = useState(false);
   const [hover, look] = useState(-1);
   const [ghost, set] = useState(-1),
     [zoom, scale] = useState(false);
@@ -181,6 +182,7 @@ export function LineBoard({ run, t, paused, change }: Options) {
   function tap(i: number) {
     if (solo || paused || run.end) return;
     const k = target(run, i);
+    warn(k < 0);
     if (k < 0) {
       set(-1);
       change(run, -9);
@@ -203,15 +205,23 @@ export function LineBoard({ run, t, paused, change }: Options) {
             ? t("Tvůj tah", "Your move")
             : t("Hráč ", "Player ") + playerNumber(run, d.turn - 1)}
         <span>
-          {finish
-            ? t("Výhra!", "Win!")
-            : block
-              ? t("Blok!", "Block!")
-              : preview >= 0
-                ? gravity
-                  ? `${t("Sloupec", "Column")} ${(preview % w) + 1}`
-                  : `${String.fromCharCode(65 + (preview % w))}${1 + Math.floor(preview / w)}`
-                : `${t("Tah", "Move")} ${run.steps + 1}`}
+          {invalid
+            ? gravity
+              ? t("Plný sloupec", "Full column")
+              : t("Obsazeno", "Taken")
+            : finish
+              ? t("Výhra!", "Win!")
+              : block
+                ? t("Blok!", "Block!")
+                : preview >= 0
+                  ? gravity
+                    ? `${t("Sloupec", "Column")} ${(preview % w) + 1}`
+                    : `${String.fromCharCode(65 + (preview % w))}${1 + Math.floor(preview / w)}`
+                  : !run.steps
+                    ? gravity
+                      ? t("Vyber sloupec", "Pick a column")
+                      : t("Vyber pole", "Pick a square")
+                    : `${t("Tah", "Move")} ${run.steps + 1}`}
         </span>
       </p>
       <div className={`lineWrap${zoom ? " zoom" : ""}`}>
@@ -251,7 +261,7 @@ export function LineBoard({ run, t, paused, change }: Options) {
           >
             ×
           </button>
-          <button disabled={ghost < 0} onClick={() => tap(ghost)}>
+          <button className={ghost >= 0 ? "primary" : ""} disabled={ghost < 0} onClick={() => tap(ghost)}>
             {t("Potvrdit tah", "Confirm move")}
           </button>
         </div>

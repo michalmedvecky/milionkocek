@@ -73,3 +73,15 @@
 .turns.compass button {
   min-width: 0;
 }
+.steering > div button[data-guide="true"][data-held="false"] {
+  background: #ffe485;
+  color: #272c27;
+  box-shadow: inset 0 0 0 3px #a76124;
+}
+.session .pads .relayJump:before {
+  display: none;
+}
+.session .pads .relayJump[data-ready="true"] {
+  background: #ffdf75;
+  color: #222;
+}

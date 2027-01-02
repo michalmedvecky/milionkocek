@@ -172,6 +172,7 @@ function Board(o: Options) {
   }
   const line =
     aim && preview(b, d.hole, Math.cos(aim.angle) * aim.power * 1.12, Math.sin(aim.angle) * aim.power * 1.12);
+  const risk = line?.some(([x, y]) => Math.hypot(x - h.water, y - 213) < 26);
   return (
     <>
       <p>
@@ -261,7 +262,7 @@ function Board(o: Options) {
             <polyline
               points={line.join(" ")}
               fill="none"
-              stroke="#fff4bb"
+              stroke={risk ? "#ff6344" : "#fff4bb"}
               strokeWidth="3"
               strokeDasharray="3 6"
               strokeLinecap="round"
@@ -283,7 +284,8 @@ function Board(o: Options) {
       <div className="putt">
         <small>
           {aim
-            ? o.t(`Síla ${Math.round(aim.power)} %`, `Power ${Math.round(aim.power)}%`)
+            ? (risk ? o.t("Voda! ", "Water! ") : "") +
+              o.t(`Síla ${Math.round(aim.power)} %`, `Power ${Math.round(aim.power)}%`)
             : d.rolling
               ? o.t("Míček jede…", "Rolling…")
               : o.t("Klepni na cíl nebo táhni zpět.", "Tap a target or pull back.")}

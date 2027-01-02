@@ -100,6 +100,9 @@ function Board(o: Options) {
   const road = track(o.run.level),
     { d } = useLive<Race>(o, (s, d) => step(s, d, road, input.current));
   const lead = d.cars[0];
+  const target = gate(road, lead.gate + 1);
+  const err = delta(Math.atan2(target.y - lead.y, target.x - lead.x) - lead.angle);
+  const guide = solo && o.run.mode !== 2 && lead.gate < size;
 
   function press(id: string, player?: number, key?: Key) {
     const map = held.current;
@@ -237,6 +240,7 @@ function Board(o: Options) {
               <button
                 key={key}
                 disabled={!!car.time}
+                data-guide={guide && (err < -0.16 ? key === "l" : err > 0.16 && key === "r")}
                 data-held={!!input.current[i][key]}
                 data-control={key}
                 onPointerDown={(e) => {
@@ -272,7 +276,9 @@ function Board(o: Options) {
           : solo
             ? lead.idle > 42
               ? o.t("Zpět ke žluté bráně", "Return to the yellow gate")
-              : o.t("Přejížděj palcem mezi šipkami a brzdou.", "Slide between the arrows and brake.")
+              : guide
+                ? o.t("Žlutá šipka radí, kam zatočit.", "Follow the yellow steering arrow.")
+                : o.t("Přejížděj palcem mezi šipkami a brzdou.", "Slide between the arrows and brake.")
             : o.t("Drž směr. Obě tlačítka současně brzdí.", "Hold to turn. Press both to brake.")}
       </small>
     </>

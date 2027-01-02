@@ -64,3 +64,55 @@ test("the planet gives no rival a head start", async ({ page }) => {
   await expect(field.locator("p")).toContainText("119 s");
   await page.mouse.up();
 });
+for (const [id, selector] of [
+  [23, ".arena"],
+  [24, ".arena"],
+  [51, ".tankmap"],
+  [53, ".tankmap"],
+  [55, ".stage"],
+] as const) {
+  test(`G${id}: solo board waits for a drag and releases the pad`, async ({ page }) => {
+    const field = await open(page, id);
+    const board = field.locator(selector);
+    await expect(board).toBeVisible();
+    const score = field.locator("p,b").first();
+    const initial = await score.innerText();
+    await page.waitForTimeout(1150);
+    await expect(score).toHaveText(initial);
+    const rect = await board.boundingBox();
+    if (!rect) throw Error("Missing board");
+    const x = rect.x + rect.width / 2,
+      y = rect.y + rect.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 26, y);
+    const pad = field.locator(".pads button").first();
+    await expect(pad).toHaveAttribute("data-drag", "true");
+    await expect(score).not.toHaveText(initial);
+    await page.mouse.up();
+    await expect(pad).not.toHaveAttribute("data-drag", "true");
+    if (id === 55) {
+      const jump = field.locator(".relayJump");
+      await jump.tap();
+      await expect(jump).toBeDisabled();
+    }
+  });
+}
+test("G55: multitouch jump while steering on the track", async ({ page, context }) => {
+  const field = await open(page, 55),
+    jump = field.locator(".relayJump");
+  const a = await field.locator(".stage").boundingBox(),
+    b = await jump.boundingBox();
+  if (!a || !b) throw Error("Missing controls");
+  const cdp = await context.newCDPSession(page);
+  const one = { id: 1, x: a.x + a.width / 2, y: a.y + a.height / 2 },
+    two = { id: 2, x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [one] });
+  one.x += 21;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [one] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [one, two] });
+  await expect(jump).toBeDisabled();
+  await expect(field.locator(".pads button").first()).toHaveAttribute("data-drag", "true");
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+  await expect(field.locator(".pads button").first()).not.toHaveAttribute("data-drag", "true");
+});

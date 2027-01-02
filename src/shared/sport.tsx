@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Stamp } from "./ink";
 import { z } from "zod";
 import type { Run, Options } from "../core/rules";
@@ -216,8 +217,13 @@ export function move(s: Run, d: Match, pads: Control[]) {
   }
 }
 export function Sport(o: Options) {
-  const pads = usePads(),
-    { d } = useLive<Match>(o, (s, d) => move(s, d, pads)),
+  const surface = useRef<SVGSVGElement>(null),
+    pads = usePads(),
+    { d } = useLive<Match>(o, (s, d) => {
+      if (s.players === 1 && !s.event && !d.frame && !pads[0].x && !pads[0].y && !pads[0].dash && !d.wait)
+        return;
+      move(s, d, pads);
+    }),
     field = soccer(o.run);
   return (
     <>
@@ -225,6 +231,7 @@ export function Sport(o: Options) {
         {d.results.join(" – ")} · {Math.ceil((field ? (o.run.event?.quick ? 45 : 90) : 60) - d.frame / 60)} s
       </p>
       <svg
+        ref={surface}
         role="img"
         aria-label={o.t("Hřiště", "Arena")}
         className="arena"
@@ -252,6 +259,20 @@ export function Sport(o: Options) {
           (p, i) =>
             !p.out && (
               <g key={i} transform={`translate(${p.x} ${p.y})`}>
+                {!i && o.run.players === 1 && (
+                  <text
+                    textAnchor="middle"
+                    y={p.y < 36 ? 32 : -21}
+                    fill="#182e29"
+                    stroke="#fff4d2"
+                    strokeWidth="3"
+                    paintOrder="stroke"
+                    fontWeight="bold"
+                    fontSize="14"
+                  >
+                    {o.t("Ty", "You")}
+                  </text>
+                )}
                 <Stamp name={field ? `shirt${i % 2}` : `seal${i}`} size={field ? 34 : 39} />
                 {!field && (
                   <circle
@@ -283,6 +304,7 @@ export function Sport(o: Options) {
         )}
       </svg>
       <Pads
+        surface={surface}
         gesture={field ? "move" : "flick"}
         players={o.run.players}
         event={o.run.event}
@@ -292,12 +314,19 @@ export function Sport(o: Options) {
       <small>
         {field
           ? o.run.players === 1
-            ? o.t("Táhni páčkou. Střílej doprava →", "Drag to move. Shoot right →")
+            ? o.t("Táhni po hřišti. Dej gól doprava →", "Drag to move. Shoot right →")
             : o.t("Modří hrají doprava, červení doleva.", "Blue shoots right, red shoots left.")
-          : o.t(
-              "Zvedni prst a vyrazíš. Návratem na střed výpad zrušíš.",
-              "Release to dash. Recenter to cancel.",
-            )}
+          : o.run.players === 1
+            ? d.p[0].cool
+              ? `${o.t("Další výpad za ", "Dash in ") + Math.ceil(d.p[0].cool / 60)} s`
+              : o.t(
+                  "Táhni k soupeři. Pusť a vystrč ho z kruhu.",
+                  "Drag toward your rival. Release to shove them out.",
+                )
+            : o.t(
+                "Zvedni prst a vyrazíš. Návratem na střed výpad zrušíš.",
+                "Release to dash. Recenter to cancel.",
+              )}
       </small>
     </>
   );
